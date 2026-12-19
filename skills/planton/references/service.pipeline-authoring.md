@@ -70,26 +70,32 @@ spec:
       runAfter: [git-checkout]
       taskRef: {name: eslint-check}
       workspaces: [{name: source, workspace: source}]
+    # The catalog's build and render tasks fetch the commit themselves into a disk of their own:
+    # their source stays unbound, so they land on whatever machines have room. Only the team's
+    # own lint shares the checkout above.
     - name: build-image
       runAfter: [lint]
       taskRef: {name: buildkit-daemonless}
       params:
+        - {name: git-url, value: "$(params.git-url)"}
+        - {name: git-revision, value: "$(params.git-revision)"}
+        - {name: sparse-checkout-directories, value: "$(params.sparse-checkout-directories)"}
         - {name: image, value: "$(params.image-name)"}
         - {name: contextDir, value: "$(params.project-root)"}
         - {name: dockerfilePath, value: "Dockerfile"}
         - {name: cache, value: "true"}
-      workspaces: [{name: source, workspace: source}]
     - name: kustomize-build
-      runAfter: [git-checkout]
       taskRef: {name: kustomize-build}
       params:
+        - {name: git-url, value: "$(params.git-url)"}
+        - {name: git-revision, value: "$(params.git-revision)"}
+        - {name: sparse-checkout-directories, value: "$(params.sparse-checkout-directories)"}
         - {name: config-map-name, value: "$(params.kustomize-manifests-config-map-name)"}
         - {name: config-map-namespace, value: "$(context.pipelineRun.namespace)"}
         - {name: project-root, value: "$(params.project-root)"}
         - {name: kustomize-base-directory, value: "$(params.kustomize-base-directory)"}
         - {name: owner-identifier-label-key, value: "$(params.owner-identifier-label-key)"}
         - {name: owner-identifier-label-value, value: "$(params.owner-identifier-label-value)"}
-      workspaces: [{name: source, workspace: source}]
 ```
 
 ```yaml
@@ -151,7 +157,7 @@ On the platform-tools arm the twin is `validate_service_pipeline`, with three so
 - `repo_file_unreadable` (subject: the path) — the file is not at that path at the built commit; fix `yamlFile` or commit the file.
 - `step_action_ref_unsupported` (subject: the step) — the step points at a StepAction (`ref:`); write the step inline.
 - `reserved_name` (subject: the task) — a step or volume named `platform-cpu-pin`, or a result named `platform-usage`: the platform's own; rename yours.
-- `unknown_build_size` (subject: the task) — its `services.planton.dev/build-size` annotation names no size: use `small`, `medium`, `large` or `xlarge`.
+- `unknown_build_size` (subject: the task) — its `services.planton.dev/build-size` annotation names no size: use `xsmall`, `small`, `medium`, `large` or `xlarge`.
 - `privileged_step` (subject: the task and step) — the step, its step template or a sidecar asks for something Kubernetes' baseline Pod Security level forbids, and this build cluster does not allow privileged steps. Remove the setting the message names; for an image build, run rootless BuildKit as a non-root user, the way the catalog's `buildkit-daemonless` does (`references/service.managed-pipelines.md`, sizes and the CPU pin). Planton's hosted build machines never allow it; on a cluster the organization owns, the runner's or installation's `build.allow_privileged_steps` does. Validate reports such a step as needing a cluster that allows privileged steps rather than refusing it, because it cannot know where the build will run.
 
 Verdicts land on the run record as an explained failure. A rerun of a compile-failed run recompiles from the repository at the SAME commit, so the path is: fix the file, validate, push a new commit — the push starts the run.

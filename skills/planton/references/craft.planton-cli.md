@@ -54,6 +54,16 @@ planton promotion-path list               # the order they move in: each Promoti
 planton service status <service>          # a service's environments line by line, stage by stage: the build each
                                           # runs, rollout, distance ("3 commits behind dev"), runs in
                                           # flight by number; -o json|yaml for the path itself
+planton service runs [service]            # everything that ran, newest first: each run's number, status,
+                                          # size and peak (one service, or the whole org)
+planton service logs <service> <number>   # one run's build log, each earlier attempt marked
+planton get <svcpipe_id> -o yaml          # one run's record: status.buildStage.attempts[] holds each
+                                          # attempt's size, sizedBy, endCause, statusReason and usage
+planton service usage [service] [--month YYYY-MM | --since YYYY-MM] [--by size|service|task]
+                                          # where build minutes go by UTC month (default: this month,
+                                          # by size): minutes, CPU and memory used against what each
+                                          # size reserved, rebuilt and out of memory, peaks; on Planton's
+                                          # machines, their value at GitHub Actions' rates beside $0
 planton search connections                # provider connections (which clouds/clusters)
 planton search infra-components --all-envs -o json  # deployed infra components in every environment;
                                           # an answer with only indexFreshness means none
