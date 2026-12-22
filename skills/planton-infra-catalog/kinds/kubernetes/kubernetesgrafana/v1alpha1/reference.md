@@ -209,13 +209,7 @@ spec:
 | `spec.createNamespace` | `bool` |  |  |  |
 | `spec.chartVersion` | `string` |  | `12.8.0` |  |
 | `spec.replicas` | `int32` |  | `1` |  |
-| `spec.resources` | `ContainerResources` |  |  |  |
-| `spec.resources.limits` | `CpuMemory` |  |  |  |
-| `spec.resources.limits.cpu` | `string` |  |  |  |
-| `spec.resources.limits.memory` | `string` |  |  |  |
-| `spec.resources.requests` | `CpuMemory` |  |  |  |
-| `spec.resources.requests.cpu` | `string` |  |  |  |
-| `spec.resources.requests.memory` | `string` |  |  |  |
+| `spec.resources` | [`KubernetesCoreV1ApiResourceRequirements`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md) |  |  |  |
 | `spec.adminSecret` | `KubernetesGrafanaAdminSecret` |  |  |  |
 | `spec.adminSecret.name` | `string` | yes |  |  |
 | `spec.adminSecret.userKey` | `string` |  | `admin-user` |  |
@@ -297,22 +291,14 @@ spec:
 | `spec.image.pullSecretName` | `string` |  |  |  |
 | `spec.scheduling` | `KubernetesGrafanaScheduling` |  |  |  |
 | `spec.scheduling.nodeSelector` | `map<string, string>` |  |  |  |
-| `spec.scheduling.tolerations` | `[]WorkloadToleration` |  |  |  |
-| `spec.scheduling.tolerations[].key` | `string` |  |  |  |
-| `spec.scheduling.tolerations[].operator` | `string` |  |  |  |
-| `spec.scheduling.tolerations[].value` | `string` |  |  |  |
-| `spec.scheduling.tolerations[].effect` | `string` |  |  |  |
-| `spec.scheduling.tolerations[].tolerationSeconds` | `int64` |  |  |  |
+| `spec.scheduling.tolerations` | [`[]KubernetesCoreV1ApiToleration`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiToleration.md) |  |  |  |
 | `spec.scheduling.priorityClassName` | `string` |  |  |  |
 | `spec.helmValues` | `string` |  |  |  |
 | `spec.agentReader` | `KubernetesGrafanaAgentReader` |  |  |  |
 | `spec.agentReader.serviceAccountName` | `string` | yes |  |  |
 | `spec.agentReader.tokenGeneration` | `int32` |  | `1` |  |
 | `spec.agentReader.disabled` | `bool` |  |  |  |
-| `spec.agentReader.image` | `ContainerImage` |  |  |  |
-| `spec.agentReader.image.repo` | `string` |  |  |  |
-| `spec.agentReader.image.tag` | `string` |  |  |  |
-| `spec.agentReader.image.pullSecretName` | `string` |  |  |  |
+| `spec.agentReader.image` | [`ContainerImage`](../../../_docs/types/dev.planton.kubernetes.ContainerImage.md) |  |  |  |
 
 ## Field Details
 
@@ -325,7 +311,7 @@ reference to a KubernetesNamespace resource.
 
 - references: KubernetesNamespace (`spec.name`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: KubernetesNamespace, name: <that resource's name>, fieldPath: spec.name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: KubernetesNamespace, name: <that resource's name>, fieldPath: spec.name}}
 
 ### spec.createNamespace
 
@@ -360,40 +346,14 @@ below). With a database, replicas serve behind one Service for HA.
 
 ### spec.resources
 
-`ContainerResources`
+[`KubernetesCoreV1ApiResourceRequirements`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md)
 
-CPU and memory for the Grafana container. Empty = no requests/limits
-(the chart default).
+Resource requests and limits for the Grafana container: cpu,
+memory, or any resource Kubernetes takes (e.g.
+ephemeral-storage). Empty = no requests/limits (the chart
+default).
 
-### spec.resources.limits
-
-`CpuMemory`
-
-The resource limits for the container.
-Specify the maximum amount of CPU and memory that the container can use.
-
-### spec.resources.limits.cpu
-
-`string`
-
-### spec.resources.limits.memory
-
-`string`
-
-### spec.resources.requests
-
-`CpuMemory`
-
-The resource requests for the container.
-Specify the minimum amount of CPU and memory that the container is guaranteed.
-
-### spec.resources.requests.cpu
-
-`string`
-
-### spec.resources.requests.memory
-
-`string`
+Its fields are described once, on the [KubernetesCoreV1ApiResourceRequirements](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md) page.
 
 ### spec.adminSecret
 
@@ -456,7 +416,7 @@ reference to a KubernetesStorageClass resource. Empty = the
 cluster's default class.
 
 - references: KubernetesStorageClass (`status.outputs.storage_class_name`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: KubernetesStorageClass, name: <that resource's name>, fieldPath: status.outputs.storage_class_name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: KubernetesStorageClass, name: <that resource's name>, fieldPath: status.outputs.storage_class_name}}
 
 ### spec.database
 
@@ -492,7 +452,7 @@ read-write endpoint).
 
 - references: KubernetesPostgres (`status.outputs.kube_endpoint`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: KubernetesPostgres, name: <that resource's name>, fieldPath: status.outputs.kube_endpoint}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: KubernetesPostgres, name: <that resource's name>, fieldPath: status.outputs.kube_endpoint}}
 
 ### spec.database.name
 
@@ -583,7 +543,7 @@ metrics.
 
 - references: KubernetesKubePrometheusStack (`status.outputs.prometheus_endpoint`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: KubernetesKubePrometheusStack, name: <that resource's name>, fieldPath: status.outputs.prometheus_endpoint}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: KubernetesKubePrometheusStack, name: <that resource's name>, fieldPath: status.outputs.prometheus_endpoint}}
 
 ### spec.datasources[].isDefault
 
@@ -793,7 +753,7 @@ carry a checksum of the Secret and a rotated value rolls them on the
 next apply.
 
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: <Kind>, name: <that resource's name>, fieldPath: status.outputs.<output>}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: <Kind>, name: <that resource's name>, fieldPath: status.outputs.<output>}}
 
 ### spec.auth.google.allowedDomains
 
@@ -884,7 +844,7 @@ The OAuth client's secret. Reference-only, exactly as Google's
 Secret, rolled into the pods on the next apply after a rotation.
 
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: <Kind>, name: <that resource's name>, fieldPath: status.outputs.<output>}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: <Kind>, name: <that resource's name>, fieldPath: status.outputs.<output>}}
 
 ### spec.auth.genericOauth.authUrl
 
@@ -1088,46 +1048,13 @@ Node selector for the Grafana pods.
 
 ### spec.scheduling.tolerations
 
-`[]WorkloadToleration`
+[`[]KubernetesCoreV1ApiToleration`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiToleration.md)
 
 Tolerations for the Grafana pods.
 
-### spec.scheduling.tolerations[].key
+Its fields are described once, on the [[]KubernetesCoreV1ApiToleration](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiToleration.md) page.
 
-`string`
-
-Taint key to tolerate. Empty key with operator "Exists" tolerates every taint.
-
-### spec.scheduling.tolerations[].operator
-
-`string`
-
-How key/value match: "Equal" (default — value must match too) or "Exists"
-(key presence alone matches).
-
-- rule: Toleration operator must be either "Equal" or "Exists"
-
-### spec.scheduling.tolerations[].value
-
-`string`
-
-Taint value to match when operator is "Equal".
-
-### spec.scheduling.tolerations[].effect
-
-`string`
-
-Which taint effect is tolerated: "NoSchedule", "PreferNoSchedule", or
-"NoExecute". Empty tolerates all effects for the key.
-
-- rule: Toleration effect must be one of "NoSchedule", "PreferNoSchedule", or "NoExecute"
-
-### spec.scheduling.tolerations[].tolerationSeconds
-
-`int64` · optional (explicit presence)
-
-For "NoExecute" taints only: how many seconds already-running pods stay bound
-after the taint appears. Unset means tolerate forever.
+- rule: A toleration with operator Exists matches any value, so it takes no value
 
 ### spec.scheduling.priorityClassName
 
@@ -1206,7 +1133,7 @@ remove the block if you want the module to stop managing it.
 
 ### spec.agentReader.image
 
-`ContainerImage`
+[`ContainerImage`](../../../_docs/types/dev.planton.kubernetes.ContainerImage.md)
 
 Override the Job's image (air-gap path). The Job needs a POSIX shell
 with curl, jq and kubectl. Empty = `docker.io/alpine/k8s` at the
@@ -1214,23 +1141,7 @@ module's pinned tag, whose kubectl tracks a recent Kubernetes minor;
 the Job only reads a ServiceAccount and writes one Secret, which every
 supported cluster version answers the same way.
 
-### spec.agentReader.image.repo
-
-`string`
-
-The repository of the image (e.g., "gcr.io/project/image").
-
-### spec.agentReader.image.tag
-
-`string`
-
-The tag of the image (e.g., "latest" or "1.0.0").
-
-### spec.agentReader.image.pullSecretName
-
-`string`
-
-The name of the image pull secret for private image repositories.
+Its fields are described once, on the [ContainerImage](../../../_docs/types/dev.planton.kubernetes.ContainerImage.md) page.
 
 ## Validation Rules
 

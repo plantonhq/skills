@@ -13,6 +13,21 @@ spec:
       - api_groups:
           - ""
         resources:
+          - secrets
+        verbs:
+          - get
+          - list
+          - watch
+          - create
+          - update
+          - patch
+          - delete
+        cluster_scoped: false
+        provenance: derived
+        notes: Helm's release record -- helm_release.base, helm_release.cni, helm_release.istiod, helm_release.ztunnel store each revision as a Secret (sh.helm.release.v1.*) in the release namespace, and Helm lists them before every install, upgrade and uninstall. watch serves the Pulumi module's wait on destroying the Secret its yaml ConfigFile applies (module/main.go:55). A live run found this gap in another Helm kind's manifest, as the first list Helm makes.
+      - api_groups:
+          - ""
+        resources:
           - namespaces
         verbs:
           - get
@@ -98,9 +113,11 @@ spec:
           - update
           - patch
           - delete
+          - escalate
+          - bind
         cluster_scoped: true
         provenance: derived
-        notes: Covers the charts' cluster-scoped RBAC for the istiod and cni ServiceAccounts. istiod's ClusterRole is BROAD by the product's nature -- cluster-wide reads of services, endpoints, pods, nodes, and the Istio and Gateway API CRDs, plus certificate signing and gateway-deployment provisioning; Kubernetes escalation prevention means the runner must already hold every permission those ClusterRoles grant, or carry the escalate verb.
+        notes: Covers the charts' cluster-scoped RBAC for the istiod and cni ServiceAccounts. istiod's ClusterRole is BROAD by the product's nature -- cluster-wide reads of services, endpoints, pods, nodes, and the Istio and Gateway API CRDs, plus certificate signing and gateway-deployment provisioning; Kubernetes escalation prevention means the runner must already hold every permission those ClusterRoles grant, or carry the escalate verb. A live run was refused clusterroles escalate, so escalate and bind are granted.
       - api_groups:
           - rbac.authorization.k8s.io
         resources:
@@ -114,9 +131,11 @@ spec:
           - update
           - patch
           - delete
+          - escalate
+          - bind
         cluster_scoped: false
         provenance: derived
-        notes: Covers the charts' namespaced RBAC in the install namespace (istiod's leader-election and webhook-management Roles and their bindings). The same escalation-prevention caveat as the cluster-scoped rule applies.
+        notes: Covers the charts' namespaced RBAC in the install namespace (istiod's leader-election and webhook-management Roles and their bindings). The same escalation-prevention caveat as the cluster-scoped rule applies. escalate and bind -- the chart's roles grant more than the installer holds, and Kubernetes lets a principal create such a grant only with these verbs.
       - api_groups:
           - autoscaling
         resources:

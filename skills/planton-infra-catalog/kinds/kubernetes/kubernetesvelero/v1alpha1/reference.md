@@ -175,19 +175,8 @@ spec:
 | `spec.fsBackup` | `KubernetesVeleroFsBackup` |  |  |  |
 | `spec.fsBackup.deployNodeAgent` | `bool` |  |  |  |
 | `spec.fsBackup.defaultVolumesToFsBackup` | `bool` |  |  |  |
-| `spec.fsBackup.nodeAgentResources` | `ContainerResources` |  |  |  |
-| `spec.fsBackup.nodeAgentResources.limits` | `CpuMemory` |  |  |  |
-| `spec.fsBackup.nodeAgentResources.limits.cpu` | `string` |  |  |  |
-| `spec.fsBackup.nodeAgentResources.limits.memory` | `string` |  |  |  |
-| `spec.fsBackup.nodeAgentResources.requests` | `CpuMemory` |  |  |  |
-| `spec.fsBackup.nodeAgentResources.requests.cpu` | `string` |  |  |  |
-| `spec.fsBackup.nodeAgentResources.requests.memory` | `string` |  |  |  |
-| `spec.fsBackup.nodeAgentTolerations` | `[]WorkloadToleration` |  |  |  |
-| `spec.fsBackup.nodeAgentTolerations[].key` | `string` |  |  |  |
-| `spec.fsBackup.nodeAgentTolerations[].operator` | `string` |  |  |  |
-| `spec.fsBackup.nodeAgentTolerations[].value` | `string` |  |  |  |
-| `spec.fsBackup.nodeAgentTolerations[].effect` | `string` |  |  |  |
-| `spec.fsBackup.nodeAgentTolerations[].tolerationSeconds` | `int64` |  |  |  |
+| `spec.fsBackup.nodeAgentResources` | [`KubernetesCoreV1ApiResourceRequirements`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md) |  |  |  |
+| `spec.fsBackup.nodeAgentTolerations` | [`[]KubernetesCoreV1ApiToleration`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiToleration.md) |  |  |  |
 | `spec.schedules` | `[]KubernetesVeleroSchedule` |  |  |  |
 | `spec.schedules[].name` | `string` | yes |  |  |
 | `spec.schedules[].schedule` | `string` | yes |  |  |
@@ -210,21 +199,10 @@ spec:
 | `spec.server.logLevel` | `string` |  | `info` |  |
 | `spec.server.logFormat` | `string` |  | `text` |  |
 | `spec.deployment` | `KubernetesVeleroDeployment` |  |  |  |
-| `spec.deployment.resources` | `ContainerResources` |  |  |  |
-| `spec.deployment.resources.limits` | `CpuMemory` |  |  |  |
-| `spec.deployment.resources.limits.cpu` | `string` |  |  |  |
-| `spec.deployment.resources.limits.memory` | `string` |  |  |  |
-| `spec.deployment.resources.requests` | `CpuMemory` |  |  |  |
-| `spec.deployment.resources.requests.cpu` | `string` |  |  |  |
-| `spec.deployment.resources.requests.memory` | `string` |  |  |  |
+| `spec.deployment.resources` | [`KubernetesCoreV1ApiResourceRequirements`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md) |  |  |  |
 | `spec.deployment.priorityClassName` | `string` |  |  |  |
 | `spec.deployment.nodeSelector` | `map<string, string>` |  |  |  |
-| `spec.deployment.tolerations` | `[]WorkloadToleration` |  |  |  |
-| `spec.deployment.tolerations[].key` | `string` |  |  |  |
-| `spec.deployment.tolerations[].operator` | `string` |  |  |  |
-| `spec.deployment.tolerations[].value` | `string` |  |  |  |
-| `spec.deployment.tolerations[].effect` | `string` |  |  |  |
-| `spec.deployment.tolerations[].tolerationSeconds` | `int64` |  |  |  |
+| `spec.deployment.tolerations` | [`[]KubernetesCoreV1ApiToleration`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiToleration.md) |  |  |  |
 | `spec.prometheus` | `KubernetesVeleroPrometheus` |  |  |  |
 | `spec.prometheus.enabled` | `bool` |  | `true` |  |
 | `spec.prometheus.serviceMonitor` | `bool` |  |  |  |
@@ -242,7 +220,7 @@ KubernetesNamespace resource.
 
 - references: KubernetesNamespace (`spec.name`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: KubernetesNamespace, name: <that resource's name>, fieldPath: spec.name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: KubernetesNamespace, name: <that resource's name>, fieldPath: spec.name}}
 
 ### spec.createNamespace
 
@@ -378,7 +356,7 @@ pass a literal ARN (arn:aws:iam::<account>:role/<name>). Mutually
 exclusive with access_keys.
 
 - references: AwsIamRole (`status.outputs.role_arn`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsIamRole, name: <that resource's name>, fieldPath: status.outputs.role_arn}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsIamRole, name: <that resource's name>, fieldPath: status.outputs.role_arn}}
 
 ### spec.backupStorage.s3.accessKeys
 
@@ -438,7 +416,7 @@ it) exists before Velero starts -- or pass a literal email
 service_account_key_json.
 
 - references: GcpServiceAccount (`status.outputs.email`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpServiceAccount, name: <that resource's name>, fieldPath: status.outputs.email}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpServiceAccount, name: <that resource's name>, fieldPath: status.outputs.email}}
 
 ### spec.backupStorage.gcs.serviceAccountKeyJson
 
@@ -503,7 +481,7 @@ pass a literal client ID (GUID). Setting it selects the
 workload-identity posture; mutually exclusive with service_principal.
 
 - references: AzureUserAssignedIdentity (`status.outputs.client_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureUserAssignedIdentity, name: <that resource's name>, fieldPath: status.outputs.client_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureUserAssignedIdentity, name: <that resource's name>, fieldPath: status.outputs.client_id}}
 
 ### spec.backupStorage.azureBlob.servicePrincipal
 
@@ -639,83 +617,23 @@ get fs-backup.
 
 ### spec.fsBackup.nodeAgentResources
 
-`ContainerResources`
+[`KubernetesCoreV1ApiResourceRequirements`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md)
 
-Node-agent container resources.
+Node-agent container resources (cpu, memory, or any other
+resource Kubernetes takes).
 
-### spec.fsBackup.nodeAgentResources.limits
-
-`CpuMemory`
-
-The resource limits for the container.
-Specify the maximum amount of CPU and memory that the container can use.
-
-### spec.fsBackup.nodeAgentResources.limits.cpu
-
-`string`
-
-### spec.fsBackup.nodeAgentResources.limits.memory
-
-`string`
-
-### spec.fsBackup.nodeAgentResources.requests
-
-`CpuMemory`
-
-The resource requests for the container.
-Specify the minimum amount of CPU and memory that the container is guaranteed.
-
-### spec.fsBackup.nodeAgentResources.requests.cpu
-
-`string`
-
-### spec.fsBackup.nodeAgentResources.requests.memory
-
-`string`
+Its fields are described once, on the [KubernetesCoreV1ApiResourceRequirements](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md) page.
 
 ### spec.fsBackup.nodeAgentTolerations
 
-`[]WorkloadToleration`
+[`[]KubernetesCoreV1ApiToleration`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiToleration.md)
 
 Node-agent tolerations (the agent must run on EVERY node whose
 volumes need backup — tolerate dedicated-pool taints here).
 
-### spec.fsBackup.nodeAgentTolerations[].key
+Its fields are described once, on the [[]KubernetesCoreV1ApiToleration](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiToleration.md) page.
 
-`string`
-
-Taint key to tolerate. Empty key with operator "Exists" tolerates every taint.
-
-### spec.fsBackup.nodeAgentTolerations[].operator
-
-`string`
-
-How key/value match: "Equal" (default — value must match too) or "Exists"
-(key presence alone matches).
-
-- rule: Toleration operator must be either "Equal" or "Exists"
-
-### spec.fsBackup.nodeAgentTolerations[].value
-
-`string`
-
-Taint value to match when operator is "Equal".
-
-### spec.fsBackup.nodeAgentTolerations[].effect
-
-`string`
-
-Which taint effect is tolerated: "NoSchedule", "PreferNoSchedule", or
-"NoExecute". Empty tolerates all effects for the key.
-
-- rule: Toleration effect must be one of "NoSchedule", "PreferNoSchedule", or "NoExecute"
-
-### spec.fsBackup.nodeAgentTolerations[].tolerationSeconds
-
-`int64` · optional (explicit presence)
-
-For "NoExecute" taints only: how many seconds already-running pods stay bound
-after the taint appears. Unset means tolerate forever.
+- rule: A toleration with operator Exists matches any value, so it takes no value
 
 ### spec.schedules
 
@@ -887,41 +805,13 @@ Deployment sizing and platform scheduling for the Velero server pod.
 
 ### spec.deployment.resources
 
-`ContainerResources`
+[`KubernetesCoreV1ApiResourceRequirements`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md)
 
 Velero server container resources. Empty = chart defaults (no
 requests/limits; upstream's documented starting point is 500m/128Mi
 requests).
 
-### spec.deployment.resources.limits
-
-`CpuMemory`
-
-The resource limits for the container.
-Specify the maximum amount of CPU and memory that the container can use.
-
-### spec.deployment.resources.limits.cpu
-
-`string`
-
-### spec.deployment.resources.limits.memory
-
-`string`
-
-### spec.deployment.resources.requests
-
-`CpuMemory`
-
-The resource requests for the container.
-Specify the minimum amount of CPU and memory that the container is guaranteed.
-
-### spec.deployment.resources.requests.cpu
-
-`string`
-
-### spec.deployment.resources.requests.memory
-
-`string`
+Its fields are described once, on the [KubernetesCoreV1ApiResourceRequirements](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md) page.
 
 ### spec.deployment.priorityClassName
 
@@ -937,46 +827,13 @@ Node selector for the server pod.
 
 ### spec.deployment.tolerations
 
-`[]WorkloadToleration`
+[`[]KubernetesCoreV1ApiToleration`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiToleration.md)
 
 Tolerations for the server pod.
 
-### spec.deployment.tolerations[].key
+Its fields are described once, on the [[]KubernetesCoreV1ApiToleration](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiToleration.md) page.
 
-`string`
-
-Taint key to tolerate. Empty key with operator "Exists" tolerates every taint.
-
-### spec.deployment.tolerations[].operator
-
-`string`
-
-How key/value match: "Equal" (default — value must match too) or "Exists"
-(key presence alone matches).
-
-- rule: Toleration operator must be either "Equal" or "Exists"
-
-### spec.deployment.tolerations[].value
-
-`string`
-
-Taint value to match when operator is "Equal".
-
-### spec.deployment.tolerations[].effect
-
-`string`
-
-Which taint effect is tolerated: "NoSchedule", "PreferNoSchedule", or
-"NoExecute". Empty tolerates all effects for the key.
-
-- rule: Toleration effect must be one of "NoSchedule", "PreferNoSchedule", or "NoExecute"
-
-### spec.deployment.tolerations[].tolerationSeconds
-
-`int64` · optional (explicit presence)
-
-For "NoExecute" taints only: how many seconds already-running pods stay bound
-after the taint appears. Unset means tolerate forever.
+- rule: A toleration with operator Exists matches any value, so it takes no value
 
 ### spec.prometheus
 
@@ -1037,6 +894,15 @@ Fields that can point at another resource's outputs:
 | `spec.backupStorage.s3.irsaRoleArn` | AwsIamRole | `status.outputs.role_arn` |
 | `spec.backupStorage.gcs.workloadIdentityServiceAccountEmail` | GcpServiceAccount | `status.outputs.email` |
 | `spec.backupStorage.azureBlob.workloadIdentityClientId` | AzureUserAssignedIdentity | `status.outputs.client_id` |
+
+## Referenced By
+
+Fields on other kinds that can point at this resource:
+
+| Kind | Field | Reads |
+|---|---|---|
+| GcpGkeWorkloadIdentityBinding | `spec.ksaNamespace` | `status.outputs.namespace` |
+| GcpGkeWorkloadIdentityBinding | `spec.ksaName` | `status.outputs.service_account_name` |
 
 ## See Also
 

@@ -200,7 +200,7 @@ The Cloudflare Zone ID that hosts this custom domain. Can be a literal
 value or referenced from a CloudflareDnsZone resource. Required when enabled.
 
 - references: CloudflareDnsZone (`status.outputs.zone_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: CloudflareDnsZone, name: <that resource's name>, fieldPath: status.outputs.zone_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: CloudflareDnsZone, name: <that resource's name>, fieldPath: status.outputs.zone_id}}
 
 ### spec.customDomains[].domain
 
@@ -574,7 +574,7 @@ The destination Cloudflare Queue id, or a reference to a CloudflareQueue resourc
 
 - references: CloudflareQueue (`status.outputs.queue_id`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: CloudflareQueue, name: <that resource's name>, fieldPath: status.outputs.queue_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: CloudflareQueue, name: <that resource's name>, fieldPath: status.outputs.queue_id}}
 
 ### spec.eventNotifications[].rules
 
@@ -668,9 +668,6 @@ Fields on other kinds that can point at this resource:
 | KubernetesLoki | `spec.storage.r2.accountId` | `status.outputs.account_id` |
 | KubernetesLoki | `spec.storage.r2.jurisdiction` | `status.outputs.jurisdiction` |
 | KubernetesLoki | `spec.storage.r2.bucket` | `status.outputs.bucket_name` |
-| KubernetesMongodb | `spec.backup.storages[].r2.bucket` | `status.outputs.bucket_name` |
-| KubernetesMongodb | `spec.backup.storages[].r2.accountId` | `status.outputs.account_id` |
-| KubernetesMongodb | `spec.backup.storages[].r2.jurisdiction` | `status.outputs.jurisdiction` |
 | KubernetesOpenBao | `spec.backup.objectStore.r2.bucket` | `status.outputs.bucket_name` |
 | KubernetesOpenBao | `spec.backup.objectStore.r2.accountId` | `status.outputs.account_id` |
 | KubernetesOpenBao | `spec.backup.objectStore.r2.jurisdiction` | `status.outputs.jurisdiction` |

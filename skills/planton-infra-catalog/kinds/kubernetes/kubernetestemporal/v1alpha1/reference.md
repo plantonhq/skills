@@ -217,51 +217,21 @@ spec:
 | `spec.services` | `KubernetesTemporalServices` |  |  |  |
 | `spec.services.frontend` | `KubernetesTemporalServiceConfig` |  |  |  |
 | `spec.services.frontend.replicas` | `int32` |  |  |  |
-| `spec.services.frontend.resources` | `ContainerResources` |  |  |  |
-| `spec.services.frontend.resources.limits` | `CpuMemory` |  |  |  |
-| `spec.services.frontend.resources.limits.cpu` | `string` |  |  |  |
-| `spec.services.frontend.resources.limits.memory` | `string` |  |  |  |
-| `spec.services.frontend.resources.requests` | `CpuMemory` |  |  |  |
-| `spec.services.frontend.resources.requests.cpu` | `string` |  |  |  |
-| `spec.services.frontend.resources.requests.memory` | `string` |  |  |  |
+| `spec.services.frontend.resources` | [`KubernetesCoreV1ApiResourceRequirements`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md) |  |  |  |
 | `spec.services.history` | `KubernetesTemporalServiceConfig` |  |  |  |
 | `spec.services.history.replicas` | `int32` |  |  |  |
-| `spec.services.history.resources` | `ContainerResources` |  |  |  |
-| `spec.services.history.resources.limits` | `CpuMemory` |  |  |  |
-| `spec.services.history.resources.limits.cpu` | `string` |  |  |  |
-| `spec.services.history.resources.limits.memory` | `string` |  |  |  |
-| `spec.services.history.resources.requests` | `CpuMemory` |  |  |  |
-| `spec.services.history.resources.requests.cpu` | `string` |  |  |  |
-| `spec.services.history.resources.requests.memory` | `string` |  |  |  |
+| `spec.services.history.resources` | [`KubernetesCoreV1ApiResourceRequirements`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md) |  |  |  |
 | `spec.services.matching` | `KubernetesTemporalServiceConfig` |  |  |  |
 | `spec.services.matching.replicas` | `int32` |  |  |  |
-| `spec.services.matching.resources` | `ContainerResources` |  |  |  |
-| `spec.services.matching.resources.limits` | `CpuMemory` |  |  |  |
-| `spec.services.matching.resources.limits.cpu` | `string` |  |  |  |
-| `spec.services.matching.resources.limits.memory` | `string` |  |  |  |
-| `spec.services.matching.resources.requests` | `CpuMemory` |  |  |  |
-| `spec.services.matching.resources.requests.cpu` | `string` |  |  |  |
-| `spec.services.matching.resources.requests.memory` | `string` |  |  |  |
+| `spec.services.matching.resources` | [`KubernetesCoreV1ApiResourceRequirements`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md) |  |  |  |
 | `spec.services.worker` | `KubernetesTemporalServiceConfig` |  |  |  |
 | `spec.services.worker.replicas` | `int32` |  |  |  |
-| `spec.services.worker.resources` | `ContainerResources` |  |  |  |
-| `spec.services.worker.resources.limits` | `CpuMemory` |  |  |  |
-| `spec.services.worker.resources.limits.cpu` | `string` |  |  |  |
-| `spec.services.worker.resources.limits.memory` | `string` |  |  |  |
-| `spec.services.worker.resources.requests` | `CpuMemory` |  |  |  |
-| `spec.services.worker.resources.requests.cpu` | `string` |  |  |  |
-| `spec.services.worker.resources.requests.memory` | `string` |  |  |  |
+| `spec.services.worker.resources` | [`KubernetesCoreV1ApiResourceRequirements`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md) |  |  |  |
 | `spec.internalFrontendEnabled` | `bool` |  |  |  |
 | `spec.webUi` | `KubernetesTemporalWebUi` |  |  |  |
 | `spec.webUi.enabled` | `bool` |  | `true` |  |
 | `spec.webUi.replicas` | `int32` |  |  |  |
-| `spec.webUi.resources` | `ContainerResources` |  |  |  |
-| `spec.webUi.resources.limits` | `CpuMemory` |  |  |  |
-| `spec.webUi.resources.limits.cpu` | `string` |  |  |  |
-| `spec.webUi.resources.limits.memory` | `string` |  |  |  |
-| `spec.webUi.resources.requests` | `CpuMemory` |  |  |  |
-| `spec.webUi.resources.requests.cpu` | `string` |  |  |  |
-| `spec.webUi.resources.requests.memory` | `string` |  |  |  |
+| `spec.webUi.resources` | [`KubernetesCoreV1ApiResourceRequirements`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md) |  |  |  |
 | `spec.adminToolsEnabled` | `bool` |  | `true` |  |
 | `spec.temporalNamespaces` | `[]KubernetesTemporalNamespace` |  |  |  |
 | `spec.temporalNamespaces[].name` | `string` | yes |  |  |
@@ -284,25 +254,11 @@ spec:
 | `spec.logLevel` | `string` |  | `info` |  |
 | `spec.scheduling` | `KubernetesTemporalScheduling` |  |  |  |
 | `spec.scheduling.nodeSelector` | `map<string, string>` |  |  |  |
-| `spec.scheduling.tolerations` | `[]WorkloadToleration` |  |  |  |
-| `spec.scheduling.tolerations[].key` | `string` |  |  |  |
-| `spec.scheduling.tolerations[].operator` | `string` |  |  |  |
-| `spec.scheduling.tolerations[].value` | `string` |  |  |  |
-| `spec.scheduling.tolerations[].effect` | `string` |  |  |  |
-| `spec.scheduling.tolerations[].tolerationSeconds` | `int64` |  |  |  |
+| `spec.scheduling.tolerations` | [`[]KubernetesCoreV1ApiToleration`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiToleration.md) |  |  |  |
 | `spec.images` | `KubernetesTemporalImages` |  |  |  |
-| `spec.images.server` | `ContainerImage` |  |  |  |
-| `spec.images.server.repo` | `string` |  |  |  |
-| `spec.images.server.tag` | `string` |  |  |  |
-| `spec.images.server.pullSecretName` | `string` |  |  |  |
-| `spec.images.webUi` | `ContainerImage` |  |  |  |
-| `spec.images.webUi.repo` | `string` |  |  |  |
-| `spec.images.webUi.tag` | `string` |  |  |  |
-| `spec.images.webUi.pullSecretName` | `string` |  |  |  |
-| `spec.images.adminTools` | `ContainerImage` |  |  |  |
-| `spec.images.adminTools.repo` | `string` |  |  |  |
-| `spec.images.adminTools.tag` | `string` |  |  |  |
-| `spec.images.adminTools.pullSecretName` | `string` |  |  |  |
+| `spec.images.server` | [`ContainerImage`](../../../_docs/types/dev.planton.kubernetes.ContainerImage.md) |  |  |  |
+| `spec.images.webUi` | [`ContainerImage`](../../../_docs/types/dev.planton.kubernetes.ContainerImage.md) |  |  |  |
+| `spec.images.adminTools` | [`ContainerImage`](../../../_docs/types/dev.planton.kubernetes.ContainerImage.md) |  |  |  |
 | `spec.helmValues` | `string` |  |  |  |
 
 ## Field Details
@@ -316,7 +272,7 @@ reference to a KubernetesNamespace resource.
 
 - references: KubernetesNamespace (`spec.name`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: KubernetesNamespace, name: <that resource's name>, fieldPath: spec.name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: KubernetesNamespace, name: <that resource's name>, fieldPath: spec.name}}
 
 ### spec.createNamespace
 
@@ -371,7 +327,7 @@ declared separately — do not include one here.
 
 - references: KubernetesPostgres (`status.outputs.rw_service`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: KubernetesPostgres, name: <that resource's name>, fieldPath: status.outputs.rw_service}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: KubernetesPostgres, name: <that resource's name>, fieldPath: status.outputs.rw_service}}
 
 ### spec.database.postgres.port
 
@@ -416,7 +372,7 @@ Temporal with its database or replicate the Secret.
 
 - references: KubernetesPostgres (`status.outputs.password_secret.name`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: KubernetesPostgres, name: <that resource's name>, fieldPath: status.outputs.password_secret.name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: KubernetesPostgres, name: <that resource's name>, fieldPath: status.outputs.password_secret.name}}
 
 ### spec.database.postgres.passwordSecret.secretKey
 
@@ -505,7 +461,7 @@ separately — do not include one here.
 
 - references: KubernetesMysql (`status.outputs.primary_service`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: KubernetesMysql, name: <that resource's name>, fieldPath: status.outputs.primary_service}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: KubernetesMysql, name: <that resource's name>, fieldPath: status.outputs.primary_service}}
 
 ### spec.database.mysql.port
 
@@ -548,7 +504,7 @@ Secret). Same-namespace constraint applies (secretKeyRef).
 
 - references: KubernetesMysql (`status.outputs.root_password_secret.name`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: KubernetesMysql, name: <that resource's name>, fieldPath: status.outputs.root_password_secret.name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: KubernetesMysql, name: <that resource's name>, fieldPath: status.outputs.root_password_secret.name}}
 
 ### spec.database.mysql.passwordSecret.secretKey
 
@@ -676,7 +632,7 @@ Temporal with its database or replicate the Secret.
 
 - references: KubernetesPostgres (`status.outputs.password_secret.name`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: KubernetesPostgres, name: <that resource's name>, fieldPath: status.outputs.password_secret.name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: KubernetesPostgres, name: <that resource's name>, fieldPath: status.outputs.password_secret.name}}
 
 ### spec.database.cassandra.passwordSecret.secretKey
 
@@ -784,7 +740,7 @@ declared separately — do not include one here.
 
 - references: KubernetesPostgres (`status.outputs.rw_service`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: KubernetesPostgres, name: <that resource's name>, fieldPath: status.outputs.rw_service}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: KubernetesPostgres, name: <that resource's name>, fieldPath: status.outputs.rw_service}}
 
 ### spec.database.visibility.postgres.port
 
@@ -829,7 +785,7 @@ Temporal with its database or replicate the Secret.
 
 - references: KubernetesPostgres (`status.outputs.password_secret.name`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: KubernetesPostgres, name: <that resource's name>, fieldPath: status.outputs.password_secret.name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: KubernetesPostgres, name: <that resource's name>, fieldPath: status.outputs.password_secret.name}}
 
 ### spec.database.visibility.postgres.passwordSecret.secretKey
 
@@ -917,7 +873,7 @@ separately — do not include one here.
 
 - references: KubernetesMysql (`status.outputs.primary_service`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: KubernetesMysql, name: <that resource's name>, fieldPath: status.outputs.primary_service}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: KubernetesMysql, name: <that resource's name>, fieldPath: status.outputs.primary_service}}
 
 ### spec.database.visibility.mysql.port
 
@@ -960,7 +916,7 @@ Secret). Same-namespace constraint applies (secretKeyRef).
 
 - references: KubernetesMysql (`status.outputs.root_password_secret.name`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: KubernetesMysql, name: <that resource's name>, fieldPath: status.outputs.root_password_secret.name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: KubernetesMysql, name: <that resource's name>, fieldPath: status.outputs.root_password_secret.name}}
 
 ### spec.database.visibility.mysql.passwordSecret.secretKey
 
@@ -1100,41 +1056,13 @@ ownership redistributes across its replicas).
 
 ### spec.services.frontend.resources
 
-`ContainerResources`
+[`KubernetesCoreV1ApiResourceRequirements`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md)
 
 Container resources. Typical production starting points: history
 is the most demanding (workflow state caches), frontend and
 matching moderate, worker light.
 
-### spec.services.frontend.resources.limits
-
-`CpuMemory`
-
-The resource limits for the container.
-Specify the maximum amount of CPU and memory that the container can use.
-
-### spec.services.frontend.resources.limits.cpu
-
-`string`
-
-### spec.services.frontend.resources.limits.memory
-
-`string`
-
-### spec.services.frontend.resources.requests
-
-`CpuMemory`
-
-The resource requests for the container.
-Specify the minimum amount of CPU and memory that the container is guaranteed.
-
-### spec.services.frontend.resources.requests.cpu
-
-`string`
-
-### spec.services.frontend.resources.requests.memory
-
-`string`
+Its fields are described once, on the [KubernetesCoreV1ApiResourceRequirements](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md) page.
 
 ### spec.services.history
 
@@ -1154,41 +1082,13 @@ ownership redistributes across its replicas).
 
 ### spec.services.history.resources
 
-`ContainerResources`
+[`KubernetesCoreV1ApiResourceRequirements`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md)
 
 Container resources. Typical production starting points: history
 is the most demanding (workflow state caches), frontend and
 matching moderate, worker light.
 
-### spec.services.history.resources.limits
-
-`CpuMemory`
-
-The resource limits for the container.
-Specify the maximum amount of CPU and memory that the container can use.
-
-### spec.services.history.resources.limits.cpu
-
-`string`
-
-### spec.services.history.resources.limits.memory
-
-`string`
-
-### spec.services.history.resources.requests
-
-`CpuMemory`
-
-The resource requests for the container.
-Specify the minimum amount of CPU and memory that the container is guaranteed.
-
-### spec.services.history.resources.requests.cpu
-
-`string`
-
-### spec.services.history.resources.requests.memory
-
-`string`
+Its fields are described once, on the [KubernetesCoreV1ApiResourceRequirements](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md) page.
 
 ### spec.services.matching
 
@@ -1208,41 +1108,13 @@ ownership redistributes across its replicas).
 
 ### spec.services.matching.resources
 
-`ContainerResources`
+[`KubernetesCoreV1ApiResourceRequirements`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md)
 
 Container resources. Typical production starting points: history
 is the most demanding (workflow state caches), frontend and
 matching moderate, worker light.
 
-### spec.services.matching.resources.limits
-
-`CpuMemory`
-
-The resource limits for the container.
-Specify the maximum amount of CPU and memory that the container can use.
-
-### spec.services.matching.resources.limits.cpu
-
-`string`
-
-### spec.services.matching.resources.limits.memory
-
-`string`
-
-### spec.services.matching.resources.requests
-
-`CpuMemory`
-
-The resource requests for the container.
-Specify the minimum amount of CPU and memory that the container is guaranteed.
-
-### spec.services.matching.resources.requests.cpu
-
-`string`
-
-### spec.services.matching.resources.requests.memory
-
-`string`
+Its fields are described once, on the [KubernetesCoreV1ApiResourceRequirements](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md) page.
 
 ### spec.services.worker
 
@@ -1262,41 +1134,13 @@ ownership redistributes across its replicas).
 
 ### spec.services.worker.resources
 
-`ContainerResources`
+[`KubernetesCoreV1ApiResourceRequirements`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md)
 
 Container resources. Typical production starting points: history
 is the most demanding (workflow state caches), frontend and
 matching moderate, worker light.
 
-### spec.services.worker.resources.limits
-
-`CpuMemory`
-
-The resource limits for the container.
-Specify the maximum amount of CPU and memory that the container can use.
-
-### spec.services.worker.resources.limits.cpu
-
-`string`
-
-### spec.services.worker.resources.limits.memory
-
-`string`
-
-### spec.services.worker.resources.requests
-
-`CpuMemory`
-
-The resource requests for the container.
-Specify the minimum amount of CPU and memory that the container is guaranteed.
-
-### spec.services.worker.resources.requests.cpu
-
-`string`
-
-### spec.services.worker.resources.requests.memory
-
-`string`
+Its fields are described once, on the [KubernetesCoreV1ApiResourceRequirements](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md) page.
 
 ### spec.internalFrontendEnabled
 
@@ -1333,39 +1177,11 @@ UI replicas. Empty = 1 (the UI is stateless — scale freely).
 
 ### spec.webUi.resources
 
-`ContainerResources`
+[`KubernetesCoreV1ApiResourceRequirements`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md)
 
 Container resources for the UI.
 
-### spec.webUi.resources.limits
-
-`CpuMemory`
-
-The resource limits for the container.
-Specify the maximum amount of CPU and memory that the container can use.
-
-### spec.webUi.resources.limits.cpu
-
-`string`
-
-### spec.webUi.resources.limits.memory
-
-`string`
-
-### spec.webUi.resources.requests
-
-`CpuMemory`
-
-The resource requests for the container.
-Specify the minimum amount of CPU and memory that the container is guaranteed.
-
-### spec.webUi.resources.requests.cpu
-
-`string`
-
-### spec.webUi.resources.requests.memory
-
-`string`
+Its fields are described once, on the [KubernetesCoreV1ApiResourceRequirements](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md) page.
 
 ### spec.adminToolsEnabled
 
@@ -1578,46 +1394,13 @@ Node selector for all Temporal pods.
 
 ### spec.scheduling.tolerations
 
-`[]WorkloadToleration`
+[`[]KubernetesCoreV1ApiToleration`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiToleration.md)
 
 Tolerations for all Temporal pods.
 
-### spec.scheduling.tolerations[].key
+Its fields are described once, on the [[]KubernetesCoreV1ApiToleration](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiToleration.md) page.
 
-`string`
-
-Taint key to tolerate. Empty key with operator "Exists" tolerates every taint.
-
-### spec.scheduling.tolerations[].operator
-
-`string`
-
-How key/value match: "Equal" (default — value must match too) or "Exists"
-(key presence alone matches).
-
-- rule: Toleration operator must be either "Equal" or "Exists"
-
-### spec.scheduling.tolerations[].value
-
-`string`
-
-Taint value to match when operator is "Equal".
-
-### spec.scheduling.tolerations[].effect
-
-`string`
-
-Which taint effect is tolerated: "NoSchedule", "PreferNoSchedule", or
-"NoExecute". Empty tolerates all effects for the key.
-
-- rule: Toleration effect must be one of "NoSchedule", "PreferNoSchedule", or "NoExecute"
-
-### spec.scheduling.tolerations[].tolerationSeconds
-
-`int64` · optional (explicit presence)
-
-For "NoExecute" taints only: how many seconds already-running pods stay bound
-after the taint appears. Unset means tolerate forever.
+- rule: A toleration with operator Exists matches any value, so it takes no value
 
 ### spec.images
 
@@ -1629,78 +1412,30 @@ mirrors. Empty = the chart's pinned upstream images
 
 ### spec.images.server
 
-`ContainerImage`
+[`ContainerImage`](../../../_docs/types/dev.planton.kubernetes.ContainerImage.md)
 
 The Temporal server image (upstream: temporalio/server). Used by
 all four services.
 
-### spec.images.server.repo
-
-`string`
-
-The repository of the image (e.g., "gcr.io/project/image").
-
-### spec.images.server.tag
-
-`string`
-
-The tag of the image (e.g., "latest" or "1.0.0").
-
-### spec.images.server.pullSecretName
-
-`string`
-
-The name of the image pull secret for private image repositories.
+Its fields are described once, on the [ContainerImage](../../../_docs/types/dev.planton.kubernetes.ContainerImage.md) page.
 
 ### spec.images.webUi
 
-`ContainerImage`
+[`ContainerImage`](../../../_docs/types/dev.planton.kubernetes.ContainerImage.md)
 
 The Web UI image (upstream: temporalio/ui).
 
-### spec.images.webUi.repo
-
-`string`
-
-The repository of the image (e.g., "gcr.io/project/image").
-
-### spec.images.webUi.tag
-
-`string`
-
-The tag of the image (e.g., "latest" or "1.0.0").
-
-### spec.images.webUi.pullSecretName
-
-`string`
-
-The name of the image pull secret for private image repositories.
+Its fields are described once, on the [ContainerImage](../../../_docs/types/dev.planton.kubernetes.ContainerImage.md) page.
 
 ### spec.images.adminTools
 
-`ContainerImage`
+[`ContainerImage`](../../../_docs/types/dev.planton.kubernetes.ContainerImage.md)
 
 The admin-tools image (upstream: temporalio/admin-tools). Also
 runs the schema and namespace Jobs — needed even with
 `admin_tools_enabled: false`.
 
-### spec.images.adminTools.repo
-
-`string`
-
-The repository of the image (e.g., "gcr.io/project/image").
-
-### spec.images.adminTools.tag
-
-`string`
-
-The tag of the image (e.g., "latest" or "1.0.0").
-
-### spec.images.adminTools.pullSecretName
-
-`string`
-
-The name of the image pull secret for private image repositories.
+Its fields are described once, on the [ContainerImage](../../../_docs/types/dev.planton.kubernetes.ContainerImage.md) page.
 
 ### spec.helmValues
 

@@ -237,13 +237,7 @@ spec:
 | `spec.nodePools[].name` | `string` | yes |  |  |
 | `spec.nodePools[].replicas` | `int32` | yes |  |  |
 | `spec.nodePools[].roles` | `[]string` | yes |  |  |
-| `spec.nodePools[].resources` | `ContainerResources` |  |  |  |
-| `spec.nodePools[].resources.limits` | `CpuMemory` |  |  |  |
-| `spec.nodePools[].resources.limits.cpu` | `string` |  |  |  |
-| `spec.nodePools[].resources.limits.memory` | `string` |  |  |  |
-| `spec.nodePools[].resources.requests` | `CpuMemory` |  |  |  |
-| `spec.nodePools[].resources.requests.cpu` | `string` |  |  |  |
-| `spec.nodePools[].resources.requests.memory` | `string` |  |  |  |
+| `spec.nodePools[].resources` | [`KubernetesCoreV1ApiResourceRequirements`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md) |  |  |  |
 | `spec.nodePools[].jvm` | `string` |  |  |  |
 | `spec.nodePools[].diskSize` | `string` |  |  |  |
 | `spec.nodePools[].persistence` | `KubernetesOpenSearchPersistence` |  |  |  |
@@ -253,12 +247,7 @@ spec:
 | `spec.nodePools[].persistence.emptyDir.sizeLimit` | `string` |  |  |  |
 | `spec.nodePools[].additionalConfig` | `map<string, string>` |  |  |  |
 | `spec.nodePools[].nodeSelector` | `map<string, string>` |  |  |  |
-| `spec.nodePools[].tolerations` | `[]WorkloadToleration` |  |  |  |
-| `spec.nodePools[].tolerations[].key` | `string` |  |  |  |
-| `spec.nodePools[].tolerations[].operator` | `string` |  |  |  |
-| `spec.nodePools[].tolerations[].value` | `string` |  |  |  |
-| `spec.nodePools[].tolerations[].effect` | `string` |  |  |  |
-| `spec.nodePools[].tolerations[].tolerationSeconds` | `int64` |  |  |  |
+| `spec.nodePools[].tolerations` | [`[]KubernetesCoreV1ApiToleration`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiToleration.md) |  |  |  |
 | `spec.nodePools[].pdb` | `KubernetesOpenSearchPdb` |  |  |  |
 | `spec.nodePools[].pdb.enable` | `bool` |  |  |  |
 | `spec.nodePools[].pdb.minAvailable` | `string` |  |  |  |
@@ -269,13 +258,7 @@ spec:
 | `spec.drainDataNodes` | `bool` |  |  |  |
 | `spec.pluginsList` | `[]string` |  |  |  |
 | `spec.bootstrap` | `KubernetesOpenSearchBootstrap` |  |  |  |
-| `spec.bootstrap.resources` | `ContainerResources` |  |  |  |
-| `spec.bootstrap.resources.limits` | `CpuMemory` |  |  |  |
-| `spec.bootstrap.resources.limits.cpu` | `string` |  |  |  |
-| `spec.bootstrap.resources.limits.memory` | `string` |  |  |  |
-| `spec.bootstrap.resources.requests` | `CpuMemory` |  |  |  |
-| `spec.bootstrap.resources.requests.cpu` | `string` |  |  |  |
-| `spec.bootstrap.resources.requests.memory` | `string` |  |  |  |
+| `spec.bootstrap.resources` | [`KubernetesCoreV1ApiResourceRequirements`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md) |  |  |  |
 | `spec.bootstrap.jvm` | `string` |  |  |  |
 | `spec.bootstrap.additionalConfig` | `map<string, string>` |  |  |  |
 | `spec.security` | `KubernetesOpenSearchSecurity` |  |  |  |
@@ -297,13 +280,7 @@ spec:
 | `spec.dashboards.enabled` | `bool` |  |  |  |
 | `spec.dashboards.replicas` | `int32` |  | `1` |  |
 | `spec.dashboards.version` | `string` |  |  |  |
-| `spec.dashboards.resources` | `ContainerResources` |  |  |  |
-| `spec.dashboards.resources.limits` | `CpuMemory` |  |  |  |
-| `spec.dashboards.resources.limits.cpu` | `string` |  |  |  |
-| `spec.dashboards.resources.limits.memory` | `string` |  |  |  |
-| `spec.dashboards.resources.requests` | `CpuMemory` |  |  |  |
-| `spec.dashboards.resources.requests.cpu` | `string` |  |  |  |
-| `spec.dashboards.resources.requests.memory` | `string` |  |  |  |
+| `spec.dashboards.resources` | [`KubernetesCoreV1ApiResourceRequirements`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md) |  |  |  |
 | `spec.dashboards.tls` | `KubernetesOpenSearchDashboardsTls` |  |  |  |
 | `spec.dashboards.tls.enable` | `bool` |  |  |  |
 | `spec.dashboards.tls.generate` | `bool` |  | `true` |  |
@@ -334,10 +311,7 @@ spec:
 | `spec.additionalVolumes[].secretName` | `string` |  |  |  |
 | `spec.additionalVolumes[].configMapName` | `string` |  |  |  |
 | `spec.additionalVolumes[].restartPods` | `bool` |  |  |  |
-| `spec.image` | `ContainerImage` |  |  |  |
-| `spec.image.repo` | `string` |  |  |  |
-| `spec.image.tag` | `string` |  |  |  |
-| `spec.image.pullSecretName` | `string` |  |  |  |
+| `spec.image` | [`ContainerImage`](../../../_docs/types/dev.planton.kubernetes.ContainerImage.md) |  |  |  |
 | `spec.imagePullSecrets` | `[]string` |  |  |  |
 
 ## Field Details
@@ -351,7 +325,7 @@ name or a reference to a KubernetesNamespace resource.
 
 - references: KubernetesNamespace (`spec.name`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: KubernetesNamespace, name: <that resource's name>, fieldPath: spec.name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: KubernetesNamespace, name: <that resource's name>, fieldPath: spec.name}}
 
 ### spec.createNamespace
 
@@ -437,41 +411,13 @@ cluster_manager and one carrying data (one pool can carry both).
 
 ### spec.nodePools[].resources
 
-`ContainerResources`
+[`KubernetesCoreV1ApiResourceRequirements`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md)
 
 Node container resources. Empty = operator defaults. Size memory
 together with `jvm` — the JVM heap should be about half the
 container memory.
 
-### spec.nodePools[].resources.limits
-
-`CpuMemory`
-
-The resource limits for the container.
-Specify the maximum amount of CPU and memory that the container can use.
-
-### spec.nodePools[].resources.limits.cpu
-
-`string`
-
-### spec.nodePools[].resources.limits.memory
-
-`string`
-
-### spec.nodePools[].resources.requests
-
-`CpuMemory`
-
-The resource requests for the container.
-Specify the minimum amount of CPU and memory that the container is guaranteed.
-
-### spec.nodePools[].resources.requests.cpu
-
-`string`
-
-### spec.nodePools[].resources.requests.memory
-
-`string`
+Its fields are described once, on the [KubernetesCoreV1ApiResourceRequirements](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md) page.
 
 ### spec.nodePools[].jvm
 
@@ -511,7 +457,7 @@ or a reference to a KubernetesStorageClass resource. Empty = the
 cluster's default class.
 
 - references: KubernetesStorageClass (`status.outputs.storage_class_name`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: KubernetesStorageClass, name: <that resource's name>, fieldPath: status.outputs.storage_class_name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: KubernetesStorageClass, name: <that resource's name>, fieldPath: status.outputs.storage_class_name}}
 
 ### spec.nodePools[].persistence.emptyDir
 
@@ -541,46 +487,13 @@ Node selector for the pool's pods.
 
 ### spec.nodePools[].tolerations
 
-`[]WorkloadToleration`
+[`[]KubernetesCoreV1ApiToleration`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiToleration.md)
 
 Tolerations for the pool's pods.
 
-### spec.nodePools[].tolerations[].key
+Its fields are described once, on the [[]KubernetesCoreV1ApiToleration](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiToleration.md) page.
 
-`string`
-
-Taint key to tolerate. Empty key with operator "Exists" tolerates every taint.
-
-### spec.nodePools[].tolerations[].operator
-
-`string`
-
-How key/value match: "Equal" (default — value must match too) or "Exists"
-(key presence alone matches).
-
-- rule: Toleration operator must be either "Equal" or "Exists"
-
-### spec.nodePools[].tolerations[].value
-
-`string`
-
-Taint value to match when operator is "Equal".
-
-### spec.nodePools[].tolerations[].effect
-
-`string`
-
-Which taint effect is tolerated: "NoSchedule", "PreferNoSchedule", or
-"NoExecute". Empty tolerates all effects for the key.
-
-- rule: Toleration effect must be one of "NoSchedule", "PreferNoSchedule", or "NoExecute"
-
-### spec.nodePools[].tolerations[].tolerationSeconds
-
-`int64` · optional (explicit presence)
-
-For "NoExecute" taints only: how many seconds already-running pods stay bound
-after the taint appears. Unset means tolerate forever.
+- rule: A toleration with operator Exists matches any value, so it takes no value
 
 ### spec.nodePools[].pdb
 
@@ -672,39 +585,11 @@ Rarely needed — the defaults serve.
 
 ### spec.bootstrap.resources
 
-`ContainerResources`
+[`KubernetesCoreV1ApiResourceRequirements`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md)
 
 Bootstrap container resources. Empty = operator defaults.
 
-### spec.bootstrap.resources.limits
-
-`CpuMemory`
-
-The resource limits for the container.
-Specify the maximum amount of CPU and memory that the container can use.
-
-### spec.bootstrap.resources.limits.cpu
-
-`string`
-
-### spec.bootstrap.resources.limits.memory
-
-`string`
-
-### spec.bootstrap.resources.requests
-
-`CpuMemory`
-
-The resource requests for the container.
-Specify the minimum amount of CPU and memory that the container is guaranteed.
-
-### spec.bootstrap.resources.requests.cpu
-
-`string`
-
-### spec.bootstrap.resources.requests.memory
-
-`string`
+Its fields are described once, on the [KubernetesCoreV1ApiResourceRequirements](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md) page.
 
 ### spec.bootstrap.jvm
 
@@ -765,7 +650,7 @@ generate=false. Accepts a literal name or a reference to a
 KubernetesCertificate's secret — the cert-manager seam.
 
 - references: KubernetesCertificate (`status.outputs.secret_name`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: KubernetesCertificate, name: <that resource's name>, fieldPath: status.outputs.secret_name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: KubernetesCertificate, name: <that resource's name>, fieldPath: status.outputs.secret_name}}
 
 ### spec.security.transportTls.caSecret
 
@@ -776,7 +661,7 @@ this set, the existing CA signs the generated node certs — then
 it must also hold ca.key).
 
 - references: KubernetesSecret (`status.outputs.secret_name`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: KubernetesSecret, name: <that resource's name>, fieldPath: status.outputs.secret_name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: KubernetesSecret, name: <that resource's name>, fieldPath: status.outputs.secret_name}}
 
 ### spec.security.transportTls.nodesDn
 
@@ -818,7 +703,7 @@ generate=false. Accepts a literal name or a KubernetesCertificate
 reference — the cert-manager seam.
 
 - references: KubernetesCertificate (`status.outputs.secret_name`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: KubernetesCertificate, name: <that resource's name>, fieldPath: status.outputs.secret_name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: KubernetesCertificate, name: <that resource's name>, fieldPath: status.outputs.secret_name}}
 
 ### spec.security.config
 
@@ -839,7 +724,7 @@ Secret holding the security plugin YAML files (config.yml,
 internal_users.yml, roles.yml, ...).
 
 - references: KubernetesSecret (`status.outputs.secret_name`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: KubernetesSecret, name: <that resource's name>, fieldPath: status.outputs.secret_name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: KubernetesSecret, name: <that resource's name>, fieldPath: status.outputs.secret_name}}
 
 ### spec.security.config.adminSecret
 
@@ -850,7 +735,7 @@ ca.crt) for securityadmin.sh. Required when transport
 certificates are user-provided.
 
 - references: KubernetesSecret (`status.outputs.secret_name`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: KubernetesSecret, name: <that resource's name>, fieldPath: status.outputs.secret_name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: KubernetesSecret, name: <that resource's name>, fieldPath: status.outputs.secret_name}}
 
 ### spec.security.config.adminCredentialsSecret
 
@@ -862,7 +747,7 @@ with a custom security config — the operator's bootstrapped
 credentials do not exist in that case.
 
 - references: KubernetesSecret (`status.outputs.secret_name`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: KubernetesSecret, name: <that resource's name>, fieldPath: status.outputs.secret_name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: KubernetesSecret, name: <that resource's name>, fieldPath: status.outputs.secret_name}}
 
 ### spec.dashboards
 
@@ -895,39 +780,11 @@ aligned — Dashboards refuses mismatched clusters).
 
 ### spec.dashboards.resources
 
-`ContainerResources`
+[`KubernetesCoreV1ApiResourceRequirements`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md)
 
 Dashboards container resources. Empty = operator defaults.
 
-### spec.dashboards.resources.limits
-
-`CpuMemory`
-
-The resource limits for the container.
-Specify the maximum amount of CPU and memory that the container can use.
-
-### spec.dashboards.resources.limits.cpu
-
-`string`
-
-### spec.dashboards.resources.limits.memory
-
-`string`
-
-### spec.dashboards.resources.requests
-
-`CpuMemory`
-
-The resource requests for the container.
-Specify the minimum amount of CPU and memory that the container is guaranteed.
-
-### spec.dashboards.resources.requests.cpu
-
-`string`
-
-### spec.dashboards.resources.requests.memory
-
-`string`
+Its fields are described once, on the [KubernetesCoreV1ApiResourceRequirements](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md) page.
 
 ### spec.dashboards.tls
 
@@ -959,7 +816,7 @@ Existing TLS Secret when generate=false. Accepts a literal name
 or a KubernetesCertificate reference.
 
 - references: KubernetesCertificate (`status.outputs.secret_name`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: KubernetesCertificate, name: <that resource's name>, fieldPath: status.outputs.secret_name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: KubernetesCertificate, name: <that resource's name>, fieldPath: status.outputs.secret_name}}
 
 ### spec.dashboards.basePath
 
@@ -983,7 +840,7 @@ cluster — required ONLY with a custom security config (the
 operator wires its bootstrapped credentials otherwise).
 
 - references: KubernetesSecret (`status.outputs.secret_name`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: KubernetesSecret, name: <that resource's name>, fieldPath: status.outputs.secret_name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: KubernetesSecret, name: <that resource's name>, fieldPath: status.outputs.secret_name}}
 
 ### spec.dashboards.service
 
@@ -1045,7 +902,7 @@ custom security config is in play. Empty = the operator wires
 its bootstrapped monitoring access.
 
 - references: KubernetesSecret (`status.outputs.secret_name`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: KubernetesSecret, name: <that resource's name>, fieldPath: status.outputs.secret_name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: KubernetesSecret, name: <that resource's name>, fieldPath: status.outputs.secret_name}}
 
 ### spec.monitoring.pluginUrl
 
@@ -1072,7 +929,7 @@ Existing Secret with the keystore entries.
 
 - references: KubernetesSecret (`status.outputs.secret_name`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: KubernetesSecret, name: <that resource's name>, fieldPath: status.outputs.secret_name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: KubernetesSecret, name: <that resource's name>, fieldPath: status.outputs.secret_name}}
 
 ### spec.keystore[].keyMappings
 
@@ -1172,7 +1029,7 @@ Restart cluster pods when the projected content changes.
 
 ### spec.image
 
-`ContainerImage`
+[`ContainerImage`](../../../_docs/types/dev.planton.kubernetes.ContainerImage.md)
 
 Override the OpenSearch node image (air-gap / custom-plugin
 path). Empty = opensearchproject/opensearch at `version`. The
@@ -1180,23 +1037,7 @@ image's pull_secret_name, when set, joins `image_pull_secrets` in
 the rendered cluster (deduplicated) — a private image travels
 with its own pull secret.
 
-### spec.image.repo
-
-`string`
-
-The repository of the image (e.g., "gcr.io/project/image").
-
-### spec.image.tag
-
-`string`
-
-The tag of the image (e.g., "latest" or "1.0.0").
-
-### spec.image.pullSecretName
-
-`string`
-
-The name of the image pull secret for private image repositories.
+Its fields are described once, on the [ContainerImage](../../../_docs/types/dev.planton.kubernetes.ContainerImage.md) page.
 
 ### spec.imagePullSecrets
 

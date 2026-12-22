@@ -268,13 +268,15 @@ spec:
         operator: Equal
         value: platform
         effect: NoSchedule
-    podAntiAffinity:
-      preferred:
-        - weight: 100
-          term:
-            matchLabels:
-              app.kubernetes.io/name: relay-proxy
-            topologyKey: kubernetes.io/hostname
+    affinity:
+      podAntiAffinity:
+        preferredDuringSchedulingIgnoredDuringExecution:
+          - weight: 100
+            podAffinityTerm:
+              labelSelector:
+                matchLabels:
+                  app.kubernetes.io/name: relay-proxy
+              topologyKey: kubernetes.io/hostname
   serviceAccount:
     annotations:
       iam.gke.io/gcp-service-account: goff-dev@acme-dev.iam.gserviceaccount.com
@@ -317,13 +319,7 @@ spec:
 | `spec.image.pullPolicy` | `string` |  | `IfNotPresent` |  |
 | `spec.image.pullSecretNames` | `[]string` |  |  |  |
 | `spec.replicas` | `int32` |  | `1` |  |
-| `spec.resources` | `ContainerResources` |  |  |  |
-| `spec.resources.limits` | `CpuMemory` |  |  |  |
-| `spec.resources.limits.cpu` | `string` |  |  |  |
-| `spec.resources.limits.memory` | `string` |  |  |  |
-| `spec.resources.requests` | `CpuMemory` |  |  |  |
-| `spec.resources.requests.cpu` | `string` |  |  |  |
-| `spec.resources.requests.memory` | `string` |  |  |  |
+| `spec.resources` | [`KubernetesCoreV1ApiResourceRequirements`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md) |  |  |  |
 | `spec.hpa` | `KubernetesGoFeatureFlagHpa` |  |  |  |
 | `spec.hpa.enabled` | `bool` |  |  |  |
 | `spec.hpa.minReplicas` | `int32` |  | `1` |  |
@@ -697,83 +693,18 @@ spec:
 | `spec.metrics.serviceMonitorLabels` | `map<string, string>` |  |  |  |
 | `spec.scheduling` | `KubernetesGoFeatureFlagScheduling` |  |  |  |
 | `spec.scheduling.nodeSelector` | `map<string, string>` |  |  |  |
-| `spec.scheduling.tolerations` | `[]WorkloadToleration` |  |  |  |
-| `spec.scheduling.tolerations[].key` | `string` |  |  |  |
-| `spec.scheduling.tolerations[].operator` | `string` |  |  |  |
-| `spec.scheduling.tolerations[].value` | `string` |  |  |  |
-| `spec.scheduling.tolerations[].effect` | `string` |  |  |  |
-| `spec.scheduling.tolerations[].tolerationSeconds` | `int64` |  |  |  |
-| `spec.scheduling.nodeAffinity` | `WorkloadNodeAffinity` |  |  |  |
-| `spec.scheduling.nodeAffinity.required` | `[]WorkloadNodeSelectorTerm` |  |  |  |
-| `spec.scheduling.nodeAffinity.required[].matchExpressions` | `[]WorkloadNodeSelectorRequirement` | yes |  |  |
-| `spec.scheduling.nodeAffinity.required[].matchExpressions[].key` | `string` | yes |  |  |
-| `spec.scheduling.nodeAffinity.required[].matchExpressions[].operator` | `string` | yes |  |  |
-| `spec.scheduling.nodeAffinity.required[].matchExpressions[].values` | `[]string` |  |  |  |
-| `spec.scheduling.nodeAffinity.preferred` | `[]WorkloadPreferredNodeSelectorTerm` |  |  |  |
-| `spec.scheduling.nodeAffinity.preferred[].weight` | `int32` |  |  |  |
-| `spec.scheduling.nodeAffinity.preferred[].term` | `WorkloadNodeSelectorTerm` | yes |  |  |
-| `spec.scheduling.nodeAffinity.preferred[].term.matchExpressions` | `[]WorkloadNodeSelectorRequirement` | yes |  |  |
-| `spec.scheduling.nodeAffinity.preferred[].term.matchExpressions[].key` | `string` | yes |  |  |
-| `spec.scheduling.nodeAffinity.preferred[].term.matchExpressions[].operator` | `string` | yes |  |  |
-| `spec.scheduling.nodeAffinity.preferred[].term.matchExpressions[].values` | `[]string` |  |  |  |
-| `spec.scheduling.podAffinity` | `WorkloadPodAffinity` |  |  |  |
-| `spec.scheduling.podAffinity.required` | `[]WorkloadPodAffinityTerm` |  |  |  |
-| `spec.scheduling.podAffinity.required[].matchLabels` | `map<string, string>` | yes |  |  |
-| `spec.scheduling.podAffinity.required[].topologyKey` | `string` | yes |  |  |
-| `spec.scheduling.podAffinity.required[].namespaces` | `[]string` |  |  |  |
-| `spec.scheduling.podAffinity.preferred` | `[]WorkloadWeightedPodAffinityTerm` |  |  |  |
-| `spec.scheduling.podAffinity.preferred[].weight` | `int32` |  |  |  |
-| `spec.scheduling.podAffinity.preferred[].term` | `WorkloadPodAffinityTerm` | yes |  |  |
-| `spec.scheduling.podAffinity.preferred[].term.matchLabels` | `map<string, string>` | yes |  |  |
-| `spec.scheduling.podAffinity.preferred[].term.topologyKey` | `string` | yes |  |  |
-| `spec.scheduling.podAffinity.preferred[].term.namespaces` | `[]string` |  |  |  |
-| `spec.scheduling.podAntiAffinity` | `WorkloadPodAffinity` |  |  |  |
-| `spec.scheduling.podAntiAffinity.required` | `[]WorkloadPodAffinityTerm` |  |  |  |
-| `spec.scheduling.podAntiAffinity.required[].matchLabels` | `map<string, string>` | yes |  |  |
-| `spec.scheduling.podAntiAffinity.required[].topologyKey` | `string` | yes |  |  |
-| `spec.scheduling.podAntiAffinity.required[].namespaces` | `[]string` |  |  |  |
-| `spec.scheduling.podAntiAffinity.preferred` | `[]WorkloadWeightedPodAffinityTerm` |  |  |  |
-| `spec.scheduling.podAntiAffinity.preferred[].weight` | `int32` |  |  |  |
-| `spec.scheduling.podAntiAffinity.preferred[].term` | `WorkloadPodAffinityTerm` | yes |  |  |
-| `spec.scheduling.podAntiAffinity.preferred[].term.matchLabels` | `map<string, string>` | yes |  |  |
-| `spec.scheduling.podAntiAffinity.preferred[].term.topologyKey` | `string` | yes |  |  |
-| `spec.scheduling.podAntiAffinity.preferred[].term.namespaces` | `[]string` |  |  |  |
+| `spec.scheduling.tolerations` | [`[]KubernetesCoreV1ApiToleration`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiToleration.md) |  |  |  |
+| `spec.scheduling.affinity` | [`KubernetesCoreV1ApiAffinity`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiAffinity.md) |  |  |  |
 | `spec.serviceAccount` | `KubernetesGoFeatureFlagServiceAccount` |  |  |  |
 | `spec.serviceAccount.annotations` | `map<string, string>` |  |  |  |
 | `spec.serviceAccount.existingName` | `string` |  |  |  |
 | `spec.podAnnotations` | `map<string, string>` |  |  |  |
 | `spec.podLabels` | `map<string, string>` |  |  |  |
 | `spec.commonLabels` | `map<string, string>` |  |  |  |
-| `spec.podSecurityContext` | `WorkloadPodSecurityContext` |  |  |  |
-| `spec.podSecurityContext.runAsUser` | `int64` |  |  |  |
-| `spec.podSecurityContext.runAsGroup` | `int64` |  |  |  |
-| `spec.podSecurityContext.runAsNonRoot` | `bool` |  |  |  |
-| `spec.podSecurityContext.fsGroup` | `int64` |  |  |  |
-| `spec.podSecurityContext.fsGroupChangePolicy` | `string` |  |  |  |
-| `spec.podSecurityContext.supplementalGroups` | `[]int64` |  |  |  |
-| `spec.podSecurityContext.sysctls` | `[]WorkloadSysctl` |  |  |  |
-| `spec.podSecurityContext.sysctls[].name` | `string` | yes |  |  |
-| `spec.podSecurityContext.sysctls[].value` | `string` | yes |  |  |
-| `spec.podSecurityContext.seccompProfile` | `WorkloadSeccompProfile` |  |  |  |
-| `spec.podSecurityContext.seccompProfile.type` | `string` | yes |  |  |
-| `spec.podSecurityContext.seccompProfile.localhostProfile` | `string` |  |  |  |
-| `spec.containerSecurityContext` | `WorkloadContainerSecurityContext` |  |  |  |
-| `spec.containerSecurityContext.privileged` | `bool` |  |  |  |
-| `spec.containerSecurityContext.runAsUser` | `int64` |  |  |  |
-| `spec.containerSecurityContext.runAsGroup` | `int64` |  |  |  |
-| `spec.containerSecurityContext.runAsNonRoot` | `bool` |  |  |  |
-| `spec.containerSecurityContext.readOnlyRootFilesystem` | `bool` |  |  |  |
-| `spec.containerSecurityContext.allowPrivilegeEscalation` | `bool` |  |  |  |
-| `spec.containerSecurityContext.capabilities` | `WorkloadCapabilities` |  |  |  |
-| `spec.containerSecurityContext.capabilities.add` | `[]string` |  |  |  |
-| `spec.containerSecurityContext.capabilities.drop` | `[]string` |  |  |  |
-| `spec.containerSecurityContext.seccompProfile` | `WorkloadSeccompProfile` |  |  |  |
-| `spec.containerSecurityContext.seccompProfile.type` | `string` | yes |  |  |
-| `spec.containerSecurityContext.seccompProfile.localhostProfile` | `string` |  |  |  |
+| `spec.podSecurityContext` | [`KubernetesCoreV1ApiPodSecurityContext`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiPodSecurityContext.md) |  |  |  |
+| `spec.containerSecurityContext` | [`KubernetesCoreV1ApiSecurityContext`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiSecurityContext.md) |  |  |  |
 | `spec.extraEnv` | `map<string, string>` |  |  |  |
-| `spec.extraEnvFromSecret` | `map<string, KubernetesSecretKey>` |  |  |  |
-| `spec.extraEnvFromSecret.*.name` | `string` |  |  |  |
-| `spec.extraEnvFromSecret.*.key` | `string` |  |  |  |
+| `spec.extraEnvFromSecret` | [`map<string, KubernetesSecretKey>`](../../../_docs/types/dev.planton.kubernetes.KubernetesSecretKey.md) |  |  |  |
 | `spec.helmValues` | `string` |  |  |  |
 
 ## Field Details
@@ -788,7 +719,7 @@ through `extra_env_from_secret` must live in this same namespace.
 
 - references: KubernetesNamespace (`spec.name`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: KubernetesNamespace, name: <that resource's name>, fieldPath: spec.name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: KubernetesNamespace, name: <that resource's name>, fieldPath: spec.name}}
 
 ### spec.createNamespace
 
@@ -868,42 +799,15 @@ Ignored when hpa is enabled (the autoscaler owns the count).
 
 ### spec.resources
 
-`ContainerResources`
+[`KubernetesCoreV1ApiResourceRequirements`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md)
 
-CPU and memory for the relay container. The relay holds every flag in
-memory and evaluates in-process; these defaults suit hundreds of flags
-at moderate traffic - raise memory for very large flag files and CPU
-for heavy evaluation volume.
+Resources for the relay container (cpu, memory, or any other resource
+Kubernetes takes). The relay holds every flag in memory and evaluates
+in-process; these defaults suit hundreds of flags at moderate traffic -
+raise memory for very large flag files and CPU for heavy evaluation
+volume.
 
-### spec.resources.limits
-
-`CpuMemory`
-
-The resource limits for the container.
-Specify the maximum amount of CPU and memory that the container can use.
-
-### spec.resources.limits.cpu
-
-`string`
-
-### spec.resources.limits.memory
-
-`string`
-
-### spec.resources.requests
-
-`CpuMemory`
-
-The resource requests for the container.
-Specify the minimum amount of CPU and memory that the container is guaranteed.
-
-### spec.resources.requests.cpu
-
-`string`
-
-### spec.resources.requests.memory
-
-`string`
+Its fields are described once, on the [KubernetesCoreV1ApiResourceRequirements](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md) page.
 
 ### spec.hpa
 
@@ -1114,7 +1018,7 @@ holding a GO Feature Flag flag file works.
 
 - references: KubernetesGoFeatureFlagFlagFile (`status.outputs.config_map_name`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: KubernetesGoFeatureFlagFlagFile, name: <that resource's name>, fieldPath: status.outputs.config_map_name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: KubernetesGoFeatureFlagFlagFile, name: <that resource's name>, fieldPath: status.outputs.config_map_name}}
 
 ### spec.flagSource.retrievers[].configMap.key
 
@@ -1126,7 +1030,7 @@ key, `flags.goff.yaml` unless the flag file says otherwise).
 
 - references: KubernetesGoFeatureFlagFlagFile (`status.outputs.key`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: KubernetesGoFeatureFlagFlagFile, name: <that resource's name>, fieldPath: status.outputs.key}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: KubernetesGoFeatureFlagFlagFile, name: <that resource's name>, fieldPath: status.outputs.key}}
 
 ### spec.flagSource.retrievers[].configMap.namespace
 
@@ -1136,7 +1040,7 @@ Namespace of the ConfigMap. Empty = the relay's own namespace. The
 module grants the read in whichever namespace this names.
 
 - references: KubernetesNamespace (`spec.name`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: KubernetesNamespace, name: <that resource's name>, fieldPath: spec.name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: KubernetesNamespace, name: <that resource's name>, fieldPath: spec.name}}
 
 ### spec.flagSource.retrievers[].http
 
@@ -2329,7 +2233,7 @@ holding a GO Feature Flag flag file works.
 
 - references: KubernetesGoFeatureFlagFlagFile (`status.outputs.config_map_name`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: KubernetesGoFeatureFlagFlagFile, name: <that resource's name>, fieldPath: status.outputs.config_map_name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: KubernetesGoFeatureFlagFlagFile, name: <that resource's name>, fieldPath: status.outputs.config_map_name}}
 
 ### spec.flagSets.items[].source.retrievers[].configMap.key
 
@@ -2341,7 +2245,7 @@ key, `flags.goff.yaml` unless the flag file says otherwise).
 
 - references: KubernetesGoFeatureFlagFlagFile (`status.outputs.key`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: KubernetesGoFeatureFlagFlagFile, name: <that resource's name>, fieldPath: status.outputs.key}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: KubernetesGoFeatureFlagFlagFile, name: <that resource's name>, fieldPath: status.outputs.key}}
 
 ### spec.flagSets.items[].source.retrievers[].configMap.namespace
 
@@ -2351,7 +2255,7 @@ Namespace of the ConfigMap. Empty = the relay's own namespace. The
 module grants the read in whichever namespace this names.
 
 - references: KubernetesNamespace (`spec.name`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: KubernetesNamespace, name: <that resource's name>, fieldPath: spec.name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: KubernetesNamespace, name: <that resource's name>, fieldPath: spec.name}}
 
 ### spec.flagSets.items[].source.retrievers[].http
 
@@ -3708,302 +3612,24 @@ Schedule onto nodes carrying these labels.
 
 ### spec.scheduling.tolerations
 
-`[]WorkloadToleration`
+[`[]KubernetesCoreV1ApiToleration`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiToleration.md)
 
 Tolerations for tainted nodes.
 
-### spec.scheduling.tolerations[].key
+Its fields are described once, on the [[]KubernetesCoreV1ApiToleration](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiToleration.md) page.
 
-`string`
+- rule: A toleration with operator Exists matches any value, so it takes no value
 
-Taint key to tolerate. Empty key with operator "Exists" tolerates every taint.
+### spec.scheduling.affinity
 
-### spec.scheduling.tolerations[].operator
+[`KubernetesCoreV1ApiAffinity`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiAffinity.md)
 
-`string`
+Affinity, as Kubernetes writes it: node affinity (hard requirements and
+weighted preferences), pod affinity toward pods already running
+elsewhere, and pod anti-affinity to spread replicas across nodes or
+zones.
 
-How key/value match: "Equal" (default — value must match too) or "Exists"
-(key presence alone matches).
-
-- rule: Toleration operator must be either "Equal" or "Exists"
-
-### spec.scheduling.tolerations[].value
-
-`string`
-
-Taint value to match when operator is "Equal".
-
-### spec.scheduling.tolerations[].effect
-
-`string`
-
-Which taint effect is tolerated: "NoSchedule", "PreferNoSchedule", or
-"NoExecute". Empty tolerates all effects for the key.
-
-- rule: Toleration effect must be one of "NoSchedule", "PreferNoSchedule", or "NoExecute"
-
-### spec.scheduling.tolerations[].tolerationSeconds
-
-`int64` · optional (explicit presence)
-
-For "NoExecute" taints only: how many seconds already-running pods stay bound
-after the taint appears. Unset means tolerate forever.
-
-### spec.scheduling.nodeAffinity
-
-`WorkloadNodeAffinity`
-
-Node affinity: hard requirements and weighted preferences.
-
-### spec.scheduling.nodeAffinity.required
-
-`[]WorkloadNodeSelectorTerm`
-
-Hard requirement. The outer list ORs its terms; expressions within one term AND.
-
-### spec.scheduling.nodeAffinity.required[].matchExpressions
-
-`[]WorkloadNodeSelectorRequirement` · required
-
-- rule: {"repeated":{"minItems":"1"}}
-- rule: In/NotIn require at least one value, Gt/Lt exactly one, Exists/DoesNotExist none
-
-### spec.scheduling.nodeAffinity.required[].matchExpressions[].key
-
-`string` · required
-
-Node label key, e.g. "topology.kubernetes.io/zone".
-
-- rule: {"required":true}
-
-### spec.scheduling.nodeAffinity.required[].matchExpressions[].operator
-
-`string` · required
-
-Operator: "In"/"NotIn" (value set), "Exists"/"DoesNotExist" (key presence), or
-"Gt"/"Lt" (single integer value, as strings — the Kubernetes API convention).
-
-- rule: Operator must be one of "In", "NotIn", "Exists", "DoesNotExist", "Gt", or "Lt"
-- rule: {"required":true}
-
-### spec.scheduling.nodeAffinity.required[].matchExpressions[].values
-
-`[]string`
-
-Values for the operator: required non-empty for In/NotIn, exactly one integer
-string for Gt/Lt, and must be empty for Exists/DoesNotExist.
-
-### spec.scheduling.nodeAffinity.preferred
-
-`[]WorkloadPreferredNodeSelectorTerm`
-
-Weighted soft preferences.
-
-### spec.scheduling.nodeAffinity.preferred[].weight
-
-`int32`
-
-Preference weight, 1–100. Higher weights dominate placement scoring.
-
-- rule: {"int32":{"lte":100,"gte":1}}
-
-### spec.scheduling.nodeAffinity.preferred[].term
-
-`WorkloadNodeSelectorTerm` · required
-
-- rule: {"required":true}
-
-### spec.scheduling.nodeAffinity.preferred[].term.matchExpressions
-
-`[]WorkloadNodeSelectorRequirement` · required
-
-- rule: {"repeated":{"minItems":"1"}}
-- rule: In/NotIn require at least one value, Gt/Lt exactly one, Exists/DoesNotExist none
-
-### spec.scheduling.nodeAffinity.preferred[].term.matchExpressions[].key
-
-`string` · required
-
-Node label key, e.g. "topology.kubernetes.io/zone".
-
-- rule: {"required":true}
-
-### spec.scheduling.nodeAffinity.preferred[].term.matchExpressions[].operator
-
-`string` · required
-
-Operator: "In"/"NotIn" (value set), "Exists"/"DoesNotExist" (key presence), or
-"Gt"/"Lt" (single integer value, as strings — the Kubernetes API convention).
-
-- rule: Operator must be one of "In", "NotIn", "Exists", "DoesNotExist", "Gt", or "Lt"
-- rule: {"required":true}
-
-### spec.scheduling.nodeAffinity.preferred[].term.matchExpressions[].values
-
-`[]string`
-
-Values for the operator: required non-empty for In/NotIn, exactly one integer
-string for Gt/Lt, and must be empty for Exists/DoesNotExist.
-
-### spec.scheduling.podAffinity
-
-`WorkloadPodAffinity`
-
-Pod affinity toward pods already running elsewhere.
-
-### spec.scheduling.podAffinity.required
-
-`[]WorkloadPodAffinityTerm`
-
-Hard rules — unschedulable until satisfied. Use sparingly; they can deadlock rollouts.
-
-### spec.scheduling.podAffinity.required[].matchLabels
-
-`map<string, string>` · required
-
-Labels of the pods to match against — for self-anti-affinity, the workload's own
-selector labels (exported as the `selector_labels` output).
-
-- rule: {"map":{"minPairs":"1"}}
-
-### spec.scheduling.podAffinity.required[].topologyKey
-
-`string` · required
-
-Node label defining the domain: "kubernetes.io/hostname" separates by node,
-"topology.kubernetes.io/zone" by zone.
-
-- rule: {"required":true}
-
-### spec.scheduling.podAffinity.required[].namespaces
-
-`[]string`
-
-Namespaces whose pods are considered. Empty means the workload's own namespace.
-
-### spec.scheduling.podAffinity.preferred
-
-`[]WorkloadWeightedPodAffinityTerm`
-
-Weighted soft rules — the scheduler's tiebreakers.
-
-### spec.scheduling.podAffinity.preferred[].weight
-
-`int32`
-
-Preference weight, 1–100.
-
-- rule: {"int32":{"lte":100,"gte":1}}
-
-### spec.scheduling.podAffinity.preferred[].term
-
-`WorkloadPodAffinityTerm` · required
-
-- rule: {"required":true}
-
-### spec.scheduling.podAffinity.preferred[].term.matchLabels
-
-`map<string, string>` · required
-
-Labels of the pods to match against — for self-anti-affinity, the workload's own
-selector labels (exported as the `selector_labels` output).
-
-- rule: {"map":{"minPairs":"1"}}
-
-### spec.scheduling.podAffinity.preferred[].term.topologyKey
-
-`string` · required
-
-Node label defining the domain: "kubernetes.io/hostname" separates by node,
-"topology.kubernetes.io/zone" by zone.
-
-- rule: {"required":true}
-
-### spec.scheduling.podAffinity.preferred[].term.namespaces
-
-`[]string`
-
-Namespaces whose pods are considered. Empty means the workload's own namespace.
-
-### spec.scheduling.podAntiAffinity
-
-`WorkloadPodAffinity`
-
-Pod anti-affinity - spread replicas across nodes or zones.
-
-### spec.scheduling.podAntiAffinity.required
-
-`[]WorkloadPodAffinityTerm`
-
-Hard rules — unschedulable until satisfied. Use sparingly; they can deadlock rollouts.
-
-### spec.scheduling.podAntiAffinity.required[].matchLabels
-
-`map<string, string>` · required
-
-Labels of the pods to match against — for self-anti-affinity, the workload's own
-selector labels (exported as the `selector_labels` output).
-
-- rule: {"map":{"minPairs":"1"}}
-
-### spec.scheduling.podAntiAffinity.required[].topologyKey
-
-`string` · required
-
-Node label defining the domain: "kubernetes.io/hostname" separates by node,
-"topology.kubernetes.io/zone" by zone.
-
-- rule: {"required":true}
-
-### spec.scheduling.podAntiAffinity.required[].namespaces
-
-`[]string`
-
-Namespaces whose pods are considered. Empty means the workload's own namespace.
-
-### spec.scheduling.podAntiAffinity.preferred
-
-`[]WorkloadWeightedPodAffinityTerm`
-
-Weighted soft rules — the scheduler's tiebreakers.
-
-### spec.scheduling.podAntiAffinity.preferred[].weight
-
-`int32`
-
-Preference weight, 1–100.
-
-- rule: {"int32":{"lte":100,"gte":1}}
-
-### spec.scheduling.podAntiAffinity.preferred[].term
-
-`WorkloadPodAffinityTerm` · required
-
-- rule: {"required":true}
-
-### spec.scheduling.podAntiAffinity.preferred[].term.matchLabels
-
-`map<string, string>` · required
-
-Labels of the pods to match against — for self-anti-affinity, the workload's own
-selector labels (exported as the `selector_labels` output).
-
-- rule: {"map":{"minPairs":"1"}}
-
-### spec.scheduling.podAntiAffinity.preferred[].term.topologyKey
-
-`string` · required
-
-Node label defining the domain: "kubernetes.io/hostname" separates by node,
-"topology.kubernetes.io/zone" by zone.
-
-- rule: {"required":true}
-
-### spec.scheduling.podAntiAffinity.preferred[].term.namespaces
-
-`[]string`
-
-Namespaces whose pods are considered. Empty means the workload's own namespace.
+Its fields are described once, on the [KubernetesCoreV1ApiAffinity](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiAffinity.md) page.
 
 ### spec.serviceAccount
 
@@ -4052,195 +3678,19 @@ Labels added to every object the chart renders.
 
 ### spec.podSecurityContext
 
-`WorkloadPodSecurityContext`
+[`KubernetesCoreV1ApiPodSecurityContext`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiPodSecurityContext.md)
 
 Pod-level security context.
 
-### spec.podSecurityContext.runAsUser
-
-`int64` · optional (explicit presence)
-
-UID all container processes run as unless overridden per container.
-
-### spec.podSecurityContext.runAsGroup
-
-`int64` · optional (explicit presence)
-
-Primary GID all container processes run as unless overridden per container.
-
-### spec.podSecurityContext.runAsNonRoot
-
-`bool` · optional (explicit presence)
-
-Refuse to start any container whose effective user is root.
-
-### spec.podSecurityContext.fsGroup
-
-`int64` · optional (explicit presence)
-
-GID that owns mounted volumes and is added to every container's supplemental
-groups — the standard fix for "permission denied" on persistent volumes written
-by non-root apps.
-
-### spec.podSecurityContext.fsGroupChangePolicy
-
-`string`
-
-When volume ownership is re-chowned to fs_group: "Always" (default) or
-"OnRootMismatch" (skip the recursive chown when the root already matches —
-dramatically faster pod starts on large volumes).
-
-- rule: fsGroupChangePolicy must be either "Always" or "OnRootMismatch"
-
-### spec.podSecurityContext.supplementalGroups
-
-`[]int64`
-
-Additional group IDs applied to all container processes.
-
-### spec.podSecurityContext.sysctls
-
-`[]WorkloadSysctl`
-
-Kernel parameters set for the pod. Only safe sysctls (or those the cluster
-administrator has allow-listed on the kubelet) are admitted.
-
-### spec.podSecurityContext.sysctls[].name
-
-`string` · required
-
-Sysctl name, e.g. "net.core.somaxconn".
-
-- rule: {"required":true}
-
-### spec.podSecurityContext.sysctls[].value
-
-`string` · required
-
-Sysctl value, e.g. "1024".
-
-- rule: {"required":true}
-
-### spec.podSecurityContext.seccompProfile
-
-`WorkloadSeccompProfile`
-
-Pod-wide seccomp profile; containers may override with their own.
-
-- rule: localhost_profile is required when type is "Localhost" and must be empty otherwise
-
-### spec.podSecurityContext.seccompProfile.type
-
-`string` · required
-
-Profile type: "RuntimeDefault" (the container runtime's default filter — the
-recommended baseline), "Unconfined" (no filtering), or "Localhost" (a profile
-file installed on the node, named via localhost_profile).
-
-- rule: Seccomp profile type must be one of "RuntimeDefault", "Unconfined", or "Localhost"
-- rule: {"required":true}
-
-### spec.podSecurityContext.seccompProfile.localhostProfile
-
-`string`
-
-Path of the profile file relative to the node's seccomp profile root. Required
-when (and only meaningful when) type is "Localhost".
+Its fields are described once, on the [KubernetesCoreV1ApiPodSecurityContext](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiPodSecurityContext.md) page.
 
 ### spec.containerSecurityContext
 
-`WorkloadContainerSecurityContext`
+[`KubernetesCoreV1ApiSecurityContext`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiSecurityContext.md)
 
 Container-level security context for the relay container.
 
-### spec.containerSecurityContext.privileged
-
-`bool`
-
-Runs the container with full host access — equivalent to root on the node.
-Required by some node-level agents (device managers, network plugins). Never
-combine with untrusted images.
-
-### spec.containerSecurityContext.runAsUser
-
-`int64` · optional (explicit presence)
-
-UID the container process runs as. Overrides the image's USER directive.
-
-### spec.containerSecurityContext.runAsGroup
-
-`int64` · optional (explicit presence)
-
-Primary GID the container process runs as.
-
-### spec.containerSecurityContext.runAsNonRoot
-
-`bool` · optional (explicit presence)
-
-Refuses to start the container if its effective user is root. The standard
-baseline hardening — it catches images that silently default to UID 0.
-
-### spec.containerSecurityContext.readOnlyRootFilesystem
-
-`bool` · optional (explicit presence)
-
-Mounts the container's root filesystem read-only. Pair with EmptyDir mounts for
-paths the app must write (e.g. /tmp).
-
-### spec.containerSecurityContext.allowPrivilegeEscalation
-
-`bool` · optional (explicit presence)
-
-Whether the process can gain more privileges than its parent (setuid binaries,
-file capabilities). The restricted Pod Security Standard requires this to be
-false. Always true when `privileged` is set, so leave it unset in that case.
-
-### spec.containerSecurityContext.capabilities
-
-`WorkloadCapabilities`
-
-Linux capabilities to add or drop. The restricted profile drops ALL and adds
-back only NET_BIND_SERVICE when needed. Capability names are uppercase without
-the CAP_ prefix (e.g. "NET_ADMIN", "SYS_TIME").
-
-### spec.containerSecurityContext.capabilities.add
-
-`[]string`
-
-Capabilities to add (e.g. "NET_BIND_SERVICE").
-
-### spec.containerSecurityContext.capabilities.drop
-
-`[]string`
-
-Capabilities to drop. Use ["ALL"] as the hardened baseline.
-
-### spec.containerSecurityContext.seccompProfile
-
-`WorkloadSeccompProfile`
-
-Seccomp syscall filter for the container. "RuntimeDefault" is the hardened
-baseline; "Localhost" selects a node-local profile file via `localhost_profile`.
-
-- rule: localhost_profile is required when type is "Localhost" and must be empty otherwise
-
-### spec.containerSecurityContext.seccompProfile.type
-
-`string` · required
-
-Profile type: "RuntimeDefault" (the container runtime's default filter — the
-recommended baseline), "Unconfined" (no filtering), or "Localhost" (a profile
-file installed on the node, named via localhost_profile).
-
-- rule: Seccomp profile type must be one of "RuntimeDefault", "Unconfined", or "Localhost"
-- rule: {"required":true}
-
-### spec.containerSecurityContext.seccompProfile.localhostProfile
-
-`string`
-
-Path of the profile file relative to the node's seccomp profile root. Required
-when (and only meaningful when) type is "Localhost".
+Its fields are described once, on the [KubernetesCoreV1ApiSecurityContext](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiSecurityContext.md) page.
 
 ### spec.extraEnv
 
@@ -4253,23 +3703,13 @@ variables the module generates for secret values.
 
 ### spec.extraEnvFromSecret
 
-`map<string, KubernetesSecretKey>`
+[`map<string, KubernetesSecretKey>`](../../../_docs/types/dev.planton.kubernetes.KubernetesSecretKey.md)
 
 Extra environment variables read from existing Secrets in the relay's
 namespace, keyed by variable name - e.g. AWS_ACCESS_KEY_ID and
 AWS_SECRET_ACCESS_KEY when the cluster has no workload identity.
 
-### spec.extraEnvFromSecret.*.name
-
-`string`
-
-The name of the Kubernetes Secret.
-
-### spec.extraEnvFromSecret.*.key
-
-`string`
-
-The key within the Kubernetes Secret.
+Its fields are described once, on the [map<string, KubernetesSecretKey>](../../../_docs/types/dev.planton.kubernetes.KubernetesSecretKey.md) page.
 
 ### spec.helmValues
 

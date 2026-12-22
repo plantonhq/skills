@@ -179,13 +179,7 @@ spec:
 | `spec.walStorage.size` | `string` | yes |  |  |
 | `spec.walStorage.storageClass` | `string \| valueFrom` |  |  | KubernetesStorageClass (`status.outputs.storage_class_name`) |
 | `spec.walStorage.resizeInUseVolumes` | `bool` |  | `true` |  |
-| `spec.resources` | `ContainerResources` |  |  |  |
-| `spec.resources.limits` | `CpuMemory` |  |  |  |
-| `spec.resources.limits.cpu` | `string` |  |  |  |
-| `spec.resources.limits.memory` | `string` |  |  |  |
-| `spec.resources.requests` | `CpuMemory` |  |  |  |
-| `spec.resources.requests.cpu` | `string` |  |  |  |
-| `spec.resources.requests.memory` | `string` |  |  |  |
+| `spec.resources` | [`KubernetesCoreV1ApiResourceRequirements`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md) |  |  |  |
 | `spec.postgresql` | `KubernetesPostgresServerConfig` |  |  |  |
 | `spec.postgresql.parameters` | `map<string, string>` |  |  |  |
 | `spec.postgresql.pgHba` | `[]string` |  |  |  |
@@ -318,14 +312,7 @@ spec:
 | `spec.backup.schedules[].suspend` | `bool` |  |  |  |
 | `spec.backup.schedules[].target` | `string` |  | `prefer-standby` |  |
 | `spec.backup.serverName` | `string` |  |  |  |
-| `spec.workloadIdentity` | `KubernetesWorkloadIdentity` |  |  |  |
-| `spec.workloadIdentity.gke` | `KubernetesWorkloadIdentityGke` |  |  |  |
-| `spec.workloadIdentity.gke.serviceAccountEmail` | `string \| valueFrom` | yes |  | GcpServiceAccount (`status.outputs.email`) |
-| `spec.workloadIdentity.eks` | `KubernetesWorkloadIdentityEksIrsa` |  |  |  |
-| `spec.workloadIdentity.eks.roleArn` | `string \| valueFrom` | yes |  | AwsIamRole (`status.outputs.role_arn`) |
-| `spec.workloadIdentity.aks` | `KubernetesWorkloadIdentityAks` |  |  |  |
-| `spec.workloadIdentity.aks.clientId` | `string \| valueFrom` | yes |  | AzureUserAssignedIdentity (`status.outputs.client_id`) |
-| `spec.workloadIdentity.aks.tenantId` | `string` |  |  |  |
+| `spec.workloadIdentity` | [`KubernetesWorkloadIdentity`](../../../_docs/types/dev.planton.kubernetes.KubernetesWorkloadIdentity.md) |  |  |  |
 | `spec.certificates` | `KubernetesPostgresCertificates` |  |  |  |
 | `spec.certificates.serverTlsSecret` | `string \| valueFrom` |  |  | KubernetesCertificate (`status.outputs.secret_name`) |
 | `spec.certificates.serverCaSecret` | `string` |  |  |  |
@@ -337,12 +324,7 @@ spec:
 | `spec.scheduling.antiAffinityType` | `string` |  | `preferred` |  |
 | `spec.scheduling.topologyKey` | `string` |  |  |  |
 | `spec.scheduling.nodeSelector` | `map<string, string>` |  |  |  |
-| `spec.scheduling.tolerations` | `[]WorkloadToleration` |  |  |  |
-| `spec.scheduling.tolerations[].key` | `string` |  |  |  |
-| `spec.scheduling.tolerations[].operator` | `string` |  |  |  |
-| `spec.scheduling.tolerations[].value` | `string` |  |  |  |
-| `spec.scheduling.tolerations[].effect` | `string` |  |  |  |
-| `spec.scheduling.tolerations[].tolerationSeconds` | `int64` |  |  |  |
+| `spec.scheduling.tolerations` | [`[]KubernetesCoreV1ApiToleration`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiToleration.md) |  |  |  |
 | `spec.scheduling.priorityClassName` | `string` |  |  |  |
 | `spec.updateStrategy` | `KubernetesPostgresUpdateStrategy` |  |  |  |
 | `spec.updateStrategy.primaryUpdateStrategy` | `string` |  | `unsupervised` |  |
@@ -361,7 +343,7 @@ namespace name or a reference to a KubernetesNamespace resource.
 
 - references: KubernetesNamespace (`spec.name`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: KubernetesNamespace, name: <that resource's name>, fieldPath: spec.name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: KubernetesNamespace, name: <that resource's name>, fieldPath: spec.name}}
 
 ### spec.createNamespace
 
@@ -424,7 +406,7 @@ Accepts a literal class name or a reference to a
 KubernetesStorageClass resource.
 
 - references: KubernetesStorageClass (`status.outputs.storage_class_name`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: KubernetesStorageClass, name: <that resource's name>, fieldPath: status.outputs.storage_class_name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: KubernetesStorageClass, name: <that resource's name>, fieldPath: status.outputs.storage_class_name}}
 
 ### spec.storage.resizeInUseVolumes
 
@@ -465,7 +447,7 @@ Accepts a literal class name or a reference to a
 KubernetesStorageClass resource.
 
 - references: KubernetesStorageClass (`status.outputs.storage_class_name`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: KubernetesStorageClass, name: <that resource's name>, fieldPath: status.outputs.storage_class_name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: KubernetesStorageClass, name: <that resource's name>, fieldPath: status.outputs.storage_class_name}}
 
 ### spec.walStorage.resizeInUseVolumes
 
@@ -479,41 +461,14 @@ true. Disable for storage classes that cannot expand in-use volumes
 
 ### spec.resources
 
-`ContainerResources`
+[`KubernetesCoreV1ApiResourceRequirements`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md)
 
-CPU/memory for every PostgreSQL instance pod. Empty = no
+Resources for every PostgreSQL instance pod: cpu, memory, or any other
+resource Kubernetes takes (ephemeral-storage, hugepages-2Mi). Empty = no
 requests/limits (fine for evaluation, not production — the operator
 derives PostgreSQL memory tuning hints from the limits).
 
-### spec.resources.limits
-
-`CpuMemory`
-
-The resource limits for the container.
-Specify the maximum amount of CPU and memory that the container can use.
-
-### spec.resources.limits.cpu
-
-`string`
-
-### spec.resources.limits.memory
-
-`string`
-
-### spec.resources.requests
-
-`CpuMemory`
-
-The resource requests for the container.
-Specify the minimum amount of CPU and memory that the container is guaranteed.
-
-### spec.resources.requests.cpu
-
-`string`
-
-### spec.resources.requests.memory
-
-`string`
+Its fields are described once, on the [KubernetesCoreV1ApiResourceRequirements](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md) page.
 
 ### spec.postgresql
 
@@ -956,7 +911,7 @@ follows the bucket; a literal names an account outside the catalog.
 - references: CloudflareR2Bucket (`status.outputs.account_id`)
 - rule: account_id is the 32-hex-character Cloudflare account id
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: CloudflareR2Bucket, name: <that resource's name>, fieldPath: status.outputs.account_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: CloudflareR2Bucket, name: <that resource's name>, fieldPath: status.outputs.account_id}}
 
 ### spec.bootstrap.recovery.objectStore.r2.jurisdiction
 
@@ -970,7 +925,7 @@ bucket resource's `jurisdiction` output it cannot drift.
 
 - references: CloudflareR2Bucket (`status.outputs.jurisdiction`)
 - rule: jurisdiction must be one of "default", "eu", "fedramp", "us" (or empty for default)
-- rule: write as {value: <literal>} or {valueFrom: {kind: CloudflareR2Bucket, name: <that resource's name>, fieldPath: status.outputs.jurisdiction}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: CloudflareR2Bucket, name: <that resource's name>, fieldPath: status.outputs.jurisdiction}}
 
 ### spec.bootstrap.recovery.objectStore.r2.credentials
 
@@ -991,7 +946,7 @@ resource's `r2_access_key_id` output.
 
 - references: CloudflareAccountApiToken (`status.outputs.r2_access_key_id`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: CloudflareAccountApiToken, name: <that resource's name>, fieldPath: status.outputs.r2_access_key_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: CloudflareAccountApiToken, name: <that resource's name>, fieldPath: status.outputs.r2_access_key_id}}
 
 ### spec.bootstrap.recovery.objectStore.r2.credentials.secretAccessKey
 
@@ -1004,7 +959,7 @@ arm materializes follows the reference on the next apply.
 
 - references: CloudflareAccountApiToken (`status.outputs.r2_secret_access_key`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: CloudflareAccountApiToken, name: <that resource's name>, fieldPath: status.outputs.r2_secret_access_key}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: CloudflareAccountApiToken, name: <that resource's name>, fieldPath: status.outputs.r2_secret_access_key}}
 
 ### spec.bootstrap.recovery.objectStore.wal
 
@@ -1553,7 +1508,7 @@ follows the bucket; a literal names an account outside the catalog.
 - references: CloudflareR2Bucket (`status.outputs.account_id`)
 - rule: account_id is the 32-hex-character Cloudflare account id
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: CloudflareR2Bucket, name: <that resource's name>, fieldPath: status.outputs.account_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: CloudflareR2Bucket, name: <that resource's name>, fieldPath: status.outputs.account_id}}
 
 ### spec.backup.objectStore.r2.jurisdiction
 
@@ -1567,7 +1522,7 @@ bucket resource's `jurisdiction` output it cannot drift.
 
 - references: CloudflareR2Bucket (`status.outputs.jurisdiction`)
 - rule: jurisdiction must be one of "default", "eu", "fedramp", "us" (or empty for default)
-- rule: write as {value: <literal>} or {valueFrom: {kind: CloudflareR2Bucket, name: <that resource's name>, fieldPath: status.outputs.jurisdiction}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: CloudflareR2Bucket, name: <that resource's name>, fieldPath: status.outputs.jurisdiction}}
 
 ### spec.backup.objectStore.r2.credentials
 
@@ -1588,7 +1543,7 @@ resource's `r2_access_key_id` output.
 
 - references: CloudflareAccountApiToken (`status.outputs.r2_access_key_id`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: CloudflareAccountApiToken, name: <that resource's name>, fieldPath: status.outputs.r2_access_key_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: CloudflareAccountApiToken, name: <that resource's name>, fieldPath: status.outputs.r2_access_key_id}}
 
 ### spec.backup.objectStore.r2.credentials.secretAccessKey
 
@@ -1601,7 +1556,7 @@ arm materializes follows the reference on the next apply.
 
 - references: CloudflareAccountApiToken (`status.outputs.r2_secret_access_key`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: CloudflareAccountApiToken, name: <that resource's name>, fieldPath: status.outputs.r2_secret_access_key}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: CloudflareAccountApiToken, name: <that resource's name>, fieldPath: status.outputs.r2_secret_access_key}}
 
 ### spec.backup.objectStore.wal
 
@@ -1760,7 +1715,7 @@ effective series is the `backup_server_name` output.
 
 ### spec.workloadIdentity
 
-`KubernetesWorkloadIdentity`
+[`KubernetesWorkloadIdentity`](../../../_docs/types/dev.planton.kubernetes.KubernetesWorkloadIdentity.md)
 
 Keyless cloud identity for the instance pods' ServiceAccount —
 annotates it so backups reach S3 (EKS IRSA), GCS (GKE Workload
@@ -1775,72 +1730,7 @@ GCP service account needs `roles/storage.objectAdmin` AND
 `roles/storage.legacyBucketReader` on the bucket (live-proven; see
 the gcs.keyless field).
 
-### spec.workloadIdentity.gke
-
-`KubernetesWorkloadIdentityGke`
-
-GKE Workload Identity: annotate the ServiceAccount with a GCP service account email.
-
-### spec.workloadIdentity.gke.serviceAccountEmail
-
-`string | valueFrom` · required
-
-GCP service account email, e.g. "dns-manager@my-project.iam.gserviceaccount.com".
-Applied as the `iam.gke.io/gcp-service-account` annotation. Accepts a literal
-email or a reference to a GcpServiceAccount resource's output.
-
-- references: GcpServiceAccount (`status.outputs.email`)
-- rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpServiceAccount, name: <that resource's name>, fieldPath: status.outputs.email}} -- a bare string does not parse
-
-### spec.workloadIdentity.eks
-
-`KubernetesWorkloadIdentityEksIrsa`
-
-EKS IRSA: annotate the ServiceAccount with an AWS IAM role ARN.
-
-### spec.workloadIdentity.eks.roleArn
-
-`string | valueFrom` · required
-
-AWS IAM role ARN, e.g. "arn:aws:iam::123456789012:role/dns-manager".
-Applied as the `eks.amazonaws.com/role-arn` annotation. Accepts a literal ARN
-or a reference to an AwsIamRole resource's output.
-
-- references: AwsIamRole (`status.outputs.role_arn`)
-- rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsIamRole, name: <that resource's name>, fieldPath: status.outputs.role_arn}} -- a bare string does not parse
-
-### spec.workloadIdentity.aks
-
-`KubernetesWorkloadIdentityAks`
-
-Azure AD Workload Identity: annotate the ServiceAccount with an Entra application
-(or user-assigned managed identity) client ID.
-
-### spec.workloadIdentity.aks.clientId
-
-`string | valueFrom` · required
-
-Client ID (GUID) of the user-assigned managed identity or Entra application.
-Applied as the `azure.workload.identity/client-id` annotation. Accepts a literal
-GUID or a reference to an AzureUserAssignedIdentity resource's output.
-
-- references: AzureUserAssignedIdentity (`status.outputs.client_id`)
-- rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureUserAssignedIdentity, name: <that resource's name>, fieldPath: status.outputs.client_id}} -- a bare string does not parse
-
-### spec.workloadIdentity.aks.tenantId
-
-`string` · optional (explicit presence)
-
-Entra tenant ID (GUID). Optional: only needed for cross-tenant scenarios; when
-omitted the azure-workload-identity webhook uses its default tenant. Applied as
-the `azure.workload.identity/tenant-id` annotation when set. A secret store that
-signs in as this ServiceAccount then leaves its own tenant empty: external-secrets
-refuses a tenant named on both the store and the ServiceAccount.
-
-- rule: {"string":{"uuid":true}}
+Its fields are described once, on the [KubernetesWorkloadIdentity](../../../_docs/types/dev.planton.kubernetes.KubernetesWorkloadIdentity.md) page.
 
 ### spec.certificates
 
@@ -1864,7 +1754,7 @@ certificate declaratively and wire it here). Empty = the operator
 self-signs per cluster.
 
 - references: KubernetesCertificate (`status.outputs.secret_name`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: KubernetesCertificate, name: <that resource's name>, fieldPath: status.outputs.secret_name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: KubernetesCertificate, name: <that resource's name>, fieldPath: status.outputs.secret_name}}
 
 ### spec.certificates.serverCaSecret
 
@@ -1945,46 +1835,13 @@ Node selector for the instance pods.
 
 ### spec.scheduling.tolerations
 
-`[]WorkloadToleration`
+[`[]KubernetesCoreV1ApiToleration`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiToleration.md)
 
 Tolerations for the instance pods.
 
-### spec.scheduling.tolerations[].key
+Its fields are described once, on the [[]KubernetesCoreV1ApiToleration](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiToleration.md) page.
 
-`string`
-
-Taint key to tolerate. Empty key with operator "Exists" tolerates every taint.
-
-### spec.scheduling.tolerations[].operator
-
-`string`
-
-How key/value match: "Equal" (default — value must match too) or "Exists"
-(key presence alone matches).
-
-- rule: Toleration operator must be either "Equal" or "Exists"
-
-### spec.scheduling.tolerations[].value
-
-`string`
-
-Taint value to match when operator is "Equal".
-
-### spec.scheduling.tolerations[].effect
-
-`string`
-
-Which taint effect is tolerated: "NoSchedule", "PreferNoSchedule", or
-"NoExecute". Empty tolerates all effects for the key.
-
-- rule: Toleration effect must be one of "NoSchedule", "PreferNoSchedule", or "NoExecute"
-
-### spec.scheduling.tolerations[].tolerationSeconds
-
-`int64` · optional (explicit presence)
-
-For "NoExecute" taints only: how many seconds already-running pods stay bound
-after the taint appears. Unset means tolerate forever.
+- rule: A toleration with operator Exists matches any value, so it takes no value
 
 ### spec.scheduling.priorityClassName
 

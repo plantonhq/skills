@@ -231,6 +231,23 @@ Implications for chart authors:
 - Undeploy walks the same graph in reverse: each resource is destroyed only
   after everything that consumes it, so a cluster outlives the workloads on
   it.
+- An edge waits for the producer's deploy, and a deploy ends when its apply
+  does. A kind whose apply waits for its resource to be usable says so in
+  its reference page (a database cluster waits until it reports ready). A
+  run handed to an operator (a database backup, a restore) is different:
+  its module's apply returns once the operator accepts it, and the run's
+  outcome is the object's status. A kind that declares its run outcome (a
+  MongoDB backup or restore) has its deploy end with that outcome: the job
+  shows the run running, succeeds when it is ready, and fails with the
+  operator's reason when it fails, so a consumer ordered after it starts only
+  once the run worked (`get_infra_job` carries the outcome in
+  `status.run_outcome`). A failed run is never retried under its name:
+  change its spec, or declare a new one. A live migration is not a run (it
+  syncs until someone finalizes it): it counts as deployed once the
+  operator accepts it, so put the work that needs its result in a later run,
+  and start it once its status reads what the kind's reference says (a
+  ClusterSync's `status.state`). The order resources appear in a chart file sets no
+  order; only the edges above do.
 
 ## metadata.relationships — real ordering edges
 

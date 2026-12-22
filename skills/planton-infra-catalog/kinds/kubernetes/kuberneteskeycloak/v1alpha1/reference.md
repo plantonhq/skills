@@ -210,21 +210,10 @@ spec:
 | `spec.additionalOptions[].secret.name` | `string \| valueFrom` | yes |  |  |
 | `spec.additionalOptions[].secret.key` | `string` | yes |  |  |
 | `spec.bootstrapAdminSecretName` | `string` |  |  |  |
-| `spec.resources` | `ContainerResources` |  |  |  |
-| `spec.resources.limits` | `CpuMemory` |  |  |  |
-| `spec.resources.limits.cpu` | `string` |  |  |  |
-| `spec.resources.limits.memory` | `string` |  |  |  |
-| `spec.resources.requests` | `CpuMemory` |  |  |  |
-| `spec.resources.requests.cpu` | `string` |  |  |  |
-| `spec.resources.requests.memory` | `string` |  |  |  |
+| `spec.resources` | [`KubernetesCoreV1ApiResourceRequirements`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md) |  |  |  |
 | `spec.scheduling` | `KubernetesKeycloakScheduling` |  |  |  |
 | `spec.scheduling.nodeSelector` | `map<string, string>` |  |  |  |
-| `spec.scheduling.tolerations` | `[]WorkloadToleration` |  |  |  |
-| `spec.scheduling.tolerations[].key` | `string` |  |  |  |
-| `spec.scheduling.tolerations[].operator` | `string` |  |  |  |
-| `spec.scheduling.tolerations[].value` | `string` |  |  |  |
-| `spec.scheduling.tolerations[].effect` | `string` |  |  |  |
-| `spec.scheduling.tolerations[].tolerationSeconds` | `int64` |  |  |  |
+| `spec.scheduling.tolerations` | [`[]KubernetesCoreV1ApiToleration`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiToleration.md) |  |  |  |
 | `spec.scheduling.priorityClassName` | `string` |  |  |  |
 | `spec.probes` | `KubernetesKeycloakProbes` |  |  |  |
 | `spec.probes.livenessFailureThreshold` | `int32` |  |  |  |
@@ -261,7 +250,7 @@ the Secret.
 
 - references: KubernetesNamespace (`spec.name`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: KubernetesNamespace, name: <that resource's name>, fieldPath: spec.name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: KubernetesNamespace, name: <that resource's name>, fieldPath: spec.name}}
 
 ### spec.createNamespace
 
@@ -338,7 +327,7 @@ resource (its read-write Service — always the current primary).
 Required for real vendors; ignored by the sandbox vendors.
 
 - references: KubernetesPostgres (`status.outputs.rw_service`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: KubernetesPostgres, name: <that resource's name>, fieldPath: status.outputs.rw_service}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: KubernetesPostgres, name: <that resource's name>, fieldPath: status.outputs.rw_service}}
 
 ### spec.db.port
 
@@ -373,7 +362,7 @@ Secret, maintained by the operator across failovers).
 
 - references: KubernetesPostgres (`status.outputs.password_secret.name`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: KubernetesPostgres, name: <that resource's name>, fieldPath: status.outputs.password_secret.name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: KubernetesPostgres, name: <that resource's name>, fieldPath: status.outputs.password_secret.name}}
 
 ### spec.db.usernameSecret.key
 
@@ -400,7 +389,7 @@ Secret, maintained by the operator across failovers).
 
 - references: KubernetesPostgres (`status.outputs.password_secret.name`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: KubernetesPostgres, name: <that resource's name>, fieldPath: status.outputs.password_secret.name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: KubernetesPostgres, name: <that resource's name>, fieldPath: status.outputs.password_secret.name}}
 
 ### spec.db.passwordSecret.key
 
@@ -461,7 +450,7 @@ posture. The operator mounts it as REQUIRED: a missing Secret
 blocks pod scheduling.
 
 - references: KubernetesCertificate (`status.outputs.secret_name`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: KubernetesCertificate, name: <that resource's name>, fieldPath: status.outputs.secret_name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: KubernetesCertificate, name: <that resource's name>, fieldPath: status.outputs.secret_name}}
 
 ### spec.http.httpEnabled
 
@@ -657,7 +646,7 @@ an operator one): the Secret must live in the namespace Keycloak
 installs into.
 
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: <Kind>, name: <that resource's name>, fieldPath: status.outputs.<output>}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: <Kind>, name: <that resource's name>, fieldPath: status.outputs.<output>}}
 
 ### spec.additionalOptions[].secret.key
 
@@ -681,41 +670,14 @@ inside Keycloak.
 
 ### spec.resources
 
-`ContainerResources`
+[`KubernetesCoreV1ApiResourceRequirements`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md)
 
-CPU and memory for the server container. Keycloak is a JVM:
-give it real memory (these defaults suit labs; production
-typically runs 1-2Gi).
+Resources for the server container: cpu and memory, plus any other
+resource Kubernetes takes (ephemeral-storage, an extended resource).
+Keycloak is a JVM: give it real memory (these defaults suit labs;
+production typically runs 1-2Gi).
 
-### spec.resources.limits
-
-`CpuMemory`
-
-The resource limits for the container.
-Specify the maximum amount of CPU and memory that the container can use.
-
-### spec.resources.limits.cpu
-
-`string`
-
-### spec.resources.limits.memory
-
-`string`
-
-### spec.resources.requests
-
-`CpuMemory`
-
-The resource requests for the container.
-Specify the minimum amount of CPU and memory that the container is guaranteed.
-
-### spec.resources.requests.cpu
-
-`string`
-
-### spec.resources.requests.memory
-
-`string`
+Its fields are described once, on the [KubernetesCoreV1ApiResourceRequirements](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md) page.
 
 ### spec.scheduling
 
@@ -735,46 +697,13 @@ nodeSelector).
 
 ### spec.scheduling.tolerations
 
-`[]WorkloadToleration`
+[`[]KubernetesCoreV1ApiToleration`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiToleration.md)
 
 Tolerations for tainted nodes.
 
-### spec.scheduling.tolerations[].key
+Its fields are described once, on the [[]KubernetesCoreV1ApiToleration](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiToleration.md) page.
 
-`string`
-
-Taint key to tolerate. Empty key with operator "Exists" tolerates every taint.
-
-### spec.scheduling.tolerations[].operator
-
-`string`
-
-How key/value match: "Equal" (default — value must match too) or "Exists"
-(key presence alone matches).
-
-- rule: Toleration operator must be either "Equal" or "Exists"
-
-### spec.scheduling.tolerations[].value
-
-`string`
-
-Taint value to match when operator is "Equal".
-
-### spec.scheduling.tolerations[].effect
-
-`string`
-
-Which taint effect is tolerated: "NoSchedule", "PreferNoSchedule", or
-"NoExecute". Empty tolerates all effects for the key.
-
-- rule: Toleration effect must be one of "NoSchedule", "PreferNoSchedule", or "NoExecute"
-
-### spec.scheduling.tolerations[].tolerationSeconds
-
-`int64` · optional (explicit presence)
-
-For "NoExecute" taints only: how many seconds already-running pods stay bound
-after the taint appears. Unset means tolerate forever.
+- rule: A toleration with operator Exists matches any value, so it takes no value
 
 ### spec.scheduling.priorityClassName
 

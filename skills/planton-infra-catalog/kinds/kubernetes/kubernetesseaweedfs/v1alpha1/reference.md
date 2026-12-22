@@ -165,13 +165,7 @@ spec:
 | `spec.master.dataVolume.size` | `string` |  |  |  |
 | `spec.master.dataVolume.storageClass` | `string \| valueFrom` |  |  | KubernetesStorageClass (`status.outputs.storage_class_name`) |
 | `spec.master.volumeSizeLimitMb` | `int32` |  | `1000` |  |
-| `spec.master.resources` | `ContainerResources` |  |  |  |
-| `spec.master.resources.limits` | `CpuMemory` |  |  |  |
-| `spec.master.resources.limits.cpu` | `string` |  |  |  |
-| `spec.master.resources.limits.memory` | `string` |  |  |  |
-| `spec.master.resources.requests` | `CpuMemory` |  |  |  |
-| `spec.master.resources.requests.cpu` | `string` |  |  |  |
-| `spec.master.resources.requests.memory` | `string` |  |  |  |
+| `spec.master.resources` | [`KubernetesCoreV1ApiResourceRequirements`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md) |  |  |  |
 | `spec.volume` | `KubernetesSeaweedFsVolume` |  |  |  |
 | `spec.volume.replicas` | `int32` |  | `1` |  |
 | `spec.volume.dataVolume` | `KubernetesSeaweedFsDataVolume` |  |  |  |
@@ -180,13 +174,7 @@ spec:
 | `spec.volume.maxVolumes` | `int32` |  |  |  |
 | `spec.volume.indexMode` | `string` |  |  |  |
 | `spec.volume.minFreeSpacePercent` | `int32` |  | `1` |  |
-| `spec.volume.resources` | `ContainerResources` |  |  |  |
-| `spec.volume.resources.limits` | `CpuMemory` |  |  |  |
-| `spec.volume.resources.limits.cpu` | `string` |  |  |  |
-| `spec.volume.resources.limits.memory` | `string` |  |  |  |
-| `spec.volume.resources.requests` | `CpuMemory` |  |  |  |
-| `spec.volume.resources.requests.cpu` | `string` |  |  |  |
-| `spec.volume.resources.requests.memory` | `string` |  |  |  |
+| `spec.volume.resources` | [`KubernetesCoreV1ApiResourceRequirements`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md) |  |  |  |
 | `spec.filer` | `KubernetesSeaweedFsFiler` |  |  |  |
 | `spec.filer.replicas` | `int32` |  | `1` |  |
 | `spec.filer.dataVolume` | `KubernetesSeaweedFsDataVolume` |  |  |  |
@@ -194,13 +182,7 @@ spec:
 | `spec.filer.dataVolume.storageClass` | `string \| valueFrom` |  |  | KubernetesStorageClass (`status.outputs.storage_class_name`) |
 | `spec.filer.encryptVolumeData` | `bool` |  |  |  |
 | `spec.filer.extraEnvironmentVars` | `map<string, string>` |  |  |  |
-| `spec.filer.resources` | `ContainerResources` |  |  |  |
-| `spec.filer.resources.limits` | `CpuMemory` |  |  |  |
-| `spec.filer.resources.limits.cpu` | `string` |  |  |  |
-| `spec.filer.resources.limits.memory` | `string` |  |  |  |
-| `spec.filer.resources.requests` | `CpuMemory` |  |  |  |
-| `spec.filer.resources.requests.cpu` | `string` |  |  |  |
-| `spec.filer.resources.requests.memory` | `string` |  |  |  |
+| `spec.filer.resources` | [`KubernetesCoreV1ApiResourceRequirements`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md) |  |  |  |
 | `spec.s3` | `KubernetesSeaweedFsS3` |  |  |  |
 | `spec.s3.enabled` | `bool` |  | `true` |  |
 | `spec.s3.enableAuth` | `bool` |  | `true` |  |
@@ -214,13 +196,7 @@ spec:
 | `spec.s3.domainName` | `string` |  |  |  |
 | `spec.s3.dedicated` | `KubernetesSeaweedFsS3Dedicated` |  |  |  |
 | `spec.s3.dedicated.replicas` | `int32` |  | `1` |  |
-| `spec.s3.dedicated.resources` | `ContainerResources` |  |  |  |
-| `spec.s3.dedicated.resources.limits` | `CpuMemory` |  |  |  |
-| `spec.s3.dedicated.resources.limits.cpu` | `string` |  |  |  |
-| `spec.s3.dedicated.resources.limits.memory` | `string` |  |  |  |
-| `spec.s3.dedicated.resources.requests` | `CpuMemory` |  |  |  |
-| `spec.s3.dedicated.resources.requests.cpu` | `string` |  |  |  |
-| `spec.s3.dedicated.resources.requests.memory` | `string` |  |  |  |
+| `spec.s3.dedicated.resources` | [`KubernetesCoreV1ApiResourceRequirements`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md) |  |  |  |
 | `spec.replication` | `string` |  |  |  |
 | `spec.admin` | `KubernetesSeaweedFsAdmin` |  |  |  |
 | `spec.admin.enabled` | `bool` |  |  |  |
@@ -228,13 +204,7 @@ spec:
 | `spec.admin.dataVolume` | `KubernetesSeaweedFsDataVolume` |  |  |  |
 | `spec.admin.dataVolume.size` | `string` |  |  |  |
 | `spec.admin.dataVolume.storageClass` | `string \| valueFrom` |  |  | KubernetesStorageClass (`status.outputs.storage_class_name`) |
-| `spec.admin.resources` | `ContainerResources` |  |  |  |
-| `spec.admin.resources.limits` | `CpuMemory` |  |  |  |
-| `spec.admin.resources.limits.cpu` | `string` |  |  |  |
-| `spec.admin.resources.limits.memory` | `string` |  |  |  |
-| `spec.admin.resources.requests` | `CpuMemory` |  |  |  |
-| `spec.admin.resources.requests.cpu` | `string` |  |  |  |
-| `spec.admin.resources.requests.memory` | `string` |  |  |  |
+| `spec.admin.resources` | [`KubernetesCoreV1ApiResourceRequirements`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md) |  |  |  |
 | `spec.serviceMonitorEnabled` | `bool` |  |  |  |
 | `spec.image` | `KubernetesSeaweedFsImage` |  |  |  |
 | `spec.image.registry` | `string` |  |  |  |
@@ -253,7 +223,7 @@ reference to a KubernetesNamespace resource.
 
 - references: KubernetesNamespace (`spec.name`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: KubernetesNamespace, name: <that resource's name>, fieldPath: spec.name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: KubernetesNamespace, name: <that resource's name>, fieldPath: spec.name}}
 
 ### spec.createNamespace
 
@@ -318,7 +288,7 @@ reference to a KubernetesStorageClass resource. Empty = the
 cluster's default class.
 
 - references: KubernetesStorageClass (`status.outputs.storage_class_name`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: KubernetesStorageClass, name: <that resource's name>, fieldPath: status.outputs.storage_class_name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: KubernetesStorageClass, name: <that resource's name>, fieldPath: status.outputs.storage_class_name}}
 
 ### spec.master.volumeSizeLimitMb
 
@@ -333,39 +303,11 @@ raise for large-object stores).
 
 ### spec.master.resources
 
-`ContainerResources`
+[`KubernetesCoreV1ApiResourceRequirements`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md)
 
 Container resources for master pods.
 
-### spec.master.resources.limits
-
-`CpuMemory`
-
-The resource limits for the container.
-Specify the maximum amount of CPU and memory that the container can use.
-
-### spec.master.resources.limits.cpu
-
-`string`
-
-### spec.master.resources.limits.memory
-
-`string`
-
-### spec.master.resources.requests
-
-`CpuMemory`
-
-The resource requests for the container.
-Specify the minimum amount of CPU and memory that the container is guaranteed.
-
-### spec.master.resources.requests.cpu
-
-`string`
-
-### spec.master.resources.requests.memory
-
-`string`
+Its fields are described once, on the [KubernetesCoreV1ApiResourceRequirements](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md) page.
 
 ### spec.volume
 
@@ -411,7 +353,7 @@ reference to a KubernetesStorageClass resource. Empty = the
 cluster's default class.
 
 - references: KubernetesStorageClass (`status.outputs.storage_class_name`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: KubernetesStorageClass, name: <that resource's name>, fieldPath: status.outputs.storage_class_name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: KubernetesStorageClass, name: <that resource's name>, fieldPath: status.outputs.storage_class_name}}
 
 ### spec.volume.maxVolumes
 
@@ -445,39 +387,11 @@ percentage (upstream default 1).
 
 ### spec.volume.resources
 
-`ContainerResources`
+[`KubernetesCoreV1ApiResourceRequirements`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md)
 
 Container resources for volume-server pods.
 
-### spec.volume.resources.limits
-
-`CpuMemory`
-
-The resource limits for the container.
-Specify the maximum amount of CPU and memory that the container can use.
-
-### spec.volume.resources.limits.cpu
-
-`string`
-
-### spec.volume.resources.limits.memory
-
-`string`
-
-### spec.volume.resources.requests
-
-`CpuMemory`
-
-The resource requests for the container.
-Specify the minimum amount of CPU and memory that the container is guaranteed.
-
-### spec.volume.resources.requests.cpu
-
-`string`
-
-### spec.volume.resources.requests.memory
-
-`string`
+Its fields are described once, on the [KubernetesCoreV1ApiResourceRequirements](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md) page.
 
 ### spec.filer
 
@@ -525,7 +439,7 @@ reference to a KubernetesStorageClass resource. Empty = the
 cluster's default class.
 
 - references: KubernetesStorageClass (`status.outputs.storage_class_name`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: KubernetesStorageClass, name: <that resource's name>, fieldPath: status.outputs.storage_class_name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: KubernetesStorageClass, name: <that resource's name>, fieldPath: status.outputs.storage_class_name}}
 
 ### spec.filer.encryptVolumeData
 
@@ -549,39 +463,11 @@ wired through `filer.secretExtraEnvironmentVars` in
 
 ### spec.filer.resources
 
-`ContainerResources`
+[`KubernetesCoreV1ApiResourceRequirements`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md)
 
 Container resources for filer pods.
 
-### spec.filer.resources.limits
-
-`CpuMemory`
-
-The resource limits for the container.
-Specify the maximum amount of CPU and memory that the container can use.
-
-### spec.filer.resources.limits.cpu
-
-`string`
-
-### spec.filer.resources.limits.memory
-
-`string`
-
-### spec.filer.resources.requests
-
-`CpuMemory`
-
-The resource requests for the container.
-Specify the minimum amount of CPU and memory that the container is guaranteed.
-
-### spec.filer.resources.requests.cpu
-
-`string`
-
-### spec.filer.resources.requests.memory
-
-`string`
+Its fields are described once, on the [KubernetesCoreV1ApiResourceRequirements](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md) page.
 
 ### spec.s3
 
@@ -698,39 +584,11 @@ Gateway replicas.
 
 ### spec.s3.dedicated.resources
 
-`ContainerResources`
+[`KubernetesCoreV1ApiResourceRequirements`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md)
 
 Container resources for gateway pods.
 
-### spec.s3.dedicated.resources.limits
-
-`CpuMemory`
-
-The resource limits for the container.
-Specify the maximum amount of CPU and memory that the container can use.
-
-### spec.s3.dedicated.resources.limits.cpu
-
-`string`
-
-### spec.s3.dedicated.resources.limits.memory
-
-`string`
-
-### spec.s3.dedicated.resources.requests
-
-`CpuMemory`
-
-The resource requests for the container.
-Specify the minimum amount of CPU and memory that the container is guaranteed.
-
-### spec.s3.dedicated.resources.requests.cpu
-
-`string`
-
-### spec.s3.dedicated.resources.requests.memory
-
-`string`
+Its fields are described once, on the [KubernetesCoreV1ApiResourceRequirements](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md) page.
 
 ### spec.replication
 
@@ -798,43 +656,15 @@ reference to a KubernetesStorageClass resource. Empty = the
 cluster's default class.
 
 - references: KubernetesStorageClass (`status.outputs.storage_class_name`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: KubernetesStorageClass, name: <that resource's name>, fieldPath: status.outputs.storage_class_name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: KubernetesStorageClass, name: <that resource's name>, fieldPath: status.outputs.storage_class_name}}
 
 ### spec.admin.resources
 
-`ContainerResources`
+[`KubernetesCoreV1ApiResourceRequirements`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md)
 
 Container resources for the console pod.
 
-### spec.admin.resources.limits
-
-`CpuMemory`
-
-The resource limits for the container.
-Specify the maximum amount of CPU and memory that the container can use.
-
-### spec.admin.resources.limits.cpu
-
-`string`
-
-### spec.admin.resources.limits.memory
-
-`string`
-
-### spec.admin.resources.requests
-
-`CpuMemory`
-
-The resource requests for the container.
-Specify the minimum amount of CPU and memory that the container is guaranteed.
-
-### spec.admin.resources.requests.cpu
-
-`string`
-
-### spec.admin.resources.requests.memory
-
-`string`
+Its fields are described once, on the [KubernetesCoreV1ApiResourceRequirements](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md) page.
 
 ### spec.serviceMonitorEnabled
 

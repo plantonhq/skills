@@ -142,10 +142,7 @@ spec:
 | `spec.namespace` | `string \| valueFrom` | yes |  | KubernetesNamespace (`spec.name`) |
 | `spec.createNamespace` | `bool` |  |  |  |
 | `spec.replicas` | `int32` |  | `1` |  |
-| `spec.image` | `ContainerImage` |  |  |  |
-| `spec.image.repo` | `string` |  |  |  |
-| `spec.image.tag` | `string` |  |  |  |
-| `spec.image.pullSecretName` | `string` |  |  |  |
+| `spec.image` | [`ContainerImage`](../../../_docs/types/dev.planton.kubernetes.ContainerImage.md) |  |  |  |
 | `spec.imagePullSecrets` | `[]string` |  |  |  |
 | `spec.service` | `KubernetesRabbitMqService` |  |  |  |
 | `spec.service.type` | `enum` |  |  |  |
@@ -155,13 +152,7 @@ spec:
 | `spec.diskSize` | `string` |  | `10Gi` |  |
 | `spec.storageClass` | `string \| valueFrom` |  |  | KubernetesStorageClass (`status.outputs.storage_class_name`) |
 | `spec.ephemeral` | `bool` |  |  |  |
-| `spec.resources` | `ContainerResources` |  |  |  |
-| `spec.resources.limits` | `CpuMemory` |  |  |  |
-| `spec.resources.limits.cpu` | `string` |  |  |  |
-| `spec.resources.limits.memory` | `string` |  |  |  |
-| `spec.resources.requests` | `CpuMemory` |  |  |  |
-| `spec.resources.requests.cpu` | `string` |  |  |  |
-| `spec.resources.requests.memory` | `string` |  |  |  |
+| `spec.resources` | [`KubernetesCoreV1ApiResourceRequirements`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md) |  |  |  |
 | `spec.configuration` | `KubernetesRabbitMqConfiguration` |  |  |  |
 | `spec.configuration.additionalPlugins` | `[]string` |  |  |  |
 | `spec.configuration.additionalConfig` | `string` |  |  |  |
@@ -172,12 +163,7 @@ spec:
 | `spec.tls.secretName` | `string \| valueFrom` | yes |  | KubernetesCertificate (`status.outputs.secret_name`) |
 | `spec.tls.caSecretName` | `string \| valueFrom` |  |  | KubernetesSecret (`status.outputs.secret_name`) |
 | `spec.tls.disableNonTlsListeners` | `bool` |  |  |  |
-| `spec.tolerations` | `[]WorkloadToleration` |  |  |  |
-| `spec.tolerations[].key` | `string` |  |  |  |
-| `spec.tolerations[].operator` | `string` |  |  |  |
-| `spec.tolerations[].value` | `string` |  |  |  |
-| `spec.tolerations[].effect` | `string` |  |  |  |
-| `spec.tolerations[].tolerationSeconds` | `int64` |  |  |  |
+| `spec.tolerations` | [`[]KubernetesCoreV1ApiToleration`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiToleration.md) |  |  |  |
 | `spec.spreadAcrossNodes` | `bool` |  |  |  |
 | `spec.terminationGracePeriodSeconds` | `int64` |  | `604800` |  |
 | `spec.delayStartSeconds` | `int32` |  | `30` |  |
@@ -206,7 +192,7 @@ operator watches ALL namespaces by default).
 
 - references: KubernetesNamespace (`spec.name`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: KubernetesNamespace, name: <that resource's name>, fieldPath: spec.name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: KubernetesNamespace, name: <that resource's name>, fieldPath: spec.name}}
 
 ### spec.createNamespace
 
@@ -229,7 +215,7 @@ spec. The operator does NOT support scaling down.
 
 ### spec.image
 
-`ContainerImage`
+[`ContainerImage`](../../../_docs/types/dev.planton.kubernetes.ContainerImage.md)
 
 Override the RabbitMQ server image. Empty = the operator's
 default (`rabbitmq:4.2.6-management` at the pinned operator
@@ -238,23 +224,7 @@ THIS: the image must be a `-management` variant — the operator's
 generated configuration expects the management plugin, and the
 plain `rabbitmq:<version>` tags do not carry it.
 
-### spec.image.repo
-
-`string`
-
-The repository of the image (e.g., "gcr.io/project/image").
-
-### spec.image.tag
-
-`string`
-
-The tag of the image (e.g., "latest" or "1.0.0").
-
-### spec.image.pullSecretName
-
-`string`
-
-The name of the image pull secret for private image repositories.
+Its fields are described once, on the [ContainerImage](../../../_docs/types/dev.planton.kubernetes.ContainerImage.md) page.
 
 ### spec.imagePullSecrets
 
@@ -330,7 +300,7 @@ cluster's default storage class. Ignored when `ephemeral` is
 true.
 
 - references: KubernetesStorageClass (`status.outputs.storage_class_name`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: KubernetesStorageClass, name: <that resource's name>, fieldPath: status.outputs.storage_class_name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: KubernetesStorageClass, name: <that resource's name>, fieldPath: status.outputs.storage_class_name}}
 
 ### spec.ephemeral
 
@@ -342,44 +312,17 @@ restart. Throwaway dev/test clusters only.
 
 ### spec.resources
 
-`ContainerResources`
+[`KubernetesCoreV1ApiResourceRequirements`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md)
 
-CPU and memory for each RabbitMQ node container. Empty = the
+Resources for each RabbitMQ node container: cpu, memory, or any other
+resource Kubernetes takes (ephemeral-storage). Empty = the
 operator defaults (requests 1 CPU / 2Gi, limits 2 CPU / 2Gi).
 KNOW THIS: RabbitMQ derives its memory high watermark from the
 container memory LIMIT — always set requests and limits to the
 SAME memory value, or the broker's flow control triggers at the
 wrong threshold.
 
-### spec.resources.limits
-
-`CpuMemory`
-
-The resource limits for the container.
-Specify the maximum amount of CPU and memory that the container can use.
-
-### spec.resources.limits.cpu
-
-`string`
-
-### spec.resources.limits.memory
-
-`string`
-
-### spec.resources.requests
-
-`CpuMemory`
-
-The resource requests for the container.
-Specify the minimum amount of CPU and memory that the container is guaranteed.
-
-### spec.resources.requests.cpu
-
-`string`
-
-### spec.resources.requests.memory
-
-`string`
+Its fields are described once, on the [KubernetesCoreV1ApiResourceRequirements](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md) page.
 
 ### spec.configuration
 
@@ -466,7 +409,7 @@ cluster-domain form).
 
 - references: KubernetesCertificate (`status.outputs.secret_name`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: KubernetesCertificate, name: <that resource's name>, fieldPath: status.outputs.secret_name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: KubernetesCertificate, name: <that resource's name>, fieldPath: status.outputs.secret_name}}
 
 ### spec.tls.caSecretName
 
@@ -477,7 +420,7 @@ the certificate authority for MUTUAL TLS — set it to require
 client certificates. Empty = server-side TLS only.
 
 - references: KubernetesSecret (`status.outputs.secret_name`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: KubernetesSecret, name: <that resource's name>, fieldPath: status.outputs.secret_name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: KubernetesSecret, name: <that resource's name>, fieldPath: status.outputs.secret_name}}
 
 ### spec.tls.disableNonTlsListeners
 
@@ -490,46 +433,13 @@ this.
 
 ### spec.tolerations
 
-`[]WorkloadToleration`
+[`[]KubernetesCoreV1ApiToleration`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiToleration.md)
 
 Tolerations for every RabbitMQ node pod.
 
-### spec.tolerations[].key
+Its fields are described once, on the [[]KubernetesCoreV1ApiToleration](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiToleration.md) page.
 
-`string`
-
-Taint key to tolerate. Empty key with operator "Exists" tolerates every taint.
-
-### spec.tolerations[].operator
-
-`string`
-
-How key/value match: "Equal" (default — value must match too) or "Exists"
-(key presence alone matches).
-
-- rule: Toleration operator must be either "Equal" or "Exists"
-
-### spec.tolerations[].value
-
-`string`
-
-Taint value to match when operator is "Equal".
-
-### spec.tolerations[].effect
-
-`string`
-
-Which taint effect is tolerated: "NoSchedule", "PreferNoSchedule", or
-"NoExecute". Empty tolerates all effects for the key.
-
-- rule: Toleration effect must be one of "NoSchedule", "PreferNoSchedule", or "NoExecute"
-
-### spec.tolerations[].tolerationSeconds
-
-`int64` · optional (explicit presence)
-
-For "NoExecute" taints only: how many seconds already-running pods stay bound
-after the taint appears. Unset means tolerate forever.
+- rule: A toleration with operator Exists matches any value, so it takes no value
 
 ### spec.spreadAcrossNodes
 

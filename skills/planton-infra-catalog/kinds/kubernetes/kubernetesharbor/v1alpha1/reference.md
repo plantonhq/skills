@@ -180,13 +180,7 @@ spec:
 | `spec.adminAuth.existingSecretKey` | `string` |  | `HARBOR_ADMIN_PASSWORD` |  |
 | `spec.database` | `KubernetesHarborDatabase` | yes |  |  |
 | `spec.database.internal` | `KubernetesHarborInternalDatabase` |  |  |  |
-| `spec.database.internal.resources` | `ContainerResources` |  |  |  |
-| `spec.database.internal.resources.limits` | `CpuMemory` |  |  |  |
-| `spec.database.internal.resources.limits.cpu` | `string` |  |  |  |
-| `spec.database.internal.resources.limits.memory` | `string` |  |  |  |
-| `spec.database.internal.resources.requests` | `CpuMemory` |  |  |  |
-| `spec.database.internal.resources.requests.cpu` | `string` |  |  |  |
-| `spec.database.internal.resources.requests.memory` | `string` |  |  |  |
+| `spec.database.internal.resources` | [`KubernetesCoreV1ApiResourceRequirements`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md) |  |  |  |
 | `spec.database.internal.diskSize` | `string` |  | `1Gi` |  |
 | `spec.database.internal.storageClass` | `string` |  |  |  |
 | `spec.database.internal.shmSizeLimit` | `string` |  | `512Mi` |  |
@@ -199,13 +193,7 @@ spec:
 | `spec.database.external.sslMode` | `string` |  | `disable` |  |
 | `spec.cache` | `KubernetesHarborCache` | yes |  |  |
 | `spec.cache.internal` | `KubernetesHarborInternalRedis` |  |  |  |
-| `spec.cache.internal.resources` | `ContainerResources` |  |  |  |
-| `spec.cache.internal.resources.limits` | `CpuMemory` |  |  |  |
-| `spec.cache.internal.resources.limits.cpu` | `string` |  |  |  |
-| `spec.cache.internal.resources.limits.memory` | `string` |  |  |  |
-| `spec.cache.internal.resources.requests` | `CpuMemory` |  |  |  |
-| `spec.cache.internal.resources.requests.cpu` | `string` |  |  |  |
-| `spec.cache.internal.resources.requests.memory` | `string` |  |  |  |
+| `spec.cache.internal.resources` | [`KubernetesCoreV1ApiResourceRequirements`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md) |  |  |  |
 | `spec.cache.internal.diskSize` | `string` |  | `1Gi` |  |
 | `spec.cache.internal.storageClass` | `string` |  |  |  |
 | `spec.cache.external` | `KubernetesHarborExternalRedis` |  |  |  |
@@ -250,13 +238,7 @@ spec:
 | `spec.trivy` | `KubernetesHarborTrivy` |  |  |  |
 | `spec.trivy.enabled` | `bool` |  | `true` |  |
 | `spec.trivy.replicas` | `int32` |  | `1` |  |
-| `spec.trivy.resources` | `ContainerResources` |  |  |  |
-| `spec.trivy.resources.limits` | `CpuMemory` |  |  |  |
-| `spec.trivy.resources.limits.cpu` | `string` |  |  |  |
-| `spec.trivy.resources.limits.memory` | `string` |  |  |  |
-| `spec.trivy.resources.requests` | `CpuMemory` |  |  |  |
-| `spec.trivy.resources.requests.cpu` | `string` |  |  |  |
-| `spec.trivy.resources.requests.memory` | `string` |  |  |  |
+| `spec.trivy.resources` | [`KubernetesCoreV1ApiResourceRequirements`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md) |  |  |  |
 | `spec.trivy.diskSize` | `string` |  | `5Gi` |  |
 | `spec.trivy.skipUpdate` | `bool` |  |  |  |
 | `spec.trivy.skipJavaDbUpdate` | `bool` |  |  |  |
@@ -269,51 +251,21 @@ spec:
 | `spec.trivy.timeout` | `string` |  |  |  |
 | `spec.core` | `KubernetesHarborComponent` |  |  |  |
 | `spec.core.replicas` | `int32` |  | `1` |  |
-| `spec.core.resources` | `ContainerResources` |  |  |  |
-| `spec.core.resources.limits` | `CpuMemory` |  |  |  |
-| `spec.core.resources.limits.cpu` | `string` |  |  |  |
-| `spec.core.resources.limits.memory` | `string` |  |  |  |
-| `spec.core.resources.requests` | `CpuMemory` |  |  |  |
-| `spec.core.resources.requests.cpu` | `string` |  |  |  |
-| `spec.core.resources.requests.memory` | `string` |  |  |  |
+| `spec.core.resources` | [`KubernetesCoreV1ApiResourceRequirements`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md) |  |  |  |
 | `spec.portal` | `KubernetesHarborComponent` |  |  |  |
 | `spec.portal.replicas` | `int32` |  | `1` |  |
-| `spec.portal.resources` | `ContainerResources` |  |  |  |
-| `spec.portal.resources.limits` | `CpuMemory` |  |  |  |
-| `spec.portal.resources.limits.cpu` | `string` |  |  |  |
-| `spec.portal.resources.limits.memory` | `string` |  |  |  |
-| `spec.portal.resources.requests` | `CpuMemory` |  |  |  |
-| `spec.portal.resources.requests.cpu` | `string` |  |  |  |
-| `spec.portal.resources.requests.memory` | `string` |  |  |  |
+| `spec.portal.resources` | [`KubernetesCoreV1ApiResourceRequirements`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md) |  |  |  |
 | `spec.registry` | `KubernetesHarborComponent` |  |  |  |
 | `spec.registry.replicas` | `int32` |  | `1` |  |
-| `spec.registry.resources` | `ContainerResources` |  |  |  |
-| `spec.registry.resources.limits` | `CpuMemory` |  |  |  |
-| `spec.registry.resources.limits.cpu` | `string` |  |  |  |
-| `spec.registry.resources.limits.memory` | `string` |  |  |  |
-| `spec.registry.resources.requests` | `CpuMemory` |  |  |  |
-| `spec.registry.resources.requests.cpu` | `string` |  |  |  |
-| `spec.registry.resources.requests.memory` | `string` |  |  |  |
+| `spec.registry.resources` | [`KubernetesCoreV1ApiResourceRequirements`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md) |  |  |  |
 | `spec.jobservice` | `KubernetesHarborJobservice` |  |  |  |
 | `spec.jobservice.replicas` | `int32` |  | `1` |  |
-| `spec.jobservice.resources` | `ContainerResources` |  |  |  |
-| `spec.jobservice.resources.limits` | `CpuMemory` |  |  |  |
-| `spec.jobservice.resources.limits.cpu` | `string` |  |  |  |
-| `spec.jobservice.resources.limits.memory` | `string` |  |  |  |
-| `spec.jobservice.resources.requests` | `CpuMemory` |  |  |  |
-| `spec.jobservice.resources.requests.cpu` | `string` |  |  |  |
-| `spec.jobservice.resources.requests.memory` | `string` |  |  |  |
+| `spec.jobservice.resources` | [`KubernetesCoreV1ApiResourceRequirements`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md) |  |  |  |
 | `spec.jobservice.maxJobWorkers` | `int32` |  | `10` |  |
 | `spec.jobservice.logDiskSize` | `string` |  | `1Gi` |  |
 | `spec.nginx` | `KubernetesHarborComponent` |  |  |  |
 | `spec.nginx.replicas` | `int32` |  | `1` |  |
-| `spec.nginx.resources` | `ContainerResources` |  |  |  |
-| `spec.nginx.resources.limits` | `CpuMemory` |  |  |  |
-| `spec.nginx.resources.limits.cpu` | `string` |  |  |  |
-| `spec.nginx.resources.limits.memory` | `string` |  |  |  |
-| `spec.nginx.resources.requests` | `CpuMemory` |  |  |  |
-| `spec.nginx.resources.requests.cpu` | `string` |  |  |  |
-| `spec.nginx.resources.requests.memory` | `string` |  |  |  |
+| `spec.nginx.resources` | [`KubernetesCoreV1ApiResourceRequirements`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md) |  |  |  |
 | `spec.internalTls` | `KubernetesHarborInternalTls` |  |  |  |
 | `spec.internalTls.enabled` | `bool` |  |  |  |
 | `spec.internalTls.certSecrets` | `KubernetesHarborInternalTlsSecrets` |  |  |  |
@@ -343,12 +295,7 @@ spec:
 | `spec.updateStrategy` | `string` |  | `RollingUpdate` |  |
 | `spec.scheduling` | `KubernetesHarborScheduling` |  |  |  |
 | `spec.scheduling.nodeSelector` | `map<string, string>` |  |  |  |
-| `spec.scheduling.tolerations` | `[]WorkloadToleration` |  |  |  |
-| `spec.scheduling.tolerations[].key` | `string` |  |  |  |
-| `spec.scheduling.tolerations[].operator` | `string` |  |  |  |
-| `spec.scheduling.tolerations[].value` | `string` |  |  |  |
-| `spec.scheduling.tolerations[].effect` | `string` |  |  |  |
-| `spec.scheduling.tolerations[].tolerationSeconds` | `int64` |  |  |  |
+| `spec.scheduling.tolerations` | [`[]KubernetesCoreV1ApiToleration`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiToleration.md) |  |  |  |
 | `spec.helmValues` | `string` |  |  |  |
 
 ## Field Details
@@ -366,7 +313,7 @@ Harbor with its database or replicate the credential Secret.
 
 - references: KubernetesNamespace (`spec.name`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: KubernetesNamespace, name: <that resource's name>, fieldPath: spec.name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: KubernetesNamespace, name: <that resource's name>, fieldPath: spec.name}}
 
 ### spec.createNamespace
 
@@ -450,7 +397,7 @@ self-signed certificate — and regenerates it ON EVERY APPLY
 previous cert break; auto mode is for labs only.
 
 - references: KubernetesCertificate (`status.outputs.secret_name`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: KubernetesCertificate, name: <that resource's name>, fieldPath: status.outputs.secret_name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: KubernetesCertificate, name: <that resource's name>, fieldPath: status.outputs.secret_name}}
 
 ### spec.expose.nodePorts
 
@@ -549,40 +496,14 @@ ships).
 
 ### spec.database.internal.resources
 
-`ContainerResources`
+[`KubernetesCoreV1ApiResourceRequirements`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md)
 
-CPU/memory for the PostgreSQL container. The chart ships no
-defaults; these are modest laboratory defaults.
+Resource requests and limits for the PostgreSQL container: cpu,
+memory, or any resource Kubernetes takes (e.g.
+ephemeral-storage). The chart ships no defaults; these are modest
+laboratory defaults.
 
-### spec.database.internal.resources.limits
-
-`CpuMemory`
-
-The resource limits for the container.
-Specify the maximum amount of CPU and memory that the container can use.
-
-### spec.database.internal.resources.limits.cpu
-
-`string`
-
-### spec.database.internal.resources.limits.memory
-
-`string`
-
-### spec.database.internal.resources.requests
-
-`CpuMemory`
-
-The resource requests for the container.
-Specify the minimum amount of CPU and memory that the container is guaranteed.
-
-### spec.database.internal.resources.requests.cpu
-
-`string`
-
-### spec.database.internal.resources.requests.memory
-
-`string`
+Its fields are described once, on the [KubernetesCoreV1ApiResourceRequirements](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md) page.
 
 ### spec.database.internal.diskSize
 
@@ -629,7 +550,7 @@ resource (its read-write Service — always the current primary).
 
 - references: KubernetesPostgres (`status.outputs.rw_service`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: KubernetesPostgres, name: <that resource's name>, fieldPath: status.outputs.rw_service}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: KubernetesPostgres, name: <that resource's name>, fieldPath: status.outputs.rw_service}}
 
 ### spec.database.external.port
 
@@ -664,7 +585,7 @@ install namespace.
 
 - references: KubernetesPostgres (`status.outputs.password_secret.name`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: KubernetesPostgres, name: <that resource's name>, fieldPath: status.outputs.password_secret.name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: KubernetesPostgres, name: <that resource's name>, fieldPath: status.outputs.password_secret.name}}
 
 ### spec.database.external.coreDatabase
 
@@ -707,40 +628,14 @@ upstream's own position.
 
 ### spec.cache.internal.resources
 
-`ContainerResources`
+[`KubernetesCoreV1ApiResourceRequirements`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md)
 
-CPU/memory for the Redis container. The chart ships no
-defaults; these are modest laboratory defaults.
+Resource requests and limits for the Redis container: cpu,
+memory, or any resource Kubernetes takes (e.g.
+ephemeral-storage). The chart ships no defaults; these are modest
+laboratory defaults.
 
-### spec.cache.internal.resources.limits
-
-`CpuMemory`
-
-The resource limits for the container.
-Specify the maximum amount of CPU and memory that the container can use.
-
-### spec.cache.internal.resources.limits.cpu
-
-`string`
-
-### spec.cache.internal.resources.limits.memory
-
-`string`
-
-### spec.cache.internal.resources.requests
-
-`CpuMemory`
-
-The resource requests for the container.
-Specify the minimum amount of CPU and memory that the container is guaranteed.
-
-### spec.cache.internal.resources.requests.cpu
-
-`string`
-
-### spec.cache.internal.resources.requests.memory
-
-`string`
+Its fields are described once, on the [KubernetesCoreV1ApiResourceRequirements](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md) page.
 
 ### spec.cache.internal.diskSize
 
@@ -780,7 +675,7 @@ endpoint output).
 
 - references: KubernetesValkey (`status.outputs.kube_endpoint`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: KubernetesValkey, name: <that resource's name>, fieldPath: status.outputs.kube_endpoint}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: KubernetesValkey, name: <that resource's name>, fieldPath: status.outputs.kube_endpoint}}
 
 ### spec.cache.external.sentinelMasterSet
 
@@ -910,7 +805,7 @@ is not AWS S3 itself. Accepts a literal or a reference to a
 KubernetesSeaweedFs resource (its S3 endpoint output).
 
 - references: KubernetesSeaweedFs (`status.outputs.s3_endpoint`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: KubernetesSeaweedFs, name: <that resource's name>, fieldPath: status.outputs.s3_endpoint}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: KubernetesSeaweedFs, name: <that resource's name>, fieldPath: status.outputs.s3_endpoint}}
 
 ### spec.storage.s3.credentials
 
@@ -1121,41 +1016,14 @@ Trivy replicas. Empty = 1.
 
 ### spec.trivy.resources
 
-`ContainerResources`
+[`KubernetesCoreV1ApiResourceRequirements`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md)
 
-CPU/memory. Empty = the chart's own defaults (requests
-200m/512Mi, limits 1/1Gi) — the one component the chart sizes
-itself.
+Resource requests and limits: cpu, memory, or any resource
+Kubernetes takes (e.g. ephemeral-storage). Empty = the chart's
+own defaults (requests 200m/512Mi, limits 1/1Gi) — the one
+component the chart sizes itself.
 
-### spec.trivy.resources.limits
-
-`CpuMemory`
-
-The resource limits for the container.
-Specify the maximum amount of CPU and memory that the container can use.
-
-### spec.trivy.resources.limits.cpu
-
-`string`
-
-### spec.trivy.resources.limits.memory
-
-`string`
-
-### spec.trivy.resources.requests
-
-`CpuMemory`
-
-The resource requests for the container.
-Specify the minimum amount of CPU and memory that the container is guaranteed.
-
-### spec.trivy.resources.requests.cpu
-
-`string`
-
-### spec.trivy.resources.requests.memory
-
-`string`
+Its fields are described once, on the [KubernetesCoreV1ApiResourceRequirements](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md) page.
 
 ### spec.trivy.diskSize
 
@@ -1258,39 +1126,13 @@ Pod replicas. Empty = 1.
 
 ### spec.core.resources
 
-`ContainerResources`
+[`KubernetesCoreV1ApiResourceRequirements`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md)
 
-CPU and memory for the component container.
+Resource requests and limits for the component container: cpu,
+memory, or any resource Kubernetes takes (e.g.
+ephemeral-storage).
 
-### spec.core.resources.limits
-
-`CpuMemory`
-
-The resource limits for the container.
-Specify the maximum amount of CPU and memory that the container can use.
-
-### spec.core.resources.limits.cpu
-
-`string`
-
-### spec.core.resources.limits.memory
-
-`string`
-
-### spec.core.resources.requests
-
-`CpuMemory`
-
-The resource requests for the container.
-Specify the minimum amount of CPU and memory that the container is guaranteed.
-
-### spec.core.resources.requests.cpu
-
-`string`
-
-### spec.core.resources.requests.memory
-
-`string`
+Its fields are described once, on the [KubernetesCoreV1ApiResourceRequirements](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md) page.
 
 ### spec.portal
 
@@ -1309,39 +1151,13 @@ Pod replicas. Empty = 1.
 
 ### spec.portal.resources
 
-`ContainerResources`
+[`KubernetesCoreV1ApiResourceRequirements`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md)
 
-CPU and memory for the component container.
+Resource requests and limits for the component container: cpu,
+memory, or any resource Kubernetes takes (e.g.
+ephemeral-storage).
 
-### spec.portal.resources.limits
-
-`CpuMemory`
-
-The resource limits for the container.
-Specify the maximum amount of CPU and memory that the container can use.
-
-### spec.portal.resources.limits.cpu
-
-`string`
-
-### spec.portal.resources.limits.memory
-
-`string`
-
-### spec.portal.resources.requests
-
-`CpuMemory`
-
-The resource requests for the container.
-Specify the minimum amount of CPU and memory that the container is guaranteed.
-
-### spec.portal.resources.requests.cpu
-
-`string`
-
-### spec.portal.resources.requests.memory
-
-`string`
+Its fields are described once, on the [KubernetesCoreV1ApiResourceRequirements](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md) page.
 
 ### spec.registry
 
@@ -1363,39 +1179,13 @@ Pod replicas. Empty = 1.
 
 ### spec.registry.resources
 
-`ContainerResources`
+[`KubernetesCoreV1ApiResourceRequirements`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md)
 
-CPU and memory for the component container.
+Resource requests and limits for the component container: cpu,
+memory, or any resource Kubernetes takes (e.g.
+ephemeral-storage).
 
-### spec.registry.resources.limits
-
-`CpuMemory`
-
-The resource limits for the container.
-Specify the maximum amount of CPU and memory that the container can use.
-
-### spec.registry.resources.limits.cpu
-
-`string`
-
-### spec.registry.resources.limits.memory
-
-`string`
-
-### spec.registry.resources.requests
-
-`CpuMemory`
-
-The resource requests for the container.
-Specify the minimum amount of CPU and memory that the container is guaranteed.
-
-### spec.registry.resources.requests.cpu
-
-`string`
-
-### spec.registry.resources.requests.memory
-
-`string`
+Its fields are described once, on the [KubernetesCoreV1ApiResourceRequirements](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md) page.
 
 ### spec.jobservice
 
@@ -1414,39 +1204,13 @@ Pod replicas. Empty = 1.
 
 ### spec.jobservice.resources
 
-`ContainerResources`
+[`KubernetesCoreV1ApiResourceRequirements`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md)
 
-CPU and memory for the jobservice container.
+Resource requests and limits for the jobservice container: cpu,
+memory, or any resource Kubernetes takes (e.g.
+ephemeral-storage).
 
-### spec.jobservice.resources.limits
-
-`CpuMemory`
-
-The resource limits for the container.
-Specify the maximum amount of CPU and memory that the container can use.
-
-### spec.jobservice.resources.limits.cpu
-
-`string`
-
-### spec.jobservice.resources.limits.memory
-
-`string`
-
-### spec.jobservice.resources.requests
-
-`CpuMemory`
-
-The resource requests for the container.
-Specify the minimum amount of CPU and memory that the container is guaranteed.
-
-### spec.jobservice.resources.requests.cpu
-
-`string`
-
-### spec.jobservice.resources.requests.memory
-
-`string`
+Its fields are described once, on the [KubernetesCoreV1ApiResourceRequirements](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md) page.
 
 ### spec.jobservice.maxJobWorkers
 
@@ -1485,39 +1249,13 @@ Pod replicas. Empty = 1.
 
 ### spec.nginx.resources
 
-`ContainerResources`
+[`KubernetesCoreV1ApiResourceRequirements`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md)
 
-CPU and memory for the component container.
+Resource requests and limits for the component container: cpu,
+memory, or any resource Kubernetes takes (e.g.
+ephemeral-storage).
 
-### spec.nginx.resources.limits
-
-`CpuMemory`
-
-The resource limits for the container.
-Specify the maximum amount of CPU and memory that the container can use.
-
-### spec.nginx.resources.limits.cpu
-
-`string`
-
-### spec.nginx.resources.limits.memory
-
-`string`
-
-### spec.nginx.resources.requests
-
-`CpuMemory`
-
-The resource requests for the container.
-Specify the minimum amount of CPU and memory that the container is guaranteed.
-
-### spec.nginx.resources.requests.cpu
-
-`string`
-
-### spec.nginx.resources.requests.memory
-
-`string`
+Its fields are described once, on the [KubernetesCoreV1ApiResourceRequirements](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md) page.
 
 ### spec.internalTls
 
@@ -1749,46 +1487,13 @@ Schedule onto nodes carrying these labels.
 
 ### spec.scheduling.tolerations
 
-`[]WorkloadToleration`
+[`[]KubernetesCoreV1ApiToleration`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiToleration.md)
 
 Tolerations for tainted nodes.
 
-### spec.scheduling.tolerations[].key
+Its fields are described once, on the [[]KubernetesCoreV1ApiToleration](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiToleration.md) page.
 
-`string`
-
-Taint key to tolerate. Empty key with operator "Exists" tolerates every taint.
-
-### spec.scheduling.tolerations[].operator
-
-`string`
-
-How key/value match: "Equal" (default — value must match too) or "Exists"
-(key presence alone matches).
-
-- rule: Toleration operator must be either "Equal" or "Exists"
-
-### spec.scheduling.tolerations[].value
-
-`string`
-
-Taint value to match when operator is "Equal".
-
-### spec.scheduling.tolerations[].effect
-
-`string`
-
-Which taint effect is tolerated: "NoSchedule", "PreferNoSchedule", or
-"NoExecute". Empty tolerates all effects for the key.
-
-- rule: Toleration effect must be one of "NoSchedule", "PreferNoSchedule", or "NoExecute"
-
-### spec.scheduling.tolerations[].tolerationSeconds
-
-`int64` · optional (explicit presence)
-
-For "NoExecute" taints only: how many seconds already-running pods stay bound
-after the taint appears. Unset means tolerate forever.
+- rule: A toleration with operator Exists matches any value, so it takes no value
 
 ### spec.helmValues
 

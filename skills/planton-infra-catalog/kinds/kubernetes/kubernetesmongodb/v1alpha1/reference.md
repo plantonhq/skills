@@ -8,66 +8,44 @@
 
 **Guide**: [GUIDE.md](../GUIDE.md) -- authored operational judgment for this kind: conventions, trade-offs, and what pairs well with it.
 
-**KubernetesMongodbSpec** declares a production-grade MongoDB cluster
-reconciled by the Percona Operator for MongoDB
-(KubernetesPerconaMongoOperator must be on the cluster). The spec
-renders a `psmdb.percona.com/v1` PerconaServerMongoDB custom
-resource: replica sets with automated failover (a new primary is
-elected in seconds when the current one dies), optional SHARDING
-(mongos routers + config servers, each declared replica set becoming
-a shard), scheduled logical/physical/incremental backups with
-point-in-time recovery via Percona Backup for MongoDB, TLS, and
-declarative users.
+KubernetesMongodbSpec is a Percona Server for MongoDB cluster: the
+psmdb.percona.com/v1 PerconaServerMongoDB custom resource, field for field,
+as Percona's documentation and its sample `cr.yaml` show it. The Percona
+Operator for MongoDB (a KubernetesPerconaMongoOperator) runs it: replica
+sets, an optional sharded topology with config servers and mongos routers,
+TLS, users and roles, backups with point-in-time recovery, monitoring and
+logs.
 
-The server is Percona Server for MongoDB — a fully MongoDB-compatible
-open-source distribution (every driver, tool, and query works
-unchanged) with enterprise-grade features under an open license.
+Start from the essential settings (`crVersion`, the images, `replsets` with
+their size, resources and volume, `sharding`, `tls`, `users`, `backup`):
+every other setting is one level down, typed and checked the same way.
+Settings added in a crVersion only take effect when `crVersion` is at least
+that version, and the operator kind must install a chart that serves them.
 
-TOPOLOGY: `replica_sets` declares the data-bearing sets. Without
-sharding, exactly one replica set (3 members is the production
-shape). With `sharding` enabled, EVERY declared replica set becomes a
-shard behind the mongos routers, and clients connect to mongos.
+The apply finishes when the cluster reports ready (`status.state: ready`),
+so anything that depends on it (an application, a KubernetesMongodbRestore,
+a KubernetesMongodbClusterSync) starts against a database that takes
+connections. A paused or unmanaged cluster never reports ready and is not
+waited on.
 
-NAMING CONTRACT: every object derives from `metadata.name` — pods
-(`<name>-<rs>-0..N`), the per-replica-set headless Services
-(`<name>-<rs>`), the mongos Service (`<name>-mongos`, sharding only),
-and the system-users Secret (`<name>-secrets`, operator-generated
-passwords for the built-in accounts — unless `system_users_secret_name`
-points at one you bring).
-
-DISASTER RECOVERY IS TWO DECLARATIONS: `backup` on the cluster that
-writes (storages + scheduled tasks + PITR oplog archiving), and
-`restore` on the cluster that reads — a fresh cluster declares the
-same storage, names the backup to restore from, and comes up carrying
-the data. The restored data includes the SOURCE cluster's users and
-their passwords, so the restore target must also reference the
-source's system-users Secret (`system_users_secret_name`); back that
-Secret up alongside the data or the operator cannot log in to what it
-restored.
-
-EXPOSURE IS COMPOSED, never embedded: the cluster is in-cluster
-plumbing reachable at the exported `kube_endpoint`. The per-set
-`expose` block exists for the managed-cloud LoadBalancer recipes and
-cross-cluster topologies, documented per environment.
-
-DELIBERATELY NOT MODELED (reachable via the operator's own upstream
-surface where noted, recorded in the research doc): multi-cluster
-deployments, split horizons, hidden and non-voting members, external
-nodes, Vault integration, hook scripts, sidecar containers, custom
-MongoDB roles.
+A backup taken at a moment you choose (before a migration) is a
+KubernetesMongodbBackup, restoring a backup into the cluster is a
+KubernetesMongodbRestore, and migrating a live MongoDB into it is a
+KubernetesMongodbClusterSync.
 
 ## Example
 
 ```yaml
-# Full-surface manifest for offline module proofs (tofu validate/plan and
-# pulumi preview). Exercises every typed block coherently: a sharded
-# cluster (two shards, config servers, mongos routers with an exposed
-# Service), per-set tuned mongod config, an arbiter, cert-manager TLS,
-# declarative users with roles and declared passwords, PBM backups to an
-# S3-compatible (MinIO-style) store with declared keys plus a keyless GCS
-# arm, a schedule and PITR, hard anti-affinity with tolerations, PDBs, the
-# log-collector sidecar, and image pull secrets. Both engines must render
-# identical CRs + credential Secrets from it.
+# Full-surface manifest for the offline module proofs (tofu plan, pulumi
+# preview, the cross-engine test and the served-schema test). It exercises
+# the surface coherently in Percona's own shape: a sharded cluster (two
+# shards, config servers, mongos with an exposed Service), per-set mongod
+# configuration, hidden and non-voting members, an arbiter-free odd set,
+# dedicated journal volumes, cert-manager TLS through a referenced issuer,
+# application users and a custom role, PBM backups to a keyless GCS bucket and
+# a keyed S3-compatible store with a schedule and point-in-time recovery, PMM
+# 3, the log collector, storage scaling, upgrade options pinned off, image pull
+# secrets, the finalizers, and every group's ServiceAccount (keyless needs it).
 apiVersion: kubernetes.planton.dev/v1alpha1
 kind: KubernetesMongodb
 metadata:
@@ -75,292 +53,297 @@ metadata:
 spec:
   namespace:
     value: test-mongodb-ns
-  create_namespace: true
-  image_name: percona/percona-server-mongodb:8.0.19-7
-  replica_sets:
+  finalizers:
+    - percona.com/delete-psmdb-pods-in-order
+    - percona.com/delete-pitr-chunks
+  crVersion: 1.24.0
+  image: percona/percona-server-mongodb:8.0.38-16
+  imagePullPolicy: IfNotPresent
+  imagePullSecrets:
+    - name:
+        value: ghcr-pull-secret
+  updateStrategy: SmartUpdate
+  upgradeOptions:
+    apply: disabled
+  replsets:
     - name: rs0
       size: 3
-      storage:
-        size: 20Gi
-        storage_class:
-          value: fast-ssd
+      serviceAccountName:
+        value: mongo-backup
+      affinity:
+        antiAffinityTopologyKey: topology.kubernetes.io/zone
+      tolerations:
+        - key: dedicated
+          operator: Equal
+          value: mongo
+          effect: NoSchedule
+      podDisruptionBudget:
+        maxUnavailable: "1"
       resources:
         requests:
           cpu: 500m
           memory: 1Gi
         limits:
-          cpu: 2000m
+          cpu: "2"
           memory: 4Gi
-      mongod_config: |
+      configuration: |
         operationProfiling:
           mode: slowOp
           slowOpThresholdMs: 200
-      arbiter:
+      volumeSpec:
+        persistentVolumeClaim:
+          storageClassName:
+            value: fast-ssd
+          resources:
+            requests:
+              storage: 20Gi
+      journalStorage:
+        persistentVolumeClaim:
+          resources:
+            requests:
+              storage: 2Gi
+      expose:
+        enabled: true
+        type: ClusterIP
+      hidden:
         enabled: true
         size: 1
-      pod_disruption_budget:
-        max_unavailable: 1
-      scheduling:
-        anti_affinity_topology_key: topology.kubernetes.io/zone
-        node_selector:
-          workload: database
-        tolerations:
-          - key: dedicated
-            operator: Equal
-            value: database
-            effect: NoSchedule
-        priority_class_name: database-critical
+        serviceAccountName:
+          value: mongo-backup
+        volumeSpec:
+          persistentVolumeClaim:
+            resources:
+              requests:
+                storage: 20Gi
+      nonvoting:
+        enabled: true
+        size: 1
+        serviceAccountName:
+          value: mongo-backup
+        volumeSpec:
+          persistentVolumeClaim:
+            resources:
+              requests:
+                storage: 20Gi
     - name: rs1
       size: 3
-      storage:
-        size: 20Gi
-      expose:
-        enabled: true
-        type: ClusterIP
-        annotations:
-          example.com/team: data
+      serviceAccountName:
+        value: mongo-backup
+      resources:
+        requests:
+          cpu: 500m
+          memory: 1Gi
+      volumeSpec:
+        persistentVolumeClaim:
+          resources:
+            requests:
+              storage: 20Gi
   sharding:
     enabled: true
-    balancer_enabled: true
-    config_server:
+    configsvrReplSet:
       size: 3
-      storage:
-        size: 5Gi
-      resources:
-        requests:
-          cpu: 250m
-          memory: 512Mi
+      serviceAccountName:
+        value: mongo-backup
+      volumeSpec:
+        persistentVolumeClaim:
+          resources:
+            requests:
+              storage: 5Gi
     mongos:
       size: 2
+      expose:
+        type: LoadBalancer
+        loadBalancerSourceRanges:
+          - 10.0.0.0/8
       resources:
         requests:
           cpu: 250m
           memory: 512Mi
-      expose:
-        enabled: true
-        type: ClusterIP
   tls:
     mode: requireTLS
-    issuer:
-      value: org-ca-issuer
-    issuer_kind: ClusterIssuer
-    cert_validity_duration: 2160h
+    certValidityDuration: 2160h
+    issuerConf:
+      name:
+        value: mongo-ca
+      kind: Issuer
   users:
-    - name: appuser
+    - name: app
       db: admin
-      password: initial-app-password
+      passwordSecretRef:
+        name:
+          value: test-mongodb-app
+        key: password
       roles:
         - name: readWrite
           db: appdb
-    - name: reporting
+  roles:
+    - role: reporting
       db: admin
-      password: reporting-password
-      roles:
-        - name: read
-          db: appdb
+      privileges:
+        - actions: [find]
+          resource:
+            db: appdb
+            collection: orders
   backup:
+    enabled: true
     storages:
-      - name: minio
+      gcs:
+        type: gcs
         main: true
+        gcs:
+          bucket:
+            value: acme-mongo-backups
+          prefix: test-mongodb
+          keyless: true
+      minio:
+        type: s3
         s3:
           bucket: mongo-backups
-          region: minio
-          prefix: test-mongodb
-          endpoint_url: http://minio.minio-system.svc:9000
-          insecure_skip_tls_verify: true
-          access_keys:
-            access_key_id: minio-access-key
-            secret_access_key: minio-secret-key
-      - name: gcs-archive
-        gcs:
-          bucket: mongo-archive
-          prefix: test-mongodb
-          # GCS has no keyless arm: PBM authenticates with a service-account
-          # key. Here the key already lives in the cluster (an
-          # ExternalSecret-synced Secret in the operator's GCS_CLIENT_EMAIL /
-          # GCS_PRIVATE_KEY shape); `service_account_key` takes the key
-          # itself, raw or as a GcpServiceAccount's key_base64 output.
-          credentials:
-            existing_secret_name: mongo-archive-gcs-credentials
-    tasks:
-      - name: nightly
-        schedule: "0 3 * * *"
-        storage_name: minio
-        type: physical
-        keep: 7
-        delete_from_storage: true
-        compression: gzip
+          region: us-east-1
+          endpointUrl: https://minio.example.com:9000
+          forcePathStyle: true
+          credentialsSecret:
+            value: minio-keys
     pitr:
       enabled: true
-      oplog_span_min: 10
-      compression: gzip
-  log_collector:
+      oplogSpanMin: 10
+      compressionType: zstd
+    tasks:
+      - name: nightly
+        enabled: true
+        schedule: "0 3 * * *"
+        storageName: gcs
+        type: physical
+        retention:
+          type: count
+          count: 7
+          deleteFromStorage: true
+  pmm:
     enabled: true
-    resources:
-      requests:
-        cpu: 50m
-        memory: 64Mi
-  update_strategy: SmartUpdate
-  image_pull_secrets:
-    - ghcr-pull-secret
+    serverHost: pmm.example.com
+  logcollector:
+    enabled: true
+  storageScaling:
+    enableVolumeScaling: true
+    autoscaling:
+      enabled: true
+      triggerThresholdPercent: 80
+      growthStep: 2Gi
+      maxSize: 100Gi
 ```
+
+## Essential Settings
+
+The settings most deployments decide. Every other setting is listed under Spec Fields, typed and validated the same way.
+
+| Path | Type | Default | What it is |
+|---|---|---|---|
+| `spec.crVersion` | `string` | `1.24.0` | The operator API version this cluster is written for. |
+| `spec.image` | `string` | `percona/percona-server-mongodb:8.3.17-5` | The Percona Server for MongoDB image. |
+| `spec.unsafeFlags` | `KubernetesPerconaMongodbApiUnsafeFlags` |  | Turns off the operator's production safety checks one by one (replica set size, mongos size, TLS, the termination grace period, backups on an unhealthy cluster). |
+| `spec.replsets` | `[]KubernetesPerconaMongodbApiReplsetSpec` |  | The replica sets. |
+| `spec.replsets[].serviceAccountName` | `string \| valueFrom` |  | The ServiceAccount the group's pods run as. |
+| `spec.replsets[].resources` | `KubernetesCoreV1ApiResourceRequirements` |  | CPU and memory requests and limits for the group's database container. |
+| `spec.replsets[].name` | `string` |  | The replica set's name, which names its pods, Service and StatefulSet. |
+| `spec.replsets[].size` | `int32` |  | The number of voting data members. |
+| `spec.replsets[].arbiter` | `KubernetesPerconaMongodbApiArbiter` |  | An arbiter: a voting member that holds no data, so an even number of data members still has a majority. |
+| `spec.replsets[].expose` | `KubernetesPerconaMongodbApiExposeTogglable` |  | Exposes each member with its own Service (ClusterIP, NodePort or LoadBalancer) so clients outside the cluster can reach the replica set. |
+| `spec.replsets[].volumeSpec` | `KubernetesPerconaMongodbApiVolumeSpec` |  | The data volume of each member. |
+| `spec.replsets[].volumeSpec.persistentVolumeClaim` | `KubernetesPerconaMongodbApiPVCSpec` |  | A persistent volume claim per member. |
+| `spec.replsets[].nonvoting.volumeSpec.persistentVolumeClaim` | `KubernetesPerconaMongodbApiPVCSpec` |  | A persistent volume claim per member. |
+| `spec.replsets[].hidden.volumeSpec.persistentVolumeClaim` | `KubernetesPerconaMongodbApiPVCSpec` |  | A persistent volume claim per member. |
+| `spec.replsets[].search.storage.persistentVolumeClaim` | `KubernetesPerconaMongodbApiPVCSpec` |  | A persistent volume claim per member. |
+| `spec.backup` | `KubernetesPerconaMongodbApiBackupSpec` |  | Backups through Percona Backup for MongoDB (PBM): the storages backups go to, scheduled tasks and point-in-time recovery. |
+| `spec.backup.enabled` | `bool` |  | Runs the backup agents. |
+| `spec.backup.storages` | `map<string, KubernetesPerconaMongodbApiBackupStorageSpec>` |  | The storages backups go to, by name (the name tasks and restores use). |
+| `spec.backup.storages.*.type` | `string` |  | Which storage this is: `s3`, `gcs`, `azure`, `minio`, `oss`, `oci` or `filesystem`. |
+| `spec.backup.storages.*.main` | `bool` |  | The main storage: where point-in-time oplog chunks go and where tasks without a storageName write. |
+| `spec.backup.storages.*.s3` | `KubernetesPerconaMongodbApiBackupStorageS3Spec` |  | Amazon S3, or an S3-compatible store (Cloudflare R2, MinIO with SigV4). |
+| `spec.backup.storages.*.s3.bucket` | `string` |  | The bucket's name. |
+| `spec.backup.storages.*.s3.region` | `string` |  | The bucket's region. |
+| `spec.backup.storages.*.s3.credentialsSecret` | `string \| valueFrom` |  | A Secret holding keys, under `AWS_ACCESS_KEY_ID` and `AWS_SECRET_ACCESS_KEY` (and `AWS_SESSION_TOKEN` for temporary keys). |
+| `spec.backup.storages.*.s3.keyless` | `bool` |  | Authenticates as the pod's workload identity instead of keys: on EKS, the IAM role the pod group's KubernetesServiceAccount assumes through IRSA or EKS Pod Identity (PBM uses the AWS SDK's default credential chain). |
+| `spec.backup.storages.*.gcs` | `KubernetesPerconaMongodbApiBackupStorageGCSSpec` |  | Google Cloud Storage. |
+| `spec.backup.storages.*.gcs.bucket` | `string \| valueFrom` |  | The bucket's name. |
+| `spec.backup.storages.*.gcs.credentialsSecret` | `string \| valueFrom` |  | A Secret holding a service account key, under the keys `GCS_CLIENT_EMAIL` and `GCS_PRIVATE_KEY`. |
+| `spec.backup.storages.*.gcs.keyless` | `bool` |  | Authenticates as the pod's workload identity instead of a key: on GKE, the Google service account the pod group's KubernetesServiceAccount is bound to through Workload Identity (PBM uses Application Default Credentials). |
+| `spec.backup.tasks` | `[]KubernetesPerconaMongodbApiBackupTaskSpec` |  | Scheduled backups: each a cron schedule, a storage and a type. |
+| `spec.backup.tasks[].name` | `string` |  | The task's name. |
+| `spec.backup.tasks[].schedule` | `string` |  | When the task runs, as a cron expression in UTC (`0 3 * * *`). |
+| `spec.backup.tasks[].storageName` | `string` |  | The storage the task writes to (a key of `backup.storages`). |
+| `spec.backup.tasks[].type` | `string` |  | `logical` (a portable dump), `physical` (a copy of the data files, faster for large data), `incremental`, `incremental-base`, or `external` (tech preview upstream, not for production: volume snapshots). |
+| `spec.backup.pitr` | `KubernetesPerconaMongodbApiPITRSpec` |  | Point-in-time recovery: the agents stream the oplog to the main storage between backups, so a restore can stop at any second. |
+| `spec.backup.pitr.enabled` | `bool` |  | Streams the oplog. |
+| `spec.pmm` | `KubernetesPerconaMongodbApiPMMSpec` |  | Monitoring through Percona Monitoring and Management (PMM 3): a pmm-client sidecar in every member that reports to a PMM server. |
+| `spec.pmm.enabled` | `bool` |  | Adds the pmm-client sidecar. |
+| `spec.pmm.serverHost` | `string` |  | The PMM server's host. |
+| `spec.sharding` | `KubernetesPerconaMongodbApiSharding` |  | The sharded topology: config servers, mongos routers and the balancer. |
+| `spec.sharding.enabled` | `bool` |  | Makes the cluster sharded: each `spec.replsets` entry becomes a shard. |
+| `spec.sharding.configsvrReplSet` | `KubernetesPerconaMongodbApiReplsetSpec` |  | The config server replica set. |
+| `spec.sharding.configsvrReplSet.serviceAccountName` | `string \| valueFrom` |  | The ServiceAccount the group's pods run as. |
+| `spec.sharding.configsvrReplSet.resources` | `KubernetesCoreV1ApiResourceRequirements` |  | CPU and memory requests and limits for the group's database container. |
+| `spec.sharding.configsvrReplSet.name` | `string` |  | The replica set's name, which names its pods, Service and StatefulSet. |
+| `spec.sharding.configsvrReplSet.size` | `int32` |  | The number of voting data members. |
+| `spec.sharding.configsvrReplSet.arbiter` | `KubernetesPerconaMongodbApiArbiter` |  | An arbiter: a voting member that holds no data, so an even number of data members still has a majority. |
+| `spec.sharding.configsvrReplSet.expose` | `KubernetesPerconaMongodbApiExposeTogglable` |  | Exposes each member with its own Service (ClusterIP, NodePort or LoadBalancer) so clients outside the cluster can reach the replica set. |
+| `spec.sharding.configsvrReplSet.volumeSpec` | `KubernetesPerconaMongodbApiVolumeSpec` |  | The data volume of each member. |
+| `spec.sharding.configsvrReplSet.volumeSpec.persistentVolumeClaim` | `KubernetesPerconaMongodbApiPVCSpec` |  | A persistent volume claim per member. |
+| `spec.sharding.configsvrReplSet.nonvoting.volumeSpec.persistentVolumeClaim` | `KubernetesPerconaMongodbApiPVCSpec` |  | A persistent volume claim per member. |
+| `spec.sharding.configsvrReplSet.hidden.volumeSpec.persistentVolumeClaim` | `KubernetesPerconaMongodbApiPVCSpec` |  | A persistent volume claim per member. |
+| `spec.sharding.configsvrReplSet.search.storage.persistentVolumeClaim` | `KubernetesPerconaMongodbApiPVCSpec` |  | A persistent volume claim per member. |
+| `spec.sharding.mongos` | `KubernetesPerconaMongodbApiMongosSpec` |  | The mongos routers. |
+| `spec.sharding.mongos.expose` | `KubernetesPerconaMongodbApiMongosExpose` |  | How mongos is exposed: one Service for all routers, or one per router. |
+| `spec.sharding.mongos.size` | `int32` |  | The number of mongos routers. |
+| `spec.tls` | `KubernetesPerconaMongodbApiTLSSpec` |  | TLS for client and member traffic, and how its certificates are issued. |
+| `spec.tls.mode` | `string` |  | `preferTLS` (the operator's default: members use TLS, clients may connect without), `requireTLS` (every connection uses TLS), `allowTLS`, or `disabled` (needs `unsafeFlags.tls`). |
+| `spec.users` | `[]KubernetesPerconaMongodbApiUser` |  | Application users the operator creates and keeps in sync. |
+| `spec.users[].name` | `string` |  | The user's name. |
+| `spec.users[].db` | `string` |  | The authentication database. |
+| `spec.users[].roles` | `[]KubernetesPerconaMongodbApiUserRole` |  | The roles granted to the user. |
+| `spec.search.storage.persistentVolumeClaim` | `KubernetesPerconaMongodbApiPVCSpec` |  | A persistent volume claim per member. |
 
 ## Spec Fields
 
 | Path | Type | Required | Default | References |
 |---|---|---|---|---|
 | `spec.namespace` | `string \| valueFrom` | yes |  | KubernetesNamespace (`spec.name`) |
-| `spec.createNamespace` | `bool` |  |  |  |
-| `spec.imageName` | `string` |  |  |  |
-| `spec.replicaSets` | `[]KubernetesMongodbReplicaSet` | yes |  |  |
-| `spec.replicaSets[].name` | `string` | yes |  |  |
-| `spec.replicaSets[].size` | `int32` |  | `3` |  |
-| `spec.replicaSets[].storage` | `KubernetesMongodbStorage` | yes |  |  |
-| `spec.replicaSets[].storage.size` | `string` | yes |  |  |
-| `spec.replicaSets[].storage.storageClass` | `string \| valueFrom` |  |  | KubernetesStorageClass (`status.outputs.storage_class_name`) |
-| `spec.replicaSets[].resources` | `ContainerResources` |  |  |  |
-| `spec.replicaSets[].resources.limits` | `CpuMemory` |  |  |  |
-| `spec.replicaSets[].resources.limits.cpu` | `string` |  |  |  |
-| `spec.replicaSets[].resources.limits.memory` | `string` |  |  |  |
-| `spec.replicaSets[].resources.requests` | `CpuMemory` |  |  |  |
-| `spec.replicaSets[].resources.requests.cpu` | `string` |  |  |  |
-| `spec.replicaSets[].resources.requests.memory` | `string` |  |  |  |
-| `spec.replicaSets[].mongodConfig` | `string` |  |  |  |
-| `spec.replicaSets[].arbiter` | `KubernetesMongodbArbiter` |  |  |  |
-| `spec.replicaSets[].arbiter.enabled` | `bool` |  |  |  |
-| `spec.replicaSets[].arbiter.size` | `int32` |  | `1` |  |
-| `spec.replicaSets[].expose` | `KubernetesMongodbExpose` |  |  |  |
-| `spec.replicaSets[].expose.enabled` | `bool` |  |  |  |
-| `spec.replicaSets[].expose.type` | `string` |  | `ClusterIP` |  |
-| `spec.replicaSets[].expose.annotations` | `map<string, string>` |  |  |  |
-| `spec.replicaSets[].podDisruptionBudget` | `KubernetesMongodbPodDisruptionBudget` |  |  |  |
-| `spec.replicaSets[].podDisruptionBudget.maxUnavailable` | `int32` |  |  |  |
-| `spec.replicaSets[].podDisruptionBudget.minAvailable` | `int32` |  |  |  |
-| `spec.replicaSets[].scheduling` | `KubernetesMongodbScheduling` |  |  |  |
-| `spec.replicaSets[].scheduling.antiAffinityTopologyKey` | `string` |  |  |  |
-| `spec.replicaSets[].scheduling.nodeSelector` | `map<string, string>` |  |  |  |
-| `spec.replicaSets[].scheduling.tolerations` | `[]WorkloadToleration` |  |  |  |
-| `spec.replicaSets[].scheduling.tolerations[].key` | `string` |  |  |  |
-| `spec.replicaSets[].scheduling.tolerations[].operator` | `string` |  |  |  |
-| `spec.replicaSets[].scheduling.tolerations[].value` | `string` |  |  |  |
-| `spec.replicaSets[].scheduling.tolerations[].effect` | `string` |  |  |  |
-| `spec.replicaSets[].scheduling.tolerations[].tolerationSeconds` | `int64` |  |  |  |
-| `spec.replicaSets[].scheduling.priorityClassName` | `string` |  |  |  |
-| `spec.sharding` | `KubernetesMongodbSharding` |  |  |  |
-| `spec.sharding.enabled` | `bool` |  |  |  |
-| `spec.sharding.configServer` | `KubernetesMongodbConfigServer` |  |  |  |
-| `spec.sharding.configServer.size` | `int32` |  | `3` |  |
-| `spec.sharding.configServer.storage` | `KubernetesMongodbStorage` | yes |  |  |
-| `spec.sharding.configServer.storage.size` | `string` | yes |  |  |
-| `spec.sharding.configServer.storage.storageClass` | `string \| valueFrom` |  |  | KubernetesStorageClass (`status.outputs.storage_class_name`) |
-| `spec.sharding.configServer.resources` | `ContainerResources` |  |  |  |
-| `spec.sharding.configServer.resources.limits` | `CpuMemory` |  |  |  |
-| `spec.sharding.configServer.resources.limits.cpu` | `string` |  |  |  |
-| `spec.sharding.configServer.resources.limits.memory` | `string` |  |  |  |
-| `spec.sharding.configServer.resources.requests` | `CpuMemory` |  |  |  |
-| `spec.sharding.configServer.resources.requests.cpu` | `string` |  |  |  |
-| `spec.sharding.configServer.resources.requests.memory` | `string` |  |  |  |
-| `spec.sharding.mongos` | `KubernetesMongodbMongos` |  |  |  |
-| `spec.sharding.mongos.size` | `int32` |  | `3` |  |
-| `spec.sharding.mongos.resources` | `ContainerResources` |  |  |  |
-| `spec.sharding.mongos.resources.limits` | `CpuMemory` |  |  |  |
-| `spec.sharding.mongos.resources.limits.cpu` | `string` |  |  |  |
-| `spec.sharding.mongos.resources.limits.memory` | `string` |  |  |  |
-| `spec.sharding.mongos.resources.requests` | `CpuMemory` |  |  |  |
-| `spec.sharding.mongos.resources.requests.cpu` | `string` |  |  |  |
-| `spec.sharding.mongos.resources.requests.memory` | `string` |  |  |  |
-| `spec.sharding.mongos.expose` | `KubernetesMongodbExpose` |  |  |  |
-| `spec.sharding.mongos.expose.enabled` | `bool` |  |  |  |
-| `spec.sharding.mongos.expose.type` | `string` |  | `ClusterIP` |  |
-| `spec.sharding.mongos.expose.annotations` | `map<string, string>` |  |  |  |
-| `spec.sharding.balancerEnabled` | `bool` |  | `true` |  |
-| `spec.tls` | `KubernetesMongodbTls` |  |  |  |
-| `spec.tls.mode` | `string` |  | `preferTLS` |  |
-| `spec.tls.issuer` | `string \| valueFrom` |  |  | KubernetesClusterIssuer (`metadata.name`) |
-| `spec.tls.issuerKind` | `string` |  | `ClusterIssuer` |  |
-| `spec.tls.certValidityDuration` | `string` |  |  |  |
-| `spec.users` | `[]KubernetesMongodbUser` |  |  |  |
-| `spec.users[].name` | `string` | yes |  |  |
-| `spec.users[].db` | `string` |  | `admin` |  |
-| `spec.users[].password` | `string` (sensitive) |  |  |  |
-| `spec.users[].roles` | `[]KubernetesMongodbUserRole` | yes |  |  |
-| `spec.users[].roles[].name` | `string` | yes |  |  |
-| `spec.users[].roles[].db` | `string` | yes |  |  |
-| `spec.backup` | `KubernetesMongodbBackup` |  |  |  |
-| `spec.backup.storages` | `[]KubernetesMongodbBackupStorage` | yes |  |  |
-| `spec.backup.storages[].name` | `string` | yes |  |  |
-| `spec.backup.storages[].main` | `bool` |  |  |  |
-| `spec.backup.storages[].s3` | `KubernetesMongodbS3Storage` |  |  |  |
-| `spec.backup.storages[].s3.bucket` | `string` | yes |  |  |
-| `spec.backup.storages[].s3.region` | `string` |  |  |  |
-| `spec.backup.storages[].s3.prefix` | `string` |  |  |  |
-| `spec.backup.storages[].s3.endpointUrl` | `string` |  |  |  |
-| `spec.backup.storages[].s3.insecureSkipTlsVerify` | `bool` |  |  |  |
-| `spec.backup.storages[].s3.accessKeys` | `KubernetesMongodbS3AccessKeys` |  |  |  |
-| `spec.backup.storages[].s3.accessKeys.accessKeyId` | `string` | yes |  |  |
-| `spec.backup.storages[].s3.accessKeys.secretAccessKey` | `string` (sensitive) | yes |  |  |
-| `spec.backup.storages[].gcs` | `KubernetesMongodbGcsStorage` |  |  |  |
-| `spec.backup.storages[].gcs.bucket` | `string` | yes |  |  |
-| `spec.backup.storages[].gcs.prefix` | `string` |  |  |  |
-| `spec.backup.storages[].gcs.credentials` | `KubernetesMongodbGcsCredentials` | yes |  |  |
-| `spec.backup.storages[].gcs.credentials.serviceAccountKey` | `string \| valueFrom` (sensitive) |  |  | GcpServiceAccount (`status.outputs.key_base64`) |
-| `spec.backup.storages[].gcs.credentials.existingSecretName` | `string` |  |  |  |
-| `spec.backup.storages[].azure` | `KubernetesMongodbAzureStorage` |  |  |  |
-| `spec.backup.storages[].azure.container` | `string` | yes |  |  |
-| `spec.backup.storages[].azure.prefix` | `string` |  |  |  |
-| `spec.backup.storages[].azure.endpointUrl` | `string` |  |  |  |
-| `spec.backup.storages[].azure.storageAccount` | `string` | yes |  |  |
-| `spec.backup.storages[].azure.accessKey` | `string` (sensitive) | yes |  |  |
-| `spec.backup.storages[].r2` | `KubernetesMongodbR2Storage` |  |  |  |
-| `spec.backup.storages[].r2.bucket` | `string \| valueFrom` | yes |  | CloudflareR2Bucket (`status.outputs.bucket_name`) |
-| `spec.backup.storages[].r2.prefix` | `string` |  |  |  |
-| `spec.backup.storages[].r2.accountId` | `string \| valueFrom` | yes |  | CloudflareR2Bucket (`status.outputs.account_id`) |
-| `spec.backup.storages[].r2.jurisdiction` | `string \| valueFrom` |  |  | CloudflareR2Bucket (`status.outputs.jurisdiction`) |
-| `spec.backup.storages[].r2.credentials` | `KubernetesMongodbR2Credentials` | yes |  |  |
-| `spec.backup.storages[].r2.credentials.accessKeyId` | `string \| valueFrom` | yes |  | CloudflareAccountApiToken (`status.outputs.r2_access_key_id`) |
-| `spec.backup.storages[].r2.credentials.secretAccessKey` | `string \| valueFrom` (sensitive) | yes |  | CloudflareAccountApiToken (`status.outputs.r2_secret_access_key`) |
-| `spec.backup.tasks` | `[]KubernetesMongodbBackupTask` |  |  |  |
-| `spec.backup.tasks[].name` | `string` | yes |  |  |
-| `spec.backup.tasks[].schedule` | `string` | yes |  |  |
-| `spec.backup.tasks[].storageName` | `string` | yes |  |  |
-| `spec.backup.tasks[].type` | `string` |  | `logical` |  |
-| `spec.backup.tasks[].keep` | `int32` |  |  |  |
-| `spec.backup.tasks[].deleteFromStorage` | `bool` |  | `true` |  |
-| `spec.backup.tasks[].suspend` | `bool` |  |  |  |
-| `spec.backup.tasks[].compression` | `string` |  | `gzip` |  |
-| `spec.backup.pitr` | `KubernetesMongodbPitr` |  |  |  |
-| `spec.backup.pitr.enabled` | `bool` |  |  |  |
-| `spec.backup.pitr.oplogOnly` | `bool` |  |  |  |
-| `spec.backup.pitr.oplogSpanMin` | `int32` |  | `10` |  |
-| `spec.backup.pitr.compression` | `string` |  | `gzip` |  |
-| `spec.updateStrategy` | `string` |  | `SmartUpdate` |  |
-| `spec.logCollector` | `KubernetesMongodbLogCollector` |  |  |  |
-| `spec.logCollector.enabled` | `bool` |  | `true` |  |
-| `spec.logCollector.resources` | `ContainerResources` |  |  |  |
-| `spec.logCollector.resources.limits` | `CpuMemory` |  |  |  |
-| `spec.logCollector.resources.limits.cpu` | `string` |  |  |  |
-| `spec.logCollector.resources.limits.memory` | `string` |  |  |  |
-| `spec.logCollector.resources.requests` | `CpuMemory` |  |  |  |
-| `spec.logCollector.resources.requests.cpu` | `string` |  |  |  |
-| `spec.logCollector.resources.requests.memory` | `string` |  |  |  |
-| `spec.unsafe` | `KubernetesMongodbUnsafe` |  |  |  |
-| `spec.unsafe.replsetSize` | `bool` |  |  |  |
-| `spec.unsafe.mongosSize` | `bool` |  |  |  |
-| `spec.unsafe.tls` | `bool` |  |  |  |
-| `spec.unsafe.backupIfUnhealthy` | `bool` |  |  |  |
+| `spec.finalizers` | `[]string` |  |  |  |
 | `spec.pause` | `bool` |  |  |  |
-| `spec.imagePullSecrets` | `[]string` |  |  |  |
-| `spec.restore` | `KubernetesMongodbRestore` |  |  |  |
-| `spec.restore.backupName` | `string` |  |  |  |
-| `spec.restore.backupSource` | `KubernetesMongodbRestoreBackupSource` |  |  |  |
-| `spec.restore.backupSource.storageName` | `string` | yes |  |  |
-| `spec.restore.backupSource.destination` | `string` | yes |  |  |
-| `spec.restore.backupSource.type` | `string` |  | `logical` |  |
-| `spec.restore.pitr` | `KubernetesMongodbRestorePitr` |  |  |  |
-| `spec.restore.pitr.type` | `string` | yes |  |  |
-| `spec.restore.pitr.date` | `string` |  |  |  |
-| `spec.restore.replsetRemapping` | `map<string, string>` |  |  |  |
-| `spec.systemUsersSecretName` | `string` |  |  |  |
+| `spec.unmanaged` | `bool` |  |  |  |
+| `spec.crVersion` | `string` |  | `1.24.0` |  |
+| `spec.platform` | `string` |  |  |  |
+| `spec.image` | `string` |  | `percona/percona-server-mongodb:8.3.17-5` |  |
+| `spec.imagePullSecrets` | [`[]KubernetesCoreV1ApiLocalObjectReference`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiLocalObjectReference.md) |  |  |  |
+| `spec.allowUnsafeConfigurations` | `bool` |  |  |  |
+| `spec.unsafeFlags` | [`KubernetesPerconaMongodbApiUnsafeFlags`](../../../_docs/types/dev.planton.kubernetes.KubernetesPerconaMongodbApiUnsafeFlags.md) |  |  |  |
+| `spec.ignoreLabels` | `[]string` |  |  |  |
+| `spec.ignoreAnnotations` | `[]string` |  |  |  |
+| `spec.replsets` | [`[]KubernetesPerconaMongodbApiReplsetSpec`](../../../_docs/types/dev.planton.kubernetes.KubernetesPerconaMongodbApiReplsetSpec.md) | yes |  |  |
+| `spec.secrets` | [`KubernetesPerconaMongodbApiSecretsSpec`](../../../_docs/types/dev.planton.kubernetes.KubernetesPerconaMongodbApiSecretsSpec.md) |  |  |  |
+| `spec.backup` | [`KubernetesPerconaMongodbApiBackupSpec`](../../../_docs/types/dev.planton.kubernetes.KubernetesPerconaMongodbApiBackupSpec.md) |  |  |  |
+| `spec.imagePullPolicy` | `string` |  |  |  |
+| `spec.pmm` | [`KubernetesPerconaMongodbApiPMMSpec`](../../../_docs/types/dev.planton.kubernetes.KubernetesPerconaMongodbApiPMMSpec.md) |  |  |  |
+| `spec.updateStrategy` | `string` |  |  |  |
+| `spec.revisionHistoryLimit` | `int32` |  |  |  |
+| `spec.upgradeOptions` | [`KubernetesPerconaMongodbApiUpgradeOptions`](../../../_docs/types/dev.planton.kubernetes.KubernetesPerconaMongodbApiUpgradeOptions.md) |  |  |  |
+| `spec.schedulerName` | `string` |  |  |  |
+| `spec.clusterServiceDNSSuffix` | `string` |  |  |  |
+| `spec.clusterServiceDNSMode` | `string` |  |  |  |
+| `spec.sharding` | [`KubernetesPerconaMongodbApiSharding`](../../../_docs/types/dev.planton.kubernetes.KubernetesPerconaMongodbApiSharding.md) |  |  |  |
+| `spec.initImage` | `string` |  |  |  |
+| `spec.initContainerSecurityContext` | [`KubernetesCoreV1ApiSecurityContext`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiSecurityContext.md) |  |  |  |
+| `spec.multiCluster` | [`KubernetesPerconaMongodbApiMultiCluster`](../../../_docs/types/dev.planton.kubernetes.KubernetesPerconaMongodbApiMultiCluster.md) |  |  |  |
+| `spec.tls` | [`KubernetesPerconaMongodbApiTLSSpec`](../../../_docs/types/dev.planton.kubernetes.KubernetesPerconaMongodbApiTLSSpec.md) |  |  |  |
+| `spec.users` | [`[]KubernetesPerconaMongodbApiUser`](../../../_docs/types/dev.planton.kubernetes.KubernetesPerconaMongodbApiUser.md) |  |  |  |
+| `spec.roles` | [`[]KubernetesPerconaMongodbApiRole`](../../../_docs/types/dev.planton.kubernetes.KubernetesPerconaMongodbApiRole.md) |  |  |  |
+| `spec.enableVolumeExpansion` | `bool` |  |  |  |
+| `spec.logcollector` | [`KubernetesPerconaMongodbApiLogCollectorSpec`](../../../_docs/types/dev.planton.kubernetes.KubernetesPerconaMongodbApiLogCollectorSpec.md) |  |  |  |
+| `spec.enableExternalVolumeAutoscaling` | `bool` |  |  |  |
+| `spec.storageScaling` | [`KubernetesPerconaMongodbApiStorageScalingSpec`](../../../_docs/types/dev.planton.kubernetes.KubernetesPerconaMongodbApiStorageScalingSpec.md) |  |  |  |
+| `spec.vault` | [`KubernetesPerconaMongodbApiVaultSpec`](../../../_docs/types/dev.planton.kubernetes.KubernetesPerconaMongodbApiVaultSpec.md) |  |  |  |
+| `spec.vpa` | [`KubernetesPerconaMongodbApiVPASpec`](../../../_docs/types/dev.planton.kubernetes.KubernetesPerconaMongodbApiVPASpec.md) |  |  |  |
+| `spec.search` | [`KubernetesPerconaMongodbApiSearchSpec`](../../../_docs/types/dev.planton.kubernetes.KubernetesPerconaMongodbApiSearchSpec.md) |  |  |  |
+| `spec.defaultRWConcern` | [`KubernetesPerconaMongodbApiDefaultRWConcern`](../../../_docs/types/dev.planton.kubernetes.KubernetesPerconaMongodbApiDefaultRWConcern.md) |  |  |  |
 
 ## Field Details
 
@@ -368,1318 +351,349 @@ spec:
 
 `string | valueFrom` · required
 
-Namespace to create the MongoDB cluster in. The reconciling
-operator must watch this namespace (the default operator posture
-watches its OWN namespace — install the operator there, or widen
-its watch). Accepts a literal namespace name or a reference to a
-KubernetesNamespace resource.
+The namespace the cluster runs in. A KubernetesNamespace by default.
+Every object the operator creates for the cluster lives here, named after
+the resource's `metadata.name`: pods `<name>-<replset>-<n>`, the Service
+per replica set `<name>-<replset>`, the mongos Service `<name>-mongos`
+and the system users Secret `<name>-secrets`.
 
 - references: KubernetesNamespace (`spec.name`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: KubernetesNamespace, name: <that resource's name>, fieldPath: spec.name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: KubernetesNamespace, name: <that resource's name>, fieldPath: spec.name}}
 
-### spec.createNamespace
+### spec.finalizers
 
-`bool`
+`[]string`
 
-When true, the namespace is created (with the standard Planton
-governance labels) before the cluster and deleted with the
-resource. When false, the namespace must already exist.
+The cluster's finalizers: what the operator does when the cluster is
+deleted. Each is one of:
 
-### spec.imageName
+  - `percona.com/delete-psmdb-pods-in-order`: deletes members in order,
+    primary last (the safe teardown of a replica set);
+  - `percona.com/delete-psmdb-pvc`: deletes the data volumes and the
+    cluster's Secrets. The data is gone for good; keep it off unless the
+    cluster is disposable or fully backed up;
+  - `percona.com/delete-pitr-chunks`: deletes the point-in-time oplog
+    chunks from backup storage.
 
-`string`
+Leave it unset for `percona.com/delete-psmdb-pods-in-order` alone, which
+keeps the volumes after a delete. Listing finalizers replaces that
+default, so name it too when you add another.
 
-Percona Server for MongoDB container image, tag form (e.g.
-"percona/percona-server-mongodb:8.0.19-7" — MongoDB 8.0). Empty =
-the module's default for the pinned operator. This is how the
-MongoDB version is chosen; changing it on a live cluster performs a
-SmartUpdate rolling upgrade.
-
-### spec.replicaSets
-
-`[]KubernetesMongodbReplicaSet` · required
-
-The data-bearing replica sets. Exactly one without sharding; with
-sharding, each set becomes a shard. 3 members is the production
-shape (automated failover needs a majority); 1 is a development
-posture that REQUIRES unsafe.replset_size.
-
-- rule: each replica set needs a distinct name
-- rule: {"repeated":{"minItems":"1"}}
-
-### spec.replicaSets[].name
-
-`string` · required
-
-Replica set name ("rs0" is the upstream convention for the first).
-
-- rule: replica set name must be a lowercase DNS label (letters, numbers, hyphens)
-- rule: {"required":true}
-
-### spec.replicaSets[].size
-
-`int32` · optional (explicit presence)
-
-Data-bearing members. 3 is the production shape (a majority
-survives one loss); even numbers waste a vote — add the arbiter
-instead. 1 REQUIRES unsafe.replset_size.
-
-- default: `3`
-- rule: {"int32":{"gte":1}}
-
-### spec.replicaSets[].storage
-
-`KubernetesMongodbStorage` · required
-
-Storage for every member. Required: the operator provisions one
-PVC per member; grows are applied in place (never shrinks).
-
-- rule: {"required":true}
-
-### spec.replicaSets[].storage.size
-
-`string` · required
-
-Volume size as a Kubernetes quantity (e.g. "10Gi"). Grows are
-applied to live PVCs; shrinks are rejected.
-
-- rule: size must be a Kubernetes quantity like '10Gi' or '500Mi'
-- rule: {"required":true}
-
-### spec.replicaSets[].storage.storageClass
-
-`string | valueFrom`
-
-StorageClass for the PVCs. Empty = the cluster's default class.
-Accepts a literal class name or a reference to a
-KubernetesStorageClass resource.
-
-- references: KubernetesStorageClass (`status.outputs.storage_class_name`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: KubernetesStorageClass, name: <that resource's name>, fieldPath: status.outputs.storage_class_name}} -- a bare string does not parse
-
-### spec.replicaSets[].resources
-
-`ContainerResources`
-
-CPU/memory for every member pod. Empty = no requests/limits (fine
-for evaluation, not production — WiredTiger sizes its cache from
-the memory limit).
-
-### spec.replicaSets[].resources.limits
-
-`CpuMemory`
-
-The resource limits for the container.
-Specify the maximum amount of CPU and memory that the container can use.
-
-### spec.replicaSets[].resources.limits.cpu
-
-`string`
-
-### spec.replicaSets[].resources.limits.memory
-
-`string`
-
-### spec.replicaSets[].resources.requests
-
-`CpuMemory`
-
-The resource requests for the container.
-Specify the minimum amount of CPU and memory that the container is guaranteed.
-
-### spec.replicaSets[].resources.requests.cpu
-
-`string`
-
-### spec.replicaSets[].resources.requests.memory
-
-`string`
-
-### spec.replicaSets[].mongodConfig
-
-`string`
-
-Extra mongod configuration merged over the operator's defaults
-(YAML, mongod.conf shape — operationProfiling, setParameter,
-storage.wiredTiger tuning, ...). Replication and security
-essentials are operator-managed.
-
-### spec.replicaSets[].arbiter
-
-`KubernetesMongodbArbiter`
-
-An arbiter: votes in elections but holds no data — majority
-elections for an even number of data members at near-zero cost.
-
-### spec.replicaSets[].arbiter.enabled
-
-`bool`
-
-Run arbiters.
-
-### spec.replicaSets[].arbiter.size
-
-`int32` · optional (explicit presence)
-
-Arbiter count. Upstream default: 1 (one is almost always right —
-arbiters exist to break ties).
-
-- default: `1`
-- rule: {"int32":{"gte":1}}
-
-### spec.replicaSets[].expose
-
-`KubernetesMongodbExpose`
-
-Per-member Services instead of the default headless Service —
-the managed-cloud LoadBalancer / cross-cluster recipe surface.
-
-### spec.replicaSets[].expose.enabled
-
-`bool`
-
-Create one Service per member (drivers discover the set through
-them). Without it, members are reachable through the headless
-Service — the right in-cluster posture.
-
-### spec.replicaSets[].expose.type
-
-`string` · optional (explicit presence)
-
-Service type: ClusterIP (default), NodePort, or LoadBalancer.
-
-- default: `ClusterIP`
-- rule: expose type must be ClusterIP, NodePort, or LoadBalancer
-
-### spec.replicaSets[].expose.annotations
-
-`map<string, string>`
-
-Service annotations — the per-cloud LoadBalancer recipe surface.
-
-### spec.replicaSets[].podDisruptionBudget
-
-`KubernetesMongodbPodDisruptionBudget`
-
-PodDisruptionBudget for the members. Omitted = the upstream
-default (max one member down to voluntary disruptions).
-
-- rule: declare at most one PDB bound — max_unavailable or min_available
-
-### spec.replicaSets[].podDisruptionBudget.maxUnavailable
-
-`int32`
-
-Maximum members down during voluntary disruptions. Upstream
-default: 1 — the majority must survive. Mutually exclusive with
-min_available.
-
-- rule: {"int32":{"gte":0}}
-
-### spec.replicaSets[].podDisruptionBudget.minAvailable
-
-`int32`
-
-Minimum members that must stay up. Mutually exclusive with
-max_unavailable.
-
-- rule: {"int32":{"gte":0}}
-
-### spec.replicaSets[].scheduling
-
-`KubernetesMongodbScheduling`
-
-Where member pods run: anti-affinity spreading, node selection,
-tolerations, and scheduling priority.
-
-### spec.replicaSets[].scheduling.antiAffinityTopologyKey
-
-`string`
-
-Topology key the operator's anti-affinity spreads members across.
-Upstream default: kubernetes.io/hostname (one member per node);
-use topology.kubernetes.io/zone to spread across zones, or "none"
-to disable anti-affinity (development only).
-
-### spec.replicaSets[].scheduling.nodeSelector
-
-`map<string, string>`
-
-Node selector for the member pods.
-
-### spec.replicaSets[].scheduling.tolerations
-
-`[]WorkloadToleration`
-
-Tolerations for the member pods.
-
-### spec.replicaSets[].scheduling.tolerations[].key
-
-`string`
-
-Taint key to tolerate. Empty key with operator "Exists" tolerates every taint.
-
-### spec.replicaSets[].scheduling.tolerations[].operator
-
-`string`
-
-How key/value match: "Equal" (default — value must match too) or "Exists"
-(key presence alone matches).
-
-- rule: Toleration operator must be either "Equal" or "Exists"
-
-### spec.replicaSets[].scheduling.tolerations[].value
-
-`string`
-
-Taint value to match when operator is "Equal".
-
-### spec.replicaSets[].scheduling.tolerations[].effect
-
-`string`
-
-Which taint effect is tolerated: "NoSchedule", "PreferNoSchedule", or
-"NoExecute". Empty tolerates all effects for the key.
-
-- rule: Toleration effect must be one of "NoSchedule", "PreferNoSchedule", or "NoExecute"
-
-### spec.replicaSets[].scheduling.tolerations[].tolerationSeconds
-
-`int64` · optional (explicit presence)
-
-For "NoExecute" taints only: how many seconds already-running pods stay bound
-after the taint appears. Unset means tolerate forever.
-
-### spec.replicaSets[].scheduling.priorityClassName
-
-`string`
-
-PriorityClass for the member pods — databases should outlive
-stateless workloads under node pressure.
-
-### spec.sharding
-
-`KubernetesMongodbSharding`
-
-Sharding: mongos routers + a config-server replica set; every
-declared replica set becomes a shard. Omitted = a plain replica-set
-cluster (the common shape — shard when a single set's write volume
-or working set no longer fits).
-
-- rule: sharding needs config_server and mongos declarations
-
-### spec.sharding.enabled
-
-`bool`
-
-Enable sharding: every declared replica set becomes a shard;
-clients connect through mongos.
-
-### spec.sharding.configServer
-
-`KubernetesMongodbConfigServer`
-
-The config-server replica set (cluster metadata — which chunks
-live on which shard). Required when sharding is enabled.
-
-### spec.sharding.configServer.size
-
-`int32` · optional (explicit presence)
-
-Members. 3 is the production shape. 1 REQUIRES
-unsafe.replset_size.
-
-- default: `3`
-- rule: {"int32":{"gte":1}}
-
-### spec.sharding.configServer.storage
-
-`KubernetesMongodbStorage` · required
-
-Storage for every config-server member. Required — metadata is
-small but precious (a few Gi is the norm).
-
-- rule: {"required":true}
-
-### spec.sharding.configServer.storage.size
-
-`string` · required
-
-Volume size as a Kubernetes quantity (e.g. "10Gi"). Grows are
-applied to live PVCs; shrinks are rejected.
-
-- rule: size must be a Kubernetes quantity like '10Gi' or '500Mi'
-- rule: {"required":true}
-
-### spec.sharding.configServer.storage.storageClass
-
-`string | valueFrom`
-
-StorageClass for the PVCs. Empty = the cluster's default class.
-Accepts a literal class name or a reference to a
-KubernetesStorageClass resource.
-
-- references: KubernetesStorageClass (`status.outputs.storage_class_name`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: KubernetesStorageClass, name: <that resource's name>, fieldPath: status.outputs.storage_class_name}} -- a bare string does not parse
-
-### spec.sharding.configServer.resources
-
-`ContainerResources`
-
-CPU/memory for every config-server pod.
-
-### spec.sharding.configServer.resources.limits
-
-`CpuMemory`
-
-The resource limits for the container.
-Specify the maximum amount of CPU and memory that the container can use.
-
-### spec.sharding.configServer.resources.limits.cpu
-
-`string`
-
-### spec.sharding.configServer.resources.limits.memory
-
-`string`
-
-### spec.sharding.configServer.resources.requests
-
-`CpuMemory`
-
-The resource requests for the container.
-Specify the minimum amount of CPU and memory that the container is guaranteed.
-
-### spec.sharding.configServer.resources.requests.cpu
-
-`string`
-
-### spec.sharding.configServer.resources.requests.memory
-
-`string`
-
-### spec.sharding.mongos
-
-`KubernetesMongodbMongos`
-
-The mongos query routers. Required when sharding is enabled.
-
-### spec.sharding.mongos.size
-
-`int32` · optional (explicit presence)
-
-Router count. Upstream default: 3 (2+ keeps the query path
-available — a single router is a development posture, though the
-pinned operator does not reject it).
-
-- default: `3`
-- rule: {"int32":{"gte":1}}
-
-### spec.sharding.mongos.resources
-
-`ContainerResources`
-
-CPU/memory for every mongos pod.
-
-### spec.sharding.mongos.resources.limits
-
-`CpuMemory`
-
-The resource limits for the container.
-Specify the maximum amount of CPU and memory that the container can use.
-
-### spec.sharding.mongos.resources.limits.cpu
-
-`string`
-
-### spec.sharding.mongos.resources.limits.memory
-
-`string`
-
-### spec.sharding.mongos.resources.requests
-
-`CpuMemory`
-
-The resource requests for the container.
-Specify the minimum amount of CPU and memory that the container is guaranteed.
-
-### spec.sharding.mongos.resources.requests.cpu
-
-`string`
-
-### spec.sharding.mongos.resources.requests.memory
-
-`string`
-
-### spec.sharding.mongos.expose
-
-`KubernetesMongodbExpose`
-
-The mongos client Service (`<name>-mongos`). Type and per-cloud
-annotations for the managed-LoadBalancer recipes.
-
-### spec.sharding.mongos.expose.enabled
-
-`bool`
-
-Create one Service per member (drivers discover the set through
-them). Without it, members are reachable through the headless
-Service — the right in-cluster posture.
-
-### spec.sharding.mongos.expose.type
-
-`string` · optional (explicit presence)
-
-Service type: ClusterIP (default), NodePort, or LoadBalancer.
-
-- default: `ClusterIP`
-- rule: expose type must be ClusterIP, NodePort, or LoadBalancer
-
-### spec.sharding.mongos.expose.annotations
-
-`map<string, string>`
-
-Service annotations — the per-cloud LoadBalancer recipe surface.
-
-### spec.sharding.balancerEnabled
-
-`bool` · optional (explicit presence)
-
-The shard balancer (moves chunks between shards to even the load).
-Upstream default: enabled.
-
-- default: `true`
-
-### spec.tls
-
-`KubernetesMongodbTls`
-
-TLS posture. Omitted = preferTLS with operator-generated
-certificates (the upstream default). Point issuer at a cert-manager
-(Cluster)Issuer for an organization-trusted chain; disabling TLS
-REQUIRES unsafe.tls.
-
-The operator decides HOW it mints the certificates by probing the
-cluster for cert-manager, not by reading this block: with no
-cert-manager CRDs it generates the certificates itself; with
-cert-manager running it issues them through cert-manager even when no
-issuer is named here. A cluster that has cert-manager's CRDs but no
-cert-manager behind them — cert-manager uninstalled with its CRDs
-kept, the posture KubernetesCertManager's `crds.keep_on_uninstall`
-default leaves behind — fails the probe outright, and the cluster
-parks in error with "TLS secrets handler: check cert-manager: the
-cert-manager mutation webhook did not mutate the dry-run
-CertificateRequest object" before a single pod is created (verified
-at the pinned operator 1.22.0). The ways out: remove the orphaned
-cert-manager CRDs, reinstall cert-manager, or bring your own
-`<name>-ssl` and `<name>-ssl-internal` Secrets (the operator uses a
-pre-created TLS Secret without probing).
-
-### spec.tls.mode
-
-`string` · optional (explicit presence)
-
-TLS mode: disabled (REQUIRES unsafe.tls), allowTLS, preferTLS (the
-upstream default), or requireTLS (the production posture — clients
-must speak TLS).
-
-- default: `preferTLS`
-- rule: tls mode must be disabled, allowTLS, preferTLS, or requireTLS
-
-### spec.tls.issuer
-
-`string | valueFrom`
-
-cert-manager issuer for the cluster's certificates instead of the
-operator's self-generated ones — the organization-trust seam.
-References a KubernetesClusterIssuer (set issuer_kind to "Issuer"
-for a namespaced KubernetesIssuer).
-
-- references: KubernetesClusterIssuer (`metadata.name`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: KubernetesClusterIssuer, name: <that resource's name>, fieldPath: metadata.name}} -- a bare string does not parse
-
-### spec.tls.issuerKind
-
-`string` · optional (explicit presence)
-
-Kind of the cert-manager issuer named above: "ClusterIssuer" (the
-default) or "Issuer" (must live in the database's namespace).
-
-- default: `ClusterIssuer`
-- rule: issuer_kind must be ClusterIssuer or Issuer
-
-### spec.tls.certValidityDuration
-
-`string`
-
-Validity of operator-generated certificates (Go duration; upstream
-default "2160h" = 90 days).
-
-### spec.users
-
-`[]KubernetesMongodbUser`
-
-Declarative application users: the operator creates them, keeps
-their roles reconciled, and manages their password Secrets.
-
-- rule: each user needs a distinct name
-
-### spec.users[].name
-
-`string` · required
-
-Username.
-
-- rule: {"required":true}
-
-### spec.users[].db
-
-`string` · optional (explicit presence)
-
-Authentication database. Upstream default: "admin".
-
-- default: `admin`
-
-### spec.users[].password
-
-`string` · sensitive
-
-Password, materialized as a Kubernetes Secret the operator watches
-(`<cluster>-user-<name>`) — rotating the value rotates the
-database password. Empty = the operator generates a password into
-the same Secret.
-
-### spec.users[].roles
-
-`[]KubernetesMongodbUserRole` · required
-
-Roles granted to the user.
-
-- rule: {"repeated":{"minItems":"1"}}
-
-### spec.users[].roles[].name
-
-`string` · required
-
-Role name (readWrite, read, dbAdmin, clusterAdmin, ...).
-
-- rule: {"required":true}
-
-### spec.users[].roles[].db
-
-`string` · required
-
-Database the role applies to.
-
-- rule: {"required":true}
-
-### spec.backup
-
-`KubernetesMongodbBackup`
-
-Scheduled backups + point-in-time recovery via Percona Backup for
-MongoDB. Omitted = no backups (a deliberate choice to make, not a
-default to forget).
-
-- rule: with multiple backup storages, mark exactly one main: true — PITR oplog chunks and restore metadata land there (a single storage is main implicitly)
-
-### spec.backup.storages
-
-`[]KubernetesMongodbBackupStorage` · required
-
-Backup storage destinations, referenced by tasks and PITR via
-their names. The storage marked main (or the single storage, main
-implicitly) is where PITR oplog chunks land.
-
-- rule: each backup storage needs a distinct name
-- rule: {"repeated":{"minItems":"1"}}
-
-### spec.backup.storages[].name
-
-`string` · required
-
-Name tasks reference this storage by.
-
-- rule: storage name must be a lowercase DNS label (letters, numbers, hyphens)
-- rule: {"required":true}
-
-### spec.backup.storages[].main
-
-`bool`
-
-Mark this storage as the MAIN one (PITR oplog chunks and
-un-storaged operations land here). Exactly one storage is main
-when several are declared; a single storage is main implicitly.
-
-### spec.backup.storages[].s3
-
-`KubernetesMongodbS3Storage`
-
-AWS S3 — or ANY S3-compatible store (MinIO, Ceph RGW, ...) via
-the endpoint_url override. Cloudflare R2 has its own arm (`r2`)
-that composes the catalog's Cloudflare kinds; this arm still
-reaches R2 for a hand-carried endpoint and key pair.
-
-- rule: an S3-compatible endpoint (endpoint_url) authenticates with access_keys — the keyless posture only mints AWS credentials
-
-### spec.backup.storages[].s3.bucket
-
-`string` · required
-
-Bucket name.
-
-- rule: {"required":true}
-
-### spec.backup.storages[].s3.region
-
-`string`
-
-AWS region of the bucket. Required for real S3; S3-compatible
-stores use their expected value (MinIO accepts any).
-
-### spec.backup.storages[].s3.prefix
-
-`string`
-
-Key prefix inside the bucket (a folder for this cluster's
-backups). One prefix per cluster: PBM keeps its
-backup and oplog metadata under the prefix, and a restore target
-declares this same prefix (as a storage of its own) to read the
-backups back — so two live clusters must never share one, while the
-source and its restore target deliberately do.
-
-### spec.backup.storages[].s3.endpointUrl
-
-`string`
-
-S3-COMPATIBLE ARM: endpoint URL of the store (e.g.
-http://minio.minio-system.svc:9000 for in-cluster MinIO). Empty =
-real AWS S3.
-
-- rule: endpoint_url must be an http(s) URL (e.g. http://minio.minio-system.svc:9000)
-
-### spec.backup.storages[].s3.insecureSkipTlsVerify
-
-`bool`
-
-Skip TLS verification against a self-signed endpoint (test
-environments only).
-
-### spec.backup.storages[].s3.accessKeys
-
-`KubernetesMongodbS3AccessKeys`
-
-Static access keys, materialized as a Kubernetes Secret the PBM
-agents read. Omitted = the pods' AMBIENT AWS identity (EKS IRSA on
-the cluster's service account, or node instance-profile
-credentials) — the keyless posture for real S3.
-
-### spec.backup.storages[].s3.accessKeys.accessKeyId
-
-`string` · required
-
-Access key ID — the public identifier of the key pair, not a
-secret. For MinIO this is the access key / username.
-
-- rule: {"required":true}
-
-### spec.backup.storages[].s3.accessKeys.secretAccessKey
-
-`string` · required · sensitive
-
-Secret access key (for MinIO: the secret key / password).
-
-- rule: {"required":true}
-
-### spec.backup.storages[].gcs
-
-`KubernetesMongodbGcsStorage`
-
-Google Cloud Storage (native GCS API).
-
-### spec.backup.storages[].gcs.bucket
-
-`string` · required
-
-Bucket name.
-
-- rule: {"required":true}
-
-### spec.backup.storages[].gcs.prefix
-
-`string`
-
-Key prefix inside the bucket. One prefix per cluster: PBM keeps its
-backup and oplog metadata under the prefix, and a restore target
-declares this same prefix (as a storage of its own) to read the
-backups back — so two live clusters must never share one, while the
-source and its restore target deliberately do.
-
-### spec.backup.storages[].gcs.credentials
-
-`KubernetesMongodbGcsCredentials` · required
-
-The credentials the PBM agents present to GCS. REQUIRED: there is
-no keyless posture for MongoDB backups on GCS. The operator's CRD
-requires a credentials Secret on every gcs storage, and Percona
-Backup for MongoDB refuses to build its Google client without a
-client email and private key — the pods' GKE Workload Identity is
-never consulted. (Both verified at the pinned operator 1.22.0.) The
-one identity-free path is HMAC keys over the S3 interoperability
-endpoint, which is the `s3` arm with `endpoint_url:
-https://storage.googleapis.com`.
-
-- rule: {"required":true}
-
-### spec.backup.storages[].gcs.credentials.serviceAccountKey
-
-`string | valueFrom` · sensitive
-
-A GCP service-account key: the JSON key file's content, either raw
-or base64-encoded — the shape a GcpServiceAccount resource exports
-as `key_base64` when it is declared with a `user_managed_key`, so
-a chart wires the identity and the database in one run. The module
-extracts `client_email` and `private_key` into the
-`<name>-backup-<storage>` Secret the operator reads; the key file
-itself is never rendered into the custom resource. Grant the
-account `roles/storage.objectAdmin` AND
-`roles/storage.legacyBucketReader` on the bucket (a GcpGcsBucket's
-`iam_members`, one entry each): the storage clients read the
-bucket's attributes (`storage.buckets.get`) before writing, and
-objectAdmin alone does not carry that permission.
-
-- references: GcpServiceAccount (`status.outputs.key_base64`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpServiceAccount, name: <that resource's name>, fieldPath: status.outputs.key_base64}} -- a bare string does not parse
-
-### spec.backup.storages[].gcs.credentials.existingSecretName
-
-`string`
-
-The name of an existing Secret in this namespace already in the
-operator's shape: keys `GCS_CLIENT_EMAIL` + `GCS_PRIVATE_KEY` (a
-service-account key), or `AWS_ACCESS_KEY_ID` +
-`AWS_SECRET_ACCESS_KEY` (HMAC keys for the S3-compatible client).
-For credentials that already live in the cluster — synced by an
-ExternalSecret, or shared with a sibling cluster.
-
-### spec.backup.storages[].azure
-
-`KubernetesMongodbAzureStorage`
-
-Azure Blob Storage.
-
-### spec.backup.storages[].azure.container
-
-`string` · required
-
-Blob container name.
-
-- rule: {"required":true}
-
-### spec.backup.storages[].azure.prefix
-
-`string`
-
-Key prefix inside the container. One prefix per cluster: PBM keeps its
-backup and oplog metadata under the prefix, and a restore target
-declares this same prefix (as a storage of its own) to read the
-backups back — so two live clusters must never share one, while the
-source and its restore target deliberately do.
-
-### spec.backup.storages[].azure.endpointUrl
-
-`string`
-
-Endpoint URL override (sovereign clouds, Azurite). Empty = the
-account's default blob endpoint.
-
-### spec.backup.storages[].azure.storageAccount
-
-`string` · required
-
-Storage-account name.
-
-- rule: {"required":true}
-
-### spec.backup.storages[].azure.accessKey
-
-`string` · required · sensitive
-
-Storage-account access key, materialized as a Kubernetes Secret
-the PBM agents read.
-
-- rule: {"required":true}
-
-### spec.backup.storages[].r2
-
-`KubernetesMongodbR2Storage`
-
-Cloudflare R2, in R2's own vocabulary: the bucket, the owning
-account, the bucket's jurisdiction, and a Cloudflare credential —
-each a reference onto the catalog's CloudflareR2Bucket and
-CloudflareAccountApiToken by default. The module performs the S3
-translation R2 needs (the jurisdiction's endpoint host, region
-`auto`, path-style addressing, the token as an S3 key pair);
-nothing S3-shaped is typed here.
-
-### spec.backup.storages[].r2.bucket
-
-`string | valueFrom` · required
-
-Bucket name. By reference to the bucket resource's `bucket_name`
-output, so the storage follows the bucket; a literal names a bucket
-outside the catalog.
-
-- references: CloudflareR2Bucket (`status.outputs.bucket_name`)
-- rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: CloudflareR2Bucket, name: <that resource's name>, fieldPath: status.outputs.bucket_name}} -- a bare string does not parse
-
-### spec.backup.storages[].r2.prefix
-
-`string`
-
-Key prefix inside the bucket. One prefix per cluster: PBM keeps its
-backup and oplog metadata under the prefix, and a restore target
-declares this same prefix (as a storage of its own) to read the
-backups back — so two live clusters must never share one, while the
-source and its restore target deliberately do.
-
-### spec.backup.storages[].r2.accountId
-
-`string | valueFrom` · required
-
-The Cloudflare account that owns the bucket (32 hex characters). By
-reference to the bucket resource's `account_id` output.
-
-- references: CloudflareR2Bucket (`status.outputs.account_id`)
-- rule: account_id is the 32-hex-character Cloudflare account id
-- rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: CloudflareR2Bucket, name: <that resource's name>, fieldPath: status.outputs.account_id}} -- a bare string does not parse
-
-### spec.backup.storages[].r2.jurisdiction
-
-`string | valueFrom`
-
-The bucket's data-residency jurisdiction: `default` (or empty), `eu`,
-`fedramp`, or `us`. It selects the S3 host the module composes — a
-bucket created in a jurisdiction is unreachable through any other
-host — so it must match the bucket exactly; by reference to the
-bucket resource's `jurisdiction` output it cannot drift.
-
-- references: CloudflareR2Bucket (`status.outputs.jurisdiction`)
-- rule: jurisdiction must be one of "default", "eu", "fedramp", "us" (or empty for default)
-- rule: write as {value: <literal>} or {valueFrom: {kind: CloudflareR2Bucket, name: <that resource's name>, fieldPath: status.outputs.jurisdiction}} -- a bare string does not parse
-
-### spec.backup.storages[].r2.credentials
-
-`KubernetesMongodbR2Credentials` · required
-
-The Cloudflare credential, as the S3 key pair R2's S3 API
-authenticates. Materialized as the `<name>-backup-<storage>` Secret
-the PBM agents read; never plaintext in the rendered resource.
-
-- rule: {"required":true}
-
-### spec.backup.storages[].r2.credentials.accessKeyId
-
-`string | valueFrom` · required
-
-The S3 access key id: the API token's id. By reference to the token
-resource's `r2_access_key_id` output.
-
-- references: CloudflareAccountApiToken (`status.outputs.r2_access_key_id`)
-- rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: CloudflareAccountApiToken, name: <that resource's name>, fieldPath: status.outputs.r2_access_key_id}} -- a bare string does not parse
-
-### spec.backup.storages[].r2.credentials.secretAccessKey
-
-`string | valueFrom` · required · sensitive
-
-The S3 secret access key: the SHA-256 of the API token's value. By
-reference to the token resource's `r2_secret_access_key` output. Rotates
-with the token: a rotated token is a new key pair, and the Secret the
-module materializes follows the reference on the next apply.
-
-- references: CloudflareAccountApiToken (`status.outputs.r2_secret_access_key`)
-- rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: CloudflareAccountApiToken, name: <that resource's name>, fieldPath: status.outputs.r2_secret_access_key}} -- a bare string does not parse
-
-### spec.backup.tasks
-
-`[]KubernetesMongodbBackupTask`
-
-Scheduled backup tasks.
-
-- rule: each backup task needs a distinct name
-
-### spec.backup.tasks[].name
-
-`string` · required
-
-Task name.
-
-- rule: task name must be a lowercase DNS label (letters, numbers, hyphens)
-- rule: {"required":true}
-
-### spec.backup.tasks[].schedule
-
-`string` · required
-
-Standard FIVE-field cron expression (e.g. "0 2 * * *" = daily at
-02:00).
-
-- rule: schedule is a five-field cron expression — e.g. '0 2 * * *' for daily at 02:00
-- rule: {"required":true}
-
-### spec.backup.tasks[].storageName
-
-`string` · required
-
-Name of the declared storage this task writes to.
-
-- rule: {"required":true}
-
-### spec.backup.tasks[].type
-
-`string` · optional (explicit presence)
-
-Backup type: logical (BSON dump — the default; restores anywhere),
-physical (data-file copy — much faster for large datasets),
-incremental (physical delta since the last incremental-base), or
-incremental-base (the full physical backup increments build on).
-
-- default: `logical`
-- rule: backup type must be logical, physical, incremental, or incremental-base
-
-### spec.backup.tasks[].keep
-
-`int32` · optional (explicit presence)
-
-How many backups this task keeps. Older ones are pruned.
-
-- rule: {"int32":{"gte":1}}
-
-### spec.backup.tasks[].deleteFromStorage
-
-`bool` · optional (explicit presence)
-
-Also delete pruned backups FROM THE STORE (not just the cluster's
-records).
-
-- default: `true`
-
-### spec.backup.tasks[].suspend
-
-`bool`
-
-Suspend the task (keeps the declaration, stops the backups).
-
-### spec.backup.tasks[].compression
-
-`string` · optional (explicit presence)
-
-Compression: gzip (the upstream default), snappy, lz4, pgzip,
-zstd, s2, or none.
-
-- default: `gzip`
-- rule: compression must be one of gzip, snappy, lz4, pgzip, zstd, s2, none
-
-### spec.backup.pitr
-
-`KubernetesMongodbPitr`
-
-Point-in-time recovery: continuously archive oplog chunks so a
-restore can land between backups. Requires at least one completed
-base backup to be meaningful — PBM starts archiving only after the
-first backup succeeds, and a `restore.pitr` on the target replays
-exactly these chunks (live-proven: a write made after the backup came
-back through them). The recovery point is the last CLOSED chunk
-(`oplog_span_min`), so writes in the final span before a total loss
-may not be in the archive.
-
-### spec.backup.pitr.enabled
-
-`bool`
-
-Continuously archive oplog chunks to the main storage.
-
-### spec.backup.pitr.oplogOnly
-
-`bool`
-
-Archive oplog ONLY — no base-backup requirement enforcement.
-Advanced posture for external base-backup management; leave false.
-
-### spec.backup.pitr.oplogSpanMin
-
-`int32` · optional (explicit presence)
-
-Minutes of oplog per archived chunk. Upstream default: 10 — the
-recovery-point objective for a total-cluster loss.
-
-- default: `10`
-- rule: {"int32":{"gte":1}}
-
-### spec.backup.pitr.compression
-
-`string` · optional (explicit presence)
-
-Oplog chunk compression: gzip (the upstream default), snappy,
-lz4, pgzip, zstd, s2, or none.
-
-- default: `gzip`
-- rule: compression must be one of gzip, snappy, lz4, pgzip, zstd, s2, none
-
-### spec.updateStrategy
-
-`string` · optional (explicit presence)
-
-How updates roll across the cluster: SmartUpdate (the operator
-orders restarts safely — the upstream default), RollingUpdate
-(StatefulSet semantics), or OnDelete.
-
-- default: `SmartUpdate`
-- rule: update_strategy must be SmartUpdate, RollingUpdate, or OnDelete
-
-### spec.logCollector
-
-`KubernetesMongodbLogCollector`
-
-The fluent-bit log-collector sidecar shipping mongod logs. Omitted
-= DISABLED: the operator runs the sidecar only when this block is
-present (and enabled) — declare it to turn log collection on.
-
-### spec.logCollector.enabled
-
-`bool` · optional (explicit presence)
-
-Run the sidecar. Upstream default: true.
-
-- default: `true`
-
-### spec.logCollector.resources
-
-`ContainerResources`
-
-CPU/memory for the sidecar.
-
-### spec.logCollector.resources.limits
-
-`CpuMemory`
-
-The resource limits for the container.
-Specify the maximum amount of CPU and memory that the container can use.
-
-### spec.logCollector.resources.limits.cpu
-
-`string`
-
-### spec.logCollector.resources.limits.memory
-
-`string`
-
-### spec.logCollector.resources.requests
-
-`CpuMemory`
-
-The resource requests for the container.
-Specify the minimum amount of CPU and memory that the container is guaranteed.
-
-### spec.logCollector.resources.requests.cpu
-
-`string`
-
-### spec.logCollector.resources.requests.memory
-
-`string`
-
-### spec.unsafe
-
-`KubernetesMongodbUnsafe`
-
-Explicit opt-in to unsafe topologies and postures the operator
-otherwise REJECTS. Development conveniences — never production.
-
-### spec.unsafe.replsetSize
-
-`bool`
-
-Allow replica sets (and config servers) smaller than 3 members
-(single-node development clusters).
-
-### spec.unsafe.mongosSize
-
-`bool`
-
-Rendered onto the CR's unsafeFlags for surface parity, but the
-pinned operator (1.22.0) declares this flag without enforcing it —
-a single mongos router is never rejected.
-
-### spec.unsafe.tls
-
-`bool`
-
-Allow tls.mode disabled.
-
-### spec.unsafe.backupIfUnhealthy
-
-`bool`
-
-Allow backups to run against an unhealthy cluster.
+- rule: {"repeated":{"unique":true,"items":{"string":{"in":["percona.com/delete-psmdb-pods-in-order","percona.com/delete-psmdb-pvc","percona.com/delete-pitr-chunks"]}}}}
 
 ### spec.pause
 
 `bool`
 
-Pause the cluster: scale everything to zero while keeping the data
-volumes (and resume by flipping back).
+Stops the cluster: the operator scales every member to zero and keeps the
+volumes. Set it back to false to start the cluster again. A paused
+cluster reports `paused`, and its apply does not wait for ready.
 
-### spec.imagePullSecrets
+### spec.unmanaged
 
-`[]string`
+`bool`
 
-Names of image-pull secrets (in the cluster's namespace) for
-pulling images from a private registry.
+Hands the cluster's replica set configuration to someone else: the
+operator still runs the pods but does not initialize or reconfigure the
+replica set. Used for a multi-cluster deployment where another cluster's
+operator manages it. An unmanaged cluster is not waited on.
 
-### spec.restore
-
-`KubernetesMongodbRestore`
-
-Restore this cluster from a backup — the disaster-recovery and
-clone path. Declared on the cluster that RECEIVES the data: the
-operator runs a PerconaServerMongoDBRestore against it once the
-members are up. Requires `backup` with the storage the backup lives
-in (the PBM agents that perform the restore ride the backup
-configuration), and — for a backup taken by ANOTHER cluster —
-`system_users_secret_name` pointing at that cluster's system-users
-Secret, because a restored database carries the source's users and
-passwords. Each distinct declaration runs exactly once; change it
-(a different backup, a different point in time) to restore again.
-
-### spec.restore.backupName
+### spec.crVersion
 
 `string`
 
-The name of a PerconaServerMongoDBBackup object in this namespace
-— a backup THIS cluster (or a sibling in the namespace) took, whose
-record the operator still holds. The same-cluster rollback path.
+The operator API version this cluster is written for. Features newer than
+it stay off, and older behavior is kept, so raise it on purpose after the
+operator itself is upgraded. Use the version of the operator chart the
+KubernetesPerconaMongoOperator installs.
 
-### spec.restore.backupSource
+- default: `1.24.0`
 
-`KubernetesMongodbRestoreBackupSource`
-
-A backup addressed by its location in the store — the path for a
-backup ANOTHER cluster took (disaster recovery into a fresh
-cluster, cloning an environment), where no Backup object exists
-here. Percona's "storage defined on target" recipe: the storage's
-configuration and credentials come from this cluster's own
-`backup.storages` entry.
-
-### spec.restore.backupSource.storageName
-
-`string` · required
-
-The name of the entry in this cluster's `backup.storages` that holds
-the backup — the restore reads through that storage's bucket, prefix,
-and credentials. The module copies that storage's definition into the
-restore object itself: the operator resolves a backup-source restore's
-storage from the restore object (not the cluster) when it syncs the
-store's metadata into a fresh cluster — which every disaster-recovery
-restore needs — so declaring the storage once here is enough.
-
-- rule: {"required":true}
-
-### spec.restore.backupSource.destination
-
-`string` · required
-
-Full path of the backup inside the store, in the store's native URI
-form with the backup name as the LAST segment:
-`s3://<bucket>/<prefix>/<backup-name>`, `gs://<bucket>/<prefix>/
-<backup-name>`, or `azure://<container>/<prefix>/<backup-name>`.
-The backup name is the timestamp PBM stamped when the backup
-started (e.g. 2026-09-09T12:00:00Z) — read it from the DESTINATION
-column of `kubectl get psmdb-backup` on the source cluster, or list
-the store.
-
-- rule: destination is the backup's full path in the store: s3://<bucket>/<prefix>/<backup-name> (S3, R2, and every S3-API store), gs://..., or azure://... — the backup name (PBM's start timestamp) is the last segment
-- rule: {"required":true}
-
-### spec.restore.backupSource.type
+### spec.platform
 
 `string` · optional (explicit presence)
 
-The backup's type — it must match how the source took it: logical
-(the default) or physical. A physical restore additionally requires
-this cluster to match the source's topology (same replica-set
-count and member count) and, if the source encrypted data at rest,
-the same encryption key.
+The platform the operator tunes for: `kubernetes` or `openshift`.
+Detected when unset.
 
-- default: `logical`
-- rule: restore type must be logical or physical (incremental chains restore through their physical base)
-
-### spec.restore.pitr
-
-`KubernetesMongodbRestorePitr`
-
-Point-in-time recovery: after replaying the base backup, replay the
-archived oplog chunks up to a moment. Requires the source cluster to
-have archived oplog (`backup.pitr.enabled`) into the same storage.
-Omitted = the base backup alone.
-
-- rule: pitr type date needs `date` as 'YYYY-MM-DD HH:MM:SS' (UTC); type latest takes no date
-
-### spec.restore.pitr.type
-
-`string` · required
-
-`latest` replays every archived oplog chunk (the smallest possible
-data loss); `date` stops at the moment in `date`.
-
-- rule: pitr type must be latest (replay everything archived) or date (stop at the moment in `date`)
-- rule: {"required":true}
-
-### spec.restore.pitr.date
+### spec.image
 
 `string`
 
-The moment to recover to, `YYYY-MM-DD HH:MM:SS` in UTC — the
-operator's own format. Required with type `date`; must not be set
-with `latest`.
+The Percona Server for MongoDB image. Operator 1.24.0 supports
+`percona/percona-server-mongodb:8.3.17-5` (its default for new clusters),
+`8.0.38-16` and `7.0.48-25`. Moving to a newer major version is a MongoDB
+upgrade: follow Percona's upgrade order (one major version at a time).
 
-### spec.restore.replsetRemapping
+- default: `percona/percona-server-mongodb:8.3.17-5`
 
-`map<string, string>`
+### spec.imagePullSecrets
 
-Restore into replica sets named differently from the source's — a
-map of source replica-set name to this cluster's replica-set name.
-Omitted = names must match (the operator refuses a mismatch).
+[`[]KubernetesCoreV1ApiLocalObjectReference`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiLocalObjectReference.md)
 
-### spec.systemUsersSecretName
+Secrets used to pull the cluster's images from a private registry.
+
+Its fields are described once, on the [[]KubernetesCoreV1ApiLocalObjectReference](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiLocalObjectReference.md) page.
+
+### spec.allowUnsafeConfigurations
+
+`bool`
+
+Deprecated upstream in favor of `unsafeFlags`. When true it turns every
+unsafe flag on and forces TLS off. Development only.
+
+### spec.unsafeFlags
+
+[`KubernetesPerconaMongodbApiUnsafeFlags`](../../../_docs/types/dev.planton.kubernetes.KubernetesPerconaMongodbApiUnsafeFlags.md)
+
+Turns off the operator's production safety checks one by one (replica set
+size, mongos size, TLS, the termination grace period, backups on an
+unhealthy cluster). Each is for development only.
+
+Its fields are described once, on the [KubernetesPerconaMongodbApiUnsafeFlags](../../../_docs/types/dev.planton.kubernetes.KubernetesPerconaMongodbApiUnsafeFlags.md) page.
+
+### spec.ignoreLabels
+
+`[]string`
+
+Label keys the operator leaves alone on the objects it manages, so labels
+another tool sets are not removed.
+
+### spec.ignoreAnnotations
+
+`[]string`
+
+Annotation keys the operator leaves alone on the objects it manages.
+
+### spec.replsets
+
+[`[]KubernetesPerconaMongodbApiReplsetSpec`](../../../_docs/types/dev.planton.kubernetes.KubernetesPerconaMongodbApiReplsetSpec.md) · required
+
+The replica sets. An unsharded cluster has one (by convention `rs0`); a
+sharded cluster has one per shard.
+
+Its fields are described once, on the [[]KubernetesPerconaMongodbApiReplsetSpec](../../../_docs/types/dev.planton.kubernetes.KubernetesPerconaMongodbApiReplsetSpec.md) page.
+
+- rule: {"repeated":{"minItems":"1"}}
+
+### spec.secrets
+
+[`KubernetesPerconaMongodbApiSecretsSpec`](../../../_docs/types/dev.planton.kubernetes.KubernetesPerconaMongodbApiSecretsSpec.md)
+
+Names of the Secrets the cluster reads: its system users, TLS
+certificates, the internal key file, the encryption key and Vault token.
+The operator creates the ones it can (system users with generated
+passwords, certificates through cert-manager) when they do not exist.
+
+Its fields are described once, on the [KubernetesPerconaMongodbApiSecretsSpec](../../../_docs/types/dev.planton.kubernetes.KubernetesPerconaMongodbApiSecretsSpec.md) page.
+
+### spec.backup
+
+[`KubernetesPerconaMongodbApiBackupSpec`](../../../_docs/types/dev.planton.kubernetes.KubernetesPerconaMongodbApiBackupSpec.md)
+
+Backups through Percona Backup for MongoDB (PBM): the storages backups go
+to, scheduled tasks and point-in-time recovery. A backup agent runs
+beside every data-bearing member.
+
+Its fields are described once, on the [KubernetesPerconaMongodbApiBackupSpec](../../../_docs/types/dev.planton.kubernetes.KubernetesPerconaMongodbApiBackupSpec.md) page.
+
+### spec.imagePullPolicy
 
 `string`
 
-Bring your own system-users Secret instead of letting the operator
-generate `<name>-secrets`: the name of an existing Secret in this
-namespace carrying the operator's built-in account keys
-(MONGODB_BACKUP_USER/PASSWORD, MONGODB_CLUSTER_ADMIN_USER/PASSWORD,
-MONGODB_CLUSTER_MONITOR_USER/PASSWORD, MONGODB_USER_ADMIN_USER/
-PASSWORD, MONGODB_DATABASE_ADMIN_USER/PASSWORD). The load-bearing
-use is disaster recovery: a cluster restoring another cluster's
-backup inherits that cluster's users, so it must authenticate with
-that cluster's passwords — point this at the source's
-`<source>-secrets` (kept alive by a KubernetesSecret, an
-ExternalSecret, or the secret backend). Empty = operator-generated.
+When the kubelet pulls the cluster's images.
+
+### spec.pmm
+
+[`KubernetesPerconaMongodbApiPMMSpec`](../../../_docs/types/dev.planton.kubernetes.KubernetesPerconaMongodbApiPMMSpec.md)
+
+Monitoring through Percona Monitoring and Management (PMM 3): a
+pmm-client sidecar in every member that reports to a PMM server.
+
+Its fields are described once, on the [KubernetesPerconaMongodbApiPMMSpec](../../../_docs/types/dev.planton.kubernetes.KubernetesPerconaMongodbApiPMMSpec.md) page.
+
+### spec.updateStrategy
+
+`string`
+
+How members are updated: `SmartUpdate` (the operator restarts secondaries
+first and the primary last, the recommended strategy), `RollingUpdate` or
+`OnDelete`.
+
+### spec.revisionHistoryLimit
+
+`int32` · optional (explicit presence)
+
+How many old StatefulSet revisions Kubernetes keeps.
+
+### spec.upgradeOptions
+
+[`KubernetesPerconaMongodbApiUpgradeOptions`](../../../_docs/types/dev.planton.kubernetes.KubernetesPerconaMongodbApiUpgradeOptions.md)
+
+Automatic version upgrades through Percona's version service. Off unless
+`apply` names a version or channel.
+
+Its fields are described once, on the [KubernetesPerconaMongodbApiUpgradeOptions](../../../_docs/types/dev.planton.kubernetes.KubernetesPerconaMongodbApiUpgradeOptions.md) page.
+
+### spec.schedulerName
+
+`string`
+
+The scheduler the cluster's pods use.
+
+### spec.clusterServiceDNSSuffix
+
+`string`
+
+The cluster's DNS suffix. Defaults to `svc.cluster.local`.
+
+### spec.clusterServiceDNSMode
+
+`string`
+
+How members address each other: `Internal` (Service DNS names),
+`ServiceMesh` (names a service mesh routes) or `External` (the exposed
+addresses).
+
+### spec.sharding
+
+[`KubernetesPerconaMongodbApiSharding`](../../../_docs/types/dev.planton.kubernetes.KubernetesPerconaMongodbApiSharding.md)
+
+The sharded topology: config servers, mongos routers and the balancer.
+Off by default.
+
+Its fields are described once, on the [KubernetesPerconaMongodbApiSharding](../../../_docs/types/dev.planton.kubernetes.KubernetesPerconaMongodbApiSharding.md) page.
+
+### spec.initImage
+
+`string`
+
+The image of the init container that installs the operator's tools in
+each pod. Defaults to the operator's own image.
+
+### spec.initContainerSecurityContext
+
+[`KubernetesCoreV1ApiSecurityContext`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiSecurityContext.md)
+
+The security context of the init container.
+
+Its fields are described once, on the [KubernetesCoreV1ApiSecurityContext](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiSecurityContext.md) page.
+
+### spec.multiCluster
+
+[`KubernetesPerconaMongodbApiMultiCluster`](../../../_docs/types/dev.planton.kubernetes.KubernetesPerconaMongodbApiMultiCluster.md)
+
+Joins clusters across Kubernetes clusters with Multi-Cluster Services.
+
+Its fields are described once, on the [KubernetesPerconaMongodbApiMultiCluster](../../../_docs/types/dev.planton.kubernetes.KubernetesPerconaMongodbApiMultiCluster.md) page.
+
+### spec.tls
+
+[`KubernetesPerconaMongodbApiTLSSpec`](../../../_docs/types/dev.planton.kubernetes.KubernetesPerconaMongodbApiTLSSpec.md)
+
+TLS for client and member traffic, and how its certificates are issued.
+
+Its fields are described once, on the [KubernetesPerconaMongodbApiTLSSpec](../../../_docs/types/dev.planton.kubernetes.KubernetesPerconaMongodbApiTLSSpec.md) page.
+
+### spec.users
+
+[`[]KubernetesPerconaMongodbApiUser`](../../../_docs/types/dev.planton.kubernetes.KubernetesPerconaMongodbApiUser.md)
+
+Application users the operator creates and keeps in sync. A user's
+password comes from the Secret `passwordSecretRef` names; when that
+Secret does not exist the operator generates the password and creates it.
+
+Its fields are described once, on the [[]KubernetesPerconaMongodbApiUser](../../../_docs/types/dev.planton.kubernetes.KubernetesPerconaMongodbApiUser.md) page.
+
+### spec.roles
+
+[`[]KubernetesPerconaMongodbApiRole`](../../../_docs/types/dev.planton.kubernetes.KubernetesPerconaMongodbApiRole.md)
+
+Custom MongoDB roles the operator creates and keeps in sync.
+
+Its fields are described once, on the [[]KubernetesPerconaMongodbApiRole](../../../_docs/types/dev.planton.kubernetes.KubernetesPerconaMongodbApiRole.md) page.
+
+### spec.enableVolumeExpansion
+
+`bool`
+
+Deprecated upstream: use `storageScaling.enableVolumeScaling`.
+
+### spec.logcollector
+
+[`KubernetesPerconaMongodbApiLogCollectorSpec`](../../../_docs/types/dev.planton.kubernetes.KubernetesPerconaMongodbApiLogCollectorSpec.md)
+
+The log collector: a Fluent Bit sidecar that keeps mongod's logs on a
+volume (and the logrotate container that rotates them).
+
+Its fields are described once, on the [KubernetesPerconaMongodbApiLogCollectorSpec](../../../_docs/types/dev.planton.kubernetes.KubernetesPerconaMongodbApiLogCollectorSpec.md) page.
+
+### spec.enableExternalVolumeAutoscaling
+
+`bool`
+
+Deprecated upstream: use `storageScaling.enableExternalAutoscaling`.
+
+### spec.storageScaling
+
+[`KubernetesPerconaMongodbApiStorageScalingSpec`](../../../_docs/types/dev.planton.kubernetes.KubernetesPerconaMongodbApiStorageScalingSpec.md)
+
+Volume expansion, shrinking and automatic growth.
+
+Its fields are described once, on the [KubernetesPerconaMongodbApiStorageScalingSpec](../../../_docs/types/dev.planton.kubernetes.KubernetesPerconaMongodbApiStorageScalingSpec.md) page.
+
+- rule: Storage autoscaling grows volumes, so it needs enableVolumeScaling.
+- rule: Choose one autoscaler: the operator's (autoscaling) or an external one (enableExternalAutoscaling).
+
+### spec.vault
+
+[`KubernetesPerconaMongodbApiVaultSpec`](../../../_docs/types/dev.planton.kubernetes.KubernetesPerconaMongodbApiVaultSpec.md)
+
+HashiCorp Vault (or OpenBao) as the source of the system users' passwords
+and the encryption key.
+
+Its fields are described once, on the [KubernetesPerconaMongodbApiVaultSpec](../../../_docs/types/dev.planton.kubernetes.KubernetesPerconaMongodbApiVaultSpec.md) page.
+
+- rule: endpointURL must be a URL, such as https://vault.example.com:8200.
+
+### spec.vpa
+
+[`KubernetesPerconaMongodbApiVPASpec`](../../../_docs/types/dev.planton.kubernetes.KubernetesPerconaMongodbApiVPASpec.md)
+
+Vertical Pod Autoscaler recommendations for the cluster's resources.
+Needs the VPA installed.
+
+Its fields are described once, on the [KubernetesPerconaMongodbApiVPASpec](../../../_docs/types/dev.planton.kubernetes.KubernetesPerconaMongodbApiVPASpec.md) page.
+
+### spec.search
+
+[`KubernetesPerconaMongodbApiSearchSpec`](../../../_docs/types/dev.planton.kubernetes.KubernetesPerconaMongodbApiSearchSpec.md)
+
+Tech preview upstream, not for production. MongoDB Vector Search
+(mongot): one search pod per replica set or shard. Its images are
+experimental 8.3 builds.
+
+Its fields are described once, on the [KubernetesPerconaMongodbApiSearchSpec](../../../_docs/types/dev.planton.kubernetes.KubernetesPerconaMongodbApiSearchSpec.md) page.
+
+### spec.defaultRWConcern
+
+[`KubernetesPerconaMongodbApiDefaultRWConcern`](../../../_docs/types/dev.planton.kubernetes.KubernetesPerconaMongodbApiDefaultRWConcern.md)
+
+The cluster-wide default read and write concern the operator sets.
+
+Its fields are described once, on the [KubernetesPerconaMongodbApiDefaultRWConcern](../../../_docs/types/dev.planton.kubernetes.KubernetesPerconaMongodbApiDefaultRWConcern.md) page.
 
 ## Validation Rules
 
-- `spec.restore_requires_backup`: a restore needs the backup block: the PBM agents that perform it are configured by spec.backup, and the restore's storage must be one of spec.backup.storages
-- `spec.restore_storage_declared`: restore.backup_source.storage_name must name one of spec.backup.storages — the restore reads the backup through that storage's configuration and credentials
-- `spec.single_replset_without_sharding`: without sharding, declare exactly one replica set — multiple sets only make sense as shards (enable sharding)
-- `spec.replset_size_or_unsafe`: a replica set smaller than 3 members cannot elect a majority — the operator rejects it unless unsafe.replset_size explicitly opts in (development only)
-- `spec.config_server_size_or_unsafe`: a config server smaller than 3 members cannot elect a majority — the operator rejects it unless unsafe.replset_size explicitly opts in (development only)
-- `spec.tls_disabled_or_unsafe`: tls mode disabled is a plaintext development posture — the operator rejects it unless unsafe.tls explicitly opts in
+- `spec.replset_size_is_safe`: A replica set needs an odd size of at least 3, or with an arbiter (arbiter.size 1) an even size of at least 4, so it keeps a majority when a member fails. Set unsafeFlags.replsetSize to run a smaller or even set (development only).
+- `spec.replset_names_unique`: Each replica set needs its own name: the operator names its pods, Services and StatefulSets after it.
+- `spec.tls_disabled_is_unsafe`: tls.mode disabled sends credentials and data in clear text, and the operator refuses it. Set unsafeFlags.tls to run without TLS (development only), or choose preferTLS or requireTLS.
+- `spec.sharding_needs_config_servers_and_mongos`: A sharded cluster needs sharding.configsvrReplSet (the config servers) and sharding.mongos (the routers clients connect to).
+- `spec.pmm_mongolog_needs_logcollector`: pmm.querySource mongolog reads queries from mongod's log files, which only the log collector keeps. Enable logcollector, or use querySource profiler.
+- `spec.backup_one_main_storage`: With more than one backup storage, mark exactly one main: true. The main storage is where point-in-time recovery writes its oplog chunks and where tasks without a storageName go.
+- `spec.backup_task_storage_declared`: A backup task's storageName must name one of backup.storages.
+- `spec.keyless_storage_needs_service_accounts`: A keyless backup storage (gcs or s3 with keyless: true, or oci with okeWorkloadIdentity) authenticates as the pods' ServiceAccount, so every pod group that runs the backup agent needs serviceAccountName: each replset, its hidden and nonvoting members when enabled, and sharding.configsvrReplSet when sharding is enabled. Arbiters and mongos run no backup agent.
 
 ## Outputs
 
@@ -1693,10 +707,10 @@ Reference an output from another manifest as `valueFrom: {kind: KubernetesMongod
 | `status.outputs.kube_endpoint` | `string` | In-cluster connection endpoint: `<service>.<namespace>.svc.cluster.local:27017`. For replica-set clusters, connect with `mongodb://<user>:<pass>@<endpoint>/?replicaSet=<rs>` so the driver follows failovers. |
 | `status.outputs.replica_set` | `string` | The first replica set's name (the driver's replicaSet parameter). Empty for sharded clusters — mongos needs no replicaSet parameter. |
 | `status.outputs.port_forward_command` | `string` | kubectl port-forward one-liner for reaching the database from a workstation. |
-| `status.outputs.admin_password_secret` | `KubernetesSecretKey` | The Kubernetes Secret key holding the database-admin password (the system-users Secret — the operator-managed `<name>-secrets`, or the one `system_users_secret_name` brought — key MONGODB_DATABASE_ADMIN_PASSWORD; the paired username key is MONGODB_DATABASE_ADMIN_USER). |
+| `status.outputs.admin_password_secret` | `KubernetesSecretKey` | The Kubernetes Secret key holding the database-admin password: the system users Secret (`spec.secrets.users`, or the operator's default `<name>-secrets`), key MONGODB_DATABASE_ADMIN_PASSWORD; the paired username key is MONGODB_DATABASE_ADMIN_USER. |
 | `status.outputs.admin_password_secret.name` | `string` | The name of the Kubernetes Secret. |
 | `status.outputs.admin_password_secret.key` | `string` | The key within the Kubernetes Secret. |
-| `status.outputs.restore_name` | `string` | Name of the PerconaServerMongoDBRestore object rendered for the spec's `restore` declaration (`<name>-restore-<8 hex>`, the suffix hashing the declaration) — the run whose status tells whether the restore reached ready: `kubectl get psmdb-restore <this> -n <namespace>`. Empty when no restore is declared. |
+| `status.outputs.connection_uri` | `string` | The cluster's connection string, with no credentials: `mongodb://<kube_endpoint>/?replicaSet=<rs>` for a replica set, or `mongodb://<kube_endpoint>` through mongos for a sharded cluster. A KubernetesMongodbClusterSync reads it as its source URI, and the credentials are added from a Secret, never written here. |
 
 ## References
 
@@ -1705,15 +719,294 @@ Fields that can point at another resource's outputs:
 | Field | Kind | Output |
 |---|---|---|
 | `spec.namespace` | KubernetesNamespace | `spec.name` |
-| `spec.replicaSets[].storage.storageClass` | KubernetesStorageClass | `status.outputs.storage_class_name` |
-| `spec.sharding.configServer.storage.storageClass` | KubernetesStorageClass | `status.outputs.storage_class_name` |
-| `spec.tls.issuer` | KubernetesClusterIssuer | `metadata.name` |
-| `spec.backup.storages[].gcs.credentials.serviceAccountKey` | GcpServiceAccount | `status.outputs.key_base64` |
-| `spec.backup.storages[].r2.bucket` | CloudflareR2Bucket | `status.outputs.bucket_name` |
-| `spec.backup.storages[].r2.accountId` | CloudflareR2Bucket | `status.outputs.account_id` |
-| `spec.backup.storages[].r2.jurisdiction` | CloudflareR2Bucket | `status.outputs.jurisdiction` |
-| `spec.backup.storages[].r2.credentials.accessKeyId` | CloudflareAccountApiToken | `status.outputs.r2_access_key_id` |
-| `spec.backup.storages[].r2.credentials.secretAccessKey` | CloudflareAccountApiToken | `status.outputs.r2_secret_access_key` |
+| `spec.imagePullSecrets[].name` | KubernetesSecret | `status.outputs.secret_name` |
+| `spec.replsets[].priorityClassName` | KubernetesPriorityClass | `status.outputs.priority_class_name` |
+| `spec.replsets[].serviceAccountName` | KubernetesServiceAccount | `status.outputs.service_account_name` |
+| `spec.replsets[].hookScript.configMapRef.name` | KubernetesConfigMap | `status.outputs.configmap_name` |
+| `spec.replsets[].sidecars[].envFrom[].configMapRef.name` | KubernetesConfigMap | `status.outputs.configmap_name` |
+| `spec.replsets[].sidecars[].envFrom[].secretRef.name` | KubernetesSecret | `status.outputs.secret_name` |
+| `spec.replsets[].sidecars[].env[].valueFrom.configMapKeyRef.name` | KubernetesConfigMap | `status.outputs.configmap_name` |
+| `spec.replsets[].sidecars[].env[].valueFrom.secretKeyRef.name` | KubernetesSecret | `status.outputs.secret_name` |
+| `spec.replsets[].sidecarVolumes[].secret.secretName` | KubernetesSecret | `status.outputs.secret_name` |
+| `spec.replsets[].sidecarVolumes[].iscsi.secretRef.name` | KubernetesSecret | `status.outputs.secret_name` |
+| `spec.replsets[].sidecarVolumes[].persistentVolumeClaim.claimName` | KubernetesPersistentVolumeClaim | `status.outputs.pvc_name` |
+| `spec.replsets[].sidecarVolumes[].rbd.secretRef.name` | KubernetesSecret | `status.outputs.secret_name` |
+| `spec.replsets[].sidecarVolumes[].flexVolume.secretRef.name` | KubernetesSecret | `status.outputs.secret_name` |
+| `spec.replsets[].sidecarVolumes[].cinder.secretRef.name` | KubernetesSecret | `status.outputs.secret_name` |
+| `spec.replsets[].sidecarVolumes[].cephfs.secretRef.name` | KubernetesSecret | `status.outputs.secret_name` |
+| `spec.replsets[].sidecarVolumes[].azureFile.secretName` | KubernetesSecret | `status.outputs.secret_name` |
+| `spec.replsets[].sidecarVolumes[].configMap.name` | KubernetesConfigMap | `status.outputs.configmap_name` |
+| `spec.replsets[].sidecarVolumes[].projected.sources[].secret.name` | KubernetesSecret | `status.outputs.secret_name` |
+| `spec.replsets[].sidecarVolumes[].projected.sources[].configMap.name` | KubernetesConfigMap | `status.outputs.configmap_name` |
+| `spec.replsets[].sidecarVolumes[].scaleIO.secretRef.name` | KubernetesSecret | `status.outputs.secret_name` |
+| `spec.replsets[].sidecarVolumes[].storageos.secretRef.name` | KubernetesSecret | `status.outputs.secret_name` |
+| `spec.replsets[].sidecarVolumes[].csi.nodePublishSecretRef.name` | KubernetesSecret | `status.outputs.secret_name` |
+| `spec.replsets[].sidecarVolumes[].ephemeral.volumeClaimTemplate.spec.storageClassName` | KubernetesStorageClass | `status.outputs.storage_class_name` |
+| `spec.replsets[].sidecarPVCs[].spec.storageClassName` | KubernetesStorageClass | `status.outputs.storage_class_name` |
+| `spec.replsets[].arbiter.priorityClassName` | KubernetesPriorityClass | `status.outputs.priority_class_name` |
+| `spec.replsets[].arbiter.serviceAccountName` | KubernetesServiceAccount | `status.outputs.service_account_name` |
+| `spec.replsets[].arbiter.hookScript.configMapRef.name` | KubernetesConfigMap | `status.outputs.configmap_name` |
+| `spec.replsets[].arbiter.sidecars[].envFrom[].configMapRef.name` | KubernetesConfigMap | `status.outputs.configmap_name` |
+| `spec.replsets[].arbiter.sidecars[].envFrom[].secretRef.name` | KubernetesSecret | `status.outputs.secret_name` |
+| `spec.replsets[].arbiter.sidecars[].env[].valueFrom.configMapKeyRef.name` | KubernetesConfigMap | `status.outputs.configmap_name` |
+| `spec.replsets[].arbiter.sidecars[].env[].valueFrom.secretKeyRef.name` | KubernetesSecret | `status.outputs.secret_name` |
+| `spec.replsets[].arbiter.sidecarVolumes[].secret.secretName` | KubernetesSecret | `status.outputs.secret_name` |
+| `spec.replsets[].arbiter.sidecarVolumes[].iscsi.secretRef.name` | KubernetesSecret | `status.outputs.secret_name` |
+| `spec.replsets[].arbiter.sidecarVolumes[].persistentVolumeClaim.claimName` | KubernetesPersistentVolumeClaim | `status.outputs.pvc_name` |
+| `spec.replsets[].arbiter.sidecarVolumes[].rbd.secretRef.name` | KubernetesSecret | `status.outputs.secret_name` |
+| `spec.replsets[].arbiter.sidecarVolumes[].flexVolume.secretRef.name` | KubernetesSecret | `status.outputs.secret_name` |
+| `spec.replsets[].arbiter.sidecarVolumes[].cinder.secretRef.name` | KubernetesSecret | `status.outputs.secret_name` |
+| `spec.replsets[].arbiter.sidecarVolumes[].cephfs.secretRef.name` | KubernetesSecret | `status.outputs.secret_name` |
+| `spec.replsets[].arbiter.sidecarVolumes[].azureFile.secretName` | KubernetesSecret | `status.outputs.secret_name` |
+| `spec.replsets[].arbiter.sidecarVolumes[].configMap.name` | KubernetesConfigMap | `status.outputs.configmap_name` |
+| `spec.replsets[].arbiter.sidecarVolumes[].projected.sources[].secret.name` | KubernetesSecret | `status.outputs.secret_name` |
+| `spec.replsets[].arbiter.sidecarVolumes[].projected.sources[].configMap.name` | KubernetesConfigMap | `status.outputs.configmap_name` |
+| `spec.replsets[].arbiter.sidecarVolumes[].scaleIO.secretRef.name` | KubernetesSecret | `status.outputs.secret_name` |
+| `spec.replsets[].arbiter.sidecarVolumes[].storageos.secretRef.name` | KubernetesSecret | `status.outputs.secret_name` |
+| `spec.replsets[].arbiter.sidecarVolumes[].csi.nodePublishSecretRef.name` | KubernetesSecret | `status.outputs.secret_name` |
+| `spec.replsets[].arbiter.sidecarVolumes[].ephemeral.volumeClaimTemplate.spec.storageClassName` | KubernetesStorageClass | `status.outputs.storage_class_name` |
+| `spec.replsets[].arbiter.sidecarPVCs[].spec.storageClassName` | KubernetesStorageClass | `status.outputs.storage_class_name` |
+| `spec.replsets[].volumeSpec.persistentVolumeClaim.storageClassName` | KubernetesStorageClass | `status.outputs.storage_class_name` |
+| `spec.replsets[].nonvoting.volumeSpec.persistentVolumeClaim.storageClassName` | KubernetesStorageClass | `status.outputs.storage_class_name` |
+| `spec.replsets[].nonvoting.journalStorage.persistentVolumeClaim.storageClassName` | KubernetesStorageClass | `status.outputs.storage_class_name` |
+| `spec.replsets[].nonvoting.logStorage.persistentVolumeClaim.storageClassName` | KubernetesStorageClass | `status.outputs.storage_class_name` |
+| `spec.replsets[].nonvoting.priorityClassName` | KubernetesPriorityClass | `status.outputs.priority_class_name` |
+| `spec.replsets[].nonvoting.serviceAccountName` | KubernetesServiceAccount | `status.outputs.service_account_name` |
+| `spec.replsets[].nonvoting.hookScript.configMapRef.name` | KubernetesConfigMap | `status.outputs.configmap_name` |
+| `spec.replsets[].nonvoting.sidecars[].envFrom[].configMapRef.name` | KubernetesConfigMap | `status.outputs.configmap_name` |
+| `spec.replsets[].nonvoting.sidecars[].envFrom[].secretRef.name` | KubernetesSecret | `status.outputs.secret_name` |
+| `spec.replsets[].nonvoting.sidecars[].env[].valueFrom.configMapKeyRef.name` | KubernetesConfigMap | `status.outputs.configmap_name` |
+| `spec.replsets[].nonvoting.sidecars[].env[].valueFrom.secretKeyRef.name` | KubernetesSecret | `status.outputs.secret_name` |
+| `spec.replsets[].nonvoting.sidecarVolumes[].secret.secretName` | KubernetesSecret | `status.outputs.secret_name` |
+| `spec.replsets[].nonvoting.sidecarVolumes[].iscsi.secretRef.name` | KubernetesSecret | `status.outputs.secret_name` |
+| `spec.replsets[].nonvoting.sidecarVolumes[].persistentVolumeClaim.claimName` | KubernetesPersistentVolumeClaim | `status.outputs.pvc_name` |
+| `spec.replsets[].nonvoting.sidecarVolumes[].rbd.secretRef.name` | KubernetesSecret | `status.outputs.secret_name` |
+| `spec.replsets[].nonvoting.sidecarVolumes[].flexVolume.secretRef.name` | KubernetesSecret | `status.outputs.secret_name` |
+| `spec.replsets[].nonvoting.sidecarVolumes[].cinder.secretRef.name` | KubernetesSecret | `status.outputs.secret_name` |
+| `spec.replsets[].nonvoting.sidecarVolumes[].cephfs.secretRef.name` | KubernetesSecret | `status.outputs.secret_name` |
+| `spec.replsets[].nonvoting.sidecarVolumes[].azureFile.secretName` | KubernetesSecret | `status.outputs.secret_name` |
+| `spec.replsets[].nonvoting.sidecarVolumes[].configMap.name` | KubernetesConfigMap | `status.outputs.configmap_name` |
+| `spec.replsets[].nonvoting.sidecarVolumes[].projected.sources[].secret.name` | KubernetesSecret | `status.outputs.secret_name` |
+| `spec.replsets[].nonvoting.sidecarVolumes[].projected.sources[].configMap.name` | KubernetesConfigMap | `status.outputs.configmap_name` |
+| `spec.replsets[].nonvoting.sidecarVolumes[].scaleIO.secretRef.name` | KubernetesSecret | `status.outputs.secret_name` |
+| `spec.replsets[].nonvoting.sidecarVolumes[].storageos.secretRef.name` | KubernetesSecret | `status.outputs.secret_name` |
+| `spec.replsets[].nonvoting.sidecarVolumes[].csi.nodePublishSecretRef.name` | KubernetesSecret | `status.outputs.secret_name` |
+| `spec.replsets[].nonvoting.sidecarVolumes[].ephemeral.volumeClaimTemplate.spec.storageClassName` | KubernetesStorageClass | `status.outputs.storage_class_name` |
+| `spec.replsets[].nonvoting.sidecarPVCs[].spec.storageClassName` | KubernetesStorageClass | `status.outputs.storage_class_name` |
+| `spec.replsets[].hidden.volumeSpec.persistentVolumeClaim.storageClassName` | KubernetesStorageClass | `status.outputs.storage_class_name` |
+| `spec.replsets[].hidden.journalStorage.persistentVolumeClaim.storageClassName` | KubernetesStorageClass | `status.outputs.storage_class_name` |
+| `spec.replsets[].hidden.logStorage.persistentVolumeClaim.storageClassName` | KubernetesStorageClass | `status.outputs.storage_class_name` |
+| `spec.replsets[].hidden.priorityClassName` | KubernetesPriorityClass | `status.outputs.priority_class_name` |
+| `spec.replsets[].hidden.serviceAccountName` | KubernetesServiceAccount | `status.outputs.service_account_name` |
+| `spec.replsets[].hidden.hookScript.configMapRef.name` | KubernetesConfigMap | `status.outputs.configmap_name` |
+| `spec.replsets[].hidden.sidecars[].envFrom[].configMapRef.name` | KubernetesConfigMap | `status.outputs.configmap_name` |
+| `spec.replsets[].hidden.sidecars[].envFrom[].secretRef.name` | KubernetesSecret | `status.outputs.secret_name` |
+| `spec.replsets[].hidden.sidecars[].env[].valueFrom.configMapKeyRef.name` | KubernetesConfigMap | `status.outputs.configmap_name` |
+| `spec.replsets[].hidden.sidecars[].env[].valueFrom.secretKeyRef.name` | KubernetesSecret | `status.outputs.secret_name` |
+| `spec.replsets[].hidden.sidecarVolumes[].secret.secretName` | KubernetesSecret | `status.outputs.secret_name` |
+| `spec.replsets[].hidden.sidecarVolumes[].iscsi.secretRef.name` | KubernetesSecret | `status.outputs.secret_name` |
+| `spec.replsets[].hidden.sidecarVolumes[].persistentVolumeClaim.claimName` | KubernetesPersistentVolumeClaim | `status.outputs.pvc_name` |
+| `spec.replsets[].hidden.sidecarVolumes[].rbd.secretRef.name` | KubernetesSecret | `status.outputs.secret_name` |
+| `spec.replsets[].hidden.sidecarVolumes[].flexVolume.secretRef.name` | KubernetesSecret | `status.outputs.secret_name` |
+| `spec.replsets[].hidden.sidecarVolumes[].cinder.secretRef.name` | KubernetesSecret | `status.outputs.secret_name` |
+| `spec.replsets[].hidden.sidecarVolumes[].cephfs.secretRef.name` | KubernetesSecret | `status.outputs.secret_name` |
+| `spec.replsets[].hidden.sidecarVolumes[].azureFile.secretName` | KubernetesSecret | `status.outputs.secret_name` |
+| `spec.replsets[].hidden.sidecarVolumes[].configMap.name` | KubernetesConfigMap | `status.outputs.configmap_name` |
+| `spec.replsets[].hidden.sidecarVolumes[].projected.sources[].secret.name` | KubernetesSecret | `status.outputs.secret_name` |
+| `spec.replsets[].hidden.sidecarVolumes[].projected.sources[].configMap.name` | KubernetesConfigMap | `status.outputs.configmap_name` |
+| `spec.replsets[].hidden.sidecarVolumes[].scaleIO.secretRef.name` | KubernetesSecret | `status.outputs.secret_name` |
+| `spec.replsets[].hidden.sidecarVolumes[].storageos.secretRef.name` | KubernetesSecret | `status.outputs.secret_name` |
+| `spec.replsets[].hidden.sidecarVolumes[].csi.nodePublishSecretRef.name` | KubernetesSecret | `status.outputs.secret_name` |
+| `spec.replsets[].hidden.sidecarVolumes[].ephemeral.volumeClaimTemplate.spec.storageClassName` | KubernetesStorageClass | `status.outputs.storage_class_name` |
+| `spec.replsets[].hidden.sidecarPVCs[].spec.storageClassName` | KubernetesStorageClass | `status.outputs.storage_class_name` |
+| `spec.replsets[].env[].valueFrom.configMapKeyRef.name` | KubernetesConfigMap | `status.outputs.configmap_name` |
+| `spec.replsets[].env[].valueFrom.secretKeyRef.name` | KubernetesSecret | `status.outputs.secret_name` |
+| `spec.replsets[].envFrom[].configMapRef.name` | KubernetesConfigMap | `status.outputs.configmap_name` |
+| `spec.replsets[].envFrom[].secretRef.name` | KubernetesSecret | `status.outputs.secret_name` |
+| `spec.replsets[].search.storage.persistentVolumeClaim.storageClassName` | KubernetesStorageClass | `status.outputs.storage_class_name` |
+| `spec.replsets[].journalStorage.persistentVolumeClaim.storageClassName` | KubernetesStorageClass | `status.outputs.storage_class_name` |
+| `spec.replsets[].logStorage.persistentVolumeClaim.storageClassName` | KubernetesStorageClass | `status.outputs.storage_class_name` |
+| `spec.secrets.users` | KubernetesSecret | `status.outputs.secret_name` |
+| `spec.secrets.ssl` | KubernetesSecret | `status.outputs.secret_name` |
+| `spec.secrets.sslInternal` | KubernetesSecret | `status.outputs.secret_name` |
+| `spec.secrets.sslPBM` | KubernetesSecret | `status.outputs.secret_name` |
+| `spec.secrets.keyFile` | KubernetesSecret | `status.outputs.secret_name` |
+| `spec.secrets.encryptionKey` | KubernetesSecret | `status.outputs.secret_name` |
+| `spec.secrets.vault` | KubernetesSecret | `status.outputs.secret_name` |
+| `spec.secrets.sse` | KubernetesSecret | `status.outputs.secret_name` |
+| `spec.secrets.ldapSecret` | KubernetesSecret | `status.outputs.secret_name` |
+| `spec.backup.storages.*.s3.credentialsSecret` | KubernetesSecret | `status.outputs.secret_name` |
+| `spec.backup.storages.*.minio.credentialsSecret` | KubernetesSecret | `status.outputs.secret_name` |
+| `spec.backup.storages.*.minio.caBundle.name` | KubernetesSecret | `status.outputs.secret_name` |
+| `spec.backup.storages.*.gcs.bucket` | GcpGcsBucket | `status.outputs.bucket_name` |
+| `spec.backup.storages.*.gcs.credentialsSecret` | KubernetesSecret | `status.outputs.secret_name` |
+| `spec.backup.storages.*.azure.credentialsSecret` | KubernetesSecret | `status.outputs.secret_name` |
+| `spec.backup.storages.*.oss.credentialsSecret` | KubernetesSecret | `status.outputs.secret_name` |
+| `spec.backup.storages.*.oss.serverSideEncryption.secretName` | KubernetesSecret | `status.outputs.secret_name` |
+| `spec.backup.storages.*.oci.credentials.secretName` | KubernetesSecret | `status.outputs.secret_name` |
+| `spec.backup.storages.*.oci.serverSideEncryption.secretName` | KubernetesSecret | `status.outputs.secret_name` |
+| `spec.backup.hookScript.configMapRef.name` | KubernetesConfigMap | `status.outputs.configmap_name` |
+| `spec.sharding.configsvrReplSet.priorityClassName` | KubernetesPriorityClass | `status.outputs.priority_class_name` |
+| `spec.sharding.configsvrReplSet.serviceAccountName` | KubernetesServiceAccount | `status.outputs.service_account_name` |
+| `spec.sharding.configsvrReplSet.hookScript.configMapRef.name` | KubernetesConfigMap | `status.outputs.configmap_name` |
+| `spec.sharding.configsvrReplSet.sidecars[].envFrom[].configMapRef.name` | KubernetesConfigMap | `status.outputs.configmap_name` |
+| `spec.sharding.configsvrReplSet.sidecars[].envFrom[].secretRef.name` | KubernetesSecret | `status.outputs.secret_name` |
+| `spec.sharding.configsvrReplSet.sidecars[].env[].valueFrom.configMapKeyRef.name` | KubernetesConfigMap | `status.outputs.configmap_name` |
+| `spec.sharding.configsvrReplSet.sidecars[].env[].valueFrom.secretKeyRef.name` | KubernetesSecret | `status.outputs.secret_name` |
+| `spec.sharding.configsvrReplSet.sidecarVolumes[].secret.secretName` | KubernetesSecret | `status.outputs.secret_name` |
+| `spec.sharding.configsvrReplSet.sidecarVolumes[].iscsi.secretRef.name` | KubernetesSecret | `status.outputs.secret_name` |
+| `spec.sharding.configsvrReplSet.sidecarVolumes[].persistentVolumeClaim.claimName` | KubernetesPersistentVolumeClaim | `status.outputs.pvc_name` |
+| `spec.sharding.configsvrReplSet.sidecarVolumes[].rbd.secretRef.name` | KubernetesSecret | `status.outputs.secret_name` |
+| `spec.sharding.configsvrReplSet.sidecarVolumes[].flexVolume.secretRef.name` | KubernetesSecret | `status.outputs.secret_name` |
+| `spec.sharding.configsvrReplSet.sidecarVolumes[].cinder.secretRef.name` | KubernetesSecret | `status.outputs.secret_name` |
+| `spec.sharding.configsvrReplSet.sidecarVolumes[].cephfs.secretRef.name` | KubernetesSecret | `status.outputs.secret_name` |
+| `spec.sharding.configsvrReplSet.sidecarVolumes[].azureFile.secretName` | KubernetesSecret | `status.outputs.secret_name` |
+| `spec.sharding.configsvrReplSet.sidecarVolumes[].configMap.name` | KubernetesConfigMap | `status.outputs.configmap_name` |
+| `spec.sharding.configsvrReplSet.sidecarVolumes[].projected.sources[].secret.name` | KubernetesSecret | `status.outputs.secret_name` |
+| `spec.sharding.configsvrReplSet.sidecarVolumes[].projected.sources[].configMap.name` | KubernetesConfigMap | `status.outputs.configmap_name` |
+| `spec.sharding.configsvrReplSet.sidecarVolumes[].scaleIO.secretRef.name` | KubernetesSecret | `status.outputs.secret_name` |
+| `spec.sharding.configsvrReplSet.sidecarVolumes[].storageos.secretRef.name` | KubernetesSecret | `status.outputs.secret_name` |
+| `spec.sharding.configsvrReplSet.sidecarVolumes[].csi.nodePublishSecretRef.name` | KubernetesSecret | `status.outputs.secret_name` |
+| `spec.sharding.configsvrReplSet.sidecarVolumes[].ephemeral.volumeClaimTemplate.spec.storageClassName` | KubernetesStorageClass | `status.outputs.storage_class_name` |
+| `spec.sharding.configsvrReplSet.sidecarPVCs[].spec.storageClassName` | KubernetesStorageClass | `status.outputs.storage_class_name` |
+| `spec.sharding.configsvrReplSet.arbiter.priorityClassName` | KubernetesPriorityClass | `status.outputs.priority_class_name` |
+| `spec.sharding.configsvrReplSet.arbiter.serviceAccountName` | KubernetesServiceAccount | `status.outputs.service_account_name` |
+| `spec.sharding.configsvrReplSet.arbiter.hookScript.configMapRef.name` | KubernetesConfigMap | `status.outputs.configmap_name` |
+| `spec.sharding.configsvrReplSet.arbiter.sidecars[].envFrom[].configMapRef.name` | KubernetesConfigMap | `status.outputs.configmap_name` |
+| `spec.sharding.configsvrReplSet.arbiter.sidecars[].envFrom[].secretRef.name` | KubernetesSecret | `status.outputs.secret_name` |
+| `spec.sharding.configsvrReplSet.arbiter.sidecars[].env[].valueFrom.configMapKeyRef.name` | KubernetesConfigMap | `status.outputs.configmap_name` |
+| `spec.sharding.configsvrReplSet.arbiter.sidecars[].env[].valueFrom.secretKeyRef.name` | KubernetesSecret | `status.outputs.secret_name` |
+| `spec.sharding.configsvrReplSet.arbiter.sidecarVolumes[].secret.secretName` | KubernetesSecret | `status.outputs.secret_name` |
+| `spec.sharding.configsvrReplSet.arbiter.sidecarVolumes[].iscsi.secretRef.name` | KubernetesSecret | `status.outputs.secret_name` |
+| `spec.sharding.configsvrReplSet.arbiter.sidecarVolumes[].persistentVolumeClaim.claimName` | KubernetesPersistentVolumeClaim | `status.outputs.pvc_name` |
+| `spec.sharding.configsvrReplSet.arbiter.sidecarVolumes[].rbd.secretRef.name` | KubernetesSecret | `status.outputs.secret_name` |
+| `spec.sharding.configsvrReplSet.arbiter.sidecarVolumes[].flexVolume.secretRef.name` | KubernetesSecret | `status.outputs.secret_name` |
+| `spec.sharding.configsvrReplSet.arbiter.sidecarVolumes[].cinder.secretRef.name` | KubernetesSecret | `status.outputs.secret_name` |
+| `spec.sharding.configsvrReplSet.arbiter.sidecarVolumes[].cephfs.secretRef.name` | KubernetesSecret | `status.outputs.secret_name` |
+| `spec.sharding.configsvrReplSet.arbiter.sidecarVolumes[].azureFile.secretName` | KubernetesSecret | `status.outputs.secret_name` |
+| `spec.sharding.configsvrReplSet.arbiter.sidecarVolumes[].configMap.name` | KubernetesConfigMap | `status.outputs.configmap_name` |
+| `spec.sharding.configsvrReplSet.arbiter.sidecarVolumes[].projected.sources[].secret.name` | KubernetesSecret | `status.outputs.secret_name` |
+| `spec.sharding.configsvrReplSet.arbiter.sidecarVolumes[].projected.sources[].configMap.name` | KubernetesConfigMap | `status.outputs.configmap_name` |
+| `spec.sharding.configsvrReplSet.arbiter.sidecarVolumes[].scaleIO.secretRef.name` | KubernetesSecret | `status.outputs.secret_name` |
+| `spec.sharding.configsvrReplSet.arbiter.sidecarVolumes[].storageos.secretRef.name` | KubernetesSecret | `status.outputs.secret_name` |
+| `spec.sharding.configsvrReplSet.arbiter.sidecarVolumes[].csi.nodePublishSecretRef.name` | KubernetesSecret | `status.outputs.secret_name` |
+| `spec.sharding.configsvrReplSet.arbiter.sidecarVolumes[].ephemeral.volumeClaimTemplate.spec.storageClassName` | KubernetesStorageClass | `status.outputs.storage_class_name` |
+| `spec.sharding.configsvrReplSet.arbiter.sidecarPVCs[].spec.storageClassName` | KubernetesStorageClass | `status.outputs.storage_class_name` |
+| `spec.sharding.configsvrReplSet.volumeSpec.persistentVolumeClaim.storageClassName` | KubernetesStorageClass | `status.outputs.storage_class_name` |
+| `spec.sharding.configsvrReplSet.nonvoting.volumeSpec.persistentVolumeClaim.storageClassName` | KubernetesStorageClass | `status.outputs.storage_class_name` |
+| `spec.sharding.configsvrReplSet.nonvoting.journalStorage.persistentVolumeClaim.storageClassName` | KubernetesStorageClass | `status.outputs.storage_class_name` |
+| `spec.sharding.configsvrReplSet.nonvoting.logStorage.persistentVolumeClaim.storageClassName` | KubernetesStorageClass | `status.outputs.storage_class_name` |
+| `spec.sharding.configsvrReplSet.nonvoting.priorityClassName` | KubernetesPriorityClass | `status.outputs.priority_class_name` |
+| `spec.sharding.configsvrReplSet.nonvoting.serviceAccountName` | KubernetesServiceAccount | `status.outputs.service_account_name` |
+| `spec.sharding.configsvrReplSet.nonvoting.hookScript.configMapRef.name` | KubernetesConfigMap | `status.outputs.configmap_name` |
+| `spec.sharding.configsvrReplSet.nonvoting.sidecars[].envFrom[].configMapRef.name` | KubernetesConfigMap | `status.outputs.configmap_name` |
+| `spec.sharding.configsvrReplSet.nonvoting.sidecars[].envFrom[].secretRef.name` | KubernetesSecret | `status.outputs.secret_name` |
+| `spec.sharding.configsvrReplSet.nonvoting.sidecars[].env[].valueFrom.configMapKeyRef.name` | KubernetesConfigMap | `status.outputs.configmap_name` |
+| `spec.sharding.configsvrReplSet.nonvoting.sidecars[].env[].valueFrom.secretKeyRef.name` | KubernetesSecret | `status.outputs.secret_name` |
+| `spec.sharding.configsvrReplSet.nonvoting.sidecarVolumes[].secret.secretName` | KubernetesSecret | `status.outputs.secret_name` |
+| `spec.sharding.configsvrReplSet.nonvoting.sidecarVolumes[].iscsi.secretRef.name` | KubernetesSecret | `status.outputs.secret_name` |
+| `spec.sharding.configsvrReplSet.nonvoting.sidecarVolumes[].persistentVolumeClaim.claimName` | KubernetesPersistentVolumeClaim | `status.outputs.pvc_name` |
+| `spec.sharding.configsvrReplSet.nonvoting.sidecarVolumes[].rbd.secretRef.name` | KubernetesSecret | `status.outputs.secret_name` |
+| `spec.sharding.configsvrReplSet.nonvoting.sidecarVolumes[].flexVolume.secretRef.name` | KubernetesSecret | `status.outputs.secret_name` |
+| `spec.sharding.configsvrReplSet.nonvoting.sidecarVolumes[].cinder.secretRef.name` | KubernetesSecret | `status.outputs.secret_name` |
+| `spec.sharding.configsvrReplSet.nonvoting.sidecarVolumes[].cephfs.secretRef.name` | KubernetesSecret | `status.outputs.secret_name` |
+| `spec.sharding.configsvrReplSet.nonvoting.sidecarVolumes[].azureFile.secretName` | KubernetesSecret | `status.outputs.secret_name` |
+| `spec.sharding.configsvrReplSet.nonvoting.sidecarVolumes[].configMap.name` | KubernetesConfigMap | `status.outputs.configmap_name` |
+| `spec.sharding.configsvrReplSet.nonvoting.sidecarVolumes[].projected.sources[].secret.name` | KubernetesSecret | `status.outputs.secret_name` |
+| `spec.sharding.configsvrReplSet.nonvoting.sidecarVolumes[].projected.sources[].configMap.name` | KubernetesConfigMap | `status.outputs.configmap_name` |
+| `spec.sharding.configsvrReplSet.nonvoting.sidecarVolumes[].scaleIO.secretRef.name` | KubernetesSecret | `status.outputs.secret_name` |
+| `spec.sharding.configsvrReplSet.nonvoting.sidecarVolumes[].storageos.secretRef.name` | KubernetesSecret | `status.outputs.secret_name` |
+| `spec.sharding.configsvrReplSet.nonvoting.sidecarVolumes[].csi.nodePublishSecretRef.name` | KubernetesSecret | `status.outputs.secret_name` |
+| `spec.sharding.configsvrReplSet.nonvoting.sidecarVolumes[].ephemeral.volumeClaimTemplate.spec.storageClassName` | KubernetesStorageClass | `status.outputs.storage_class_name` |
+| `spec.sharding.configsvrReplSet.nonvoting.sidecarPVCs[].spec.storageClassName` | KubernetesStorageClass | `status.outputs.storage_class_name` |
+| `spec.sharding.configsvrReplSet.hidden.volumeSpec.persistentVolumeClaim.storageClassName` | KubernetesStorageClass | `status.outputs.storage_class_name` |
+| `spec.sharding.configsvrReplSet.hidden.journalStorage.persistentVolumeClaim.storageClassName` | KubernetesStorageClass | `status.outputs.storage_class_name` |
+| `spec.sharding.configsvrReplSet.hidden.logStorage.persistentVolumeClaim.storageClassName` | KubernetesStorageClass | `status.outputs.storage_class_name` |
+| `spec.sharding.configsvrReplSet.hidden.priorityClassName` | KubernetesPriorityClass | `status.outputs.priority_class_name` |
+| `spec.sharding.configsvrReplSet.hidden.serviceAccountName` | KubernetesServiceAccount | `status.outputs.service_account_name` |
+| `spec.sharding.configsvrReplSet.hidden.hookScript.configMapRef.name` | KubernetesConfigMap | `status.outputs.configmap_name` |
+| `spec.sharding.configsvrReplSet.hidden.sidecars[].envFrom[].configMapRef.name` | KubernetesConfigMap | `status.outputs.configmap_name` |
+| `spec.sharding.configsvrReplSet.hidden.sidecars[].envFrom[].secretRef.name` | KubernetesSecret | `status.outputs.secret_name` |
+| `spec.sharding.configsvrReplSet.hidden.sidecars[].env[].valueFrom.configMapKeyRef.name` | KubernetesConfigMap | `status.outputs.configmap_name` |
+| `spec.sharding.configsvrReplSet.hidden.sidecars[].env[].valueFrom.secretKeyRef.name` | KubernetesSecret | `status.outputs.secret_name` |
+| `spec.sharding.configsvrReplSet.hidden.sidecarVolumes[].secret.secretName` | KubernetesSecret | `status.outputs.secret_name` |
+| `spec.sharding.configsvrReplSet.hidden.sidecarVolumes[].iscsi.secretRef.name` | KubernetesSecret | `status.outputs.secret_name` |
+| `spec.sharding.configsvrReplSet.hidden.sidecarVolumes[].persistentVolumeClaim.claimName` | KubernetesPersistentVolumeClaim | `status.outputs.pvc_name` |
+| `spec.sharding.configsvrReplSet.hidden.sidecarVolumes[].rbd.secretRef.name` | KubernetesSecret | `status.outputs.secret_name` |
+| `spec.sharding.configsvrReplSet.hidden.sidecarVolumes[].flexVolume.secretRef.name` | KubernetesSecret | `status.outputs.secret_name` |
+| `spec.sharding.configsvrReplSet.hidden.sidecarVolumes[].cinder.secretRef.name` | KubernetesSecret | `status.outputs.secret_name` |
+| `spec.sharding.configsvrReplSet.hidden.sidecarVolumes[].cephfs.secretRef.name` | KubernetesSecret | `status.outputs.secret_name` |
+| `spec.sharding.configsvrReplSet.hidden.sidecarVolumes[].azureFile.secretName` | KubernetesSecret | `status.outputs.secret_name` |
+| `spec.sharding.configsvrReplSet.hidden.sidecarVolumes[].configMap.name` | KubernetesConfigMap | `status.outputs.configmap_name` |
+| `spec.sharding.configsvrReplSet.hidden.sidecarVolumes[].projected.sources[].secret.name` | KubernetesSecret | `status.outputs.secret_name` |
+| `spec.sharding.configsvrReplSet.hidden.sidecarVolumes[].projected.sources[].configMap.name` | KubernetesConfigMap | `status.outputs.configmap_name` |
+| `spec.sharding.configsvrReplSet.hidden.sidecarVolumes[].scaleIO.secretRef.name` | KubernetesSecret | `status.outputs.secret_name` |
+| `spec.sharding.configsvrReplSet.hidden.sidecarVolumes[].storageos.secretRef.name` | KubernetesSecret | `status.outputs.secret_name` |
+| `spec.sharding.configsvrReplSet.hidden.sidecarVolumes[].csi.nodePublishSecretRef.name` | KubernetesSecret | `status.outputs.secret_name` |
+| `spec.sharding.configsvrReplSet.hidden.sidecarVolumes[].ephemeral.volumeClaimTemplate.spec.storageClassName` | KubernetesStorageClass | `status.outputs.storage_class_name` |
+| `spec.sharding.configsvrReplSet.hidden.sidecarPVCs[].spec.storageClassName` | KubernetesStorageClass | `status.outputs.storage_class_name` |
+| `spec.sharding.configsvrReplSet.env[].valueFrom.configMapKeyRef.name` | KubernetesConfigMap | `status.outputs.configmap_name` |
+| `spec.sharding.configsvrReplSet.env[].valueFrom.secretKeyRef.name` | KubernetesSecret | `status.outputs.secret_name` |
+| `spec.sharding.configsvrReplSet.envFrom[].configMapRef.name` | KubernetesConfigMap | `status.outputs.configmap_name` |
+| `spec.sharding.configsvrReplSet.envFrom[].secretRef.name` | KubernetesSecret | `status.outputs.secret_name` |
+| `spec.sharding.configsvrReplSet.search.storage.persistentVolumeClaim.storageClassName` | KubernetesStorageClass | `status.outputs.storage_class_name` |
+| `spec.sharding.configsvrReplSet.journalStorage.persistentVolumeClaim.storageClassName` | KubernetesStorageClass | `status.outputs.storage_class_name` |
+| `spec.sharding.configsvrReplSet.logStorage.persistentVolumeClaim.storageClassName` | KubernetesStorageClass | `status.outputs.storage_class_name` |
+| `spec.sharding.mongos.priorityClassName` | KubernetesPriorityClass | `status.outputs.priority_class_name` |
+| `spec.sharding.mongos.serviceAccountName` | KubernetesServiceAccount | `status.outputs.service_account_name` |
+| `spec.sharding.mongos.hookScript.configMapRef.name` | KubernetesConfigMap | `status.outputs.configmap_name` |
+| `spec.sharding.mongos.sidecars[].envFrom[].configMapRef.name` | KubernetesConfigMap | `status.outputs.configmap_name` |
+| `spec.sharding.mongos.sidecars[].envFrom[].secretRef.name` | KubernetesSecret | `status.outputs.secret_name` |
+| `spec.sharding.mongos.sidecars[].env[].valueFrom.configMapKeyRef.name` | KubernetesConfigMap | `status.outputs.configmap_name` |
+| `spec.sharding.mongos.sidecars[].env[].valueFrom.secretKeyRef.name` | KubernetesSecret | `status.outputs.secret_name` |
+| `spec.sharding.mongos.sidecarVolumes[].secret.secretName` | KubernetesSecret | `status.outputs.secret_name` |
+| `spec.sharding.mongos.sidecarVolumes[].iscsi.secretRef.name` | KubernetesSecret | `status.outputs.secret_name` |
+| `spec.sharding.mongos.sidecarVolumes[].persistentVolumeClaim.claimName` | KubernetesPersistentVolumeClaim | `status.outputs.pvc_name` |
+| `spec.sharding.mongos.sidecarVolumes[].rbd.secretRef.name` | KubernetesSecret | `status.outputs.secret_name` |
+| `spec.sharding.mongos.sidecarVolumes[].flexVolume.secretRef.name` | KubernetesSecret | `status.outputs.secret_name` |
+| `spec.sharding.mongos.sidecarVolumes[].cinder.secretRef.name` | KubernetesSecret | `status.outputs.secret_name` |
+| `spec.sharding.mongos.sidecarVolumes[].cephfs.secretRef.name` | KubernetesSecret | `status.outputs.secret_name` |
+| `spec.sharding.mongos.sidecarVolumes[].azureFile.secretName` | KubernetesSecret | `status.outputs.secret_name` |
+| `spec.sharding.mongos.sidecarVolumes[].configMap.name` | KubernetesConfigMap | `status.outputs.configmap_name` |
+| `spec.sharding.mongos.sidecarVolumes[].projected.sources[].secret.name` | KubernetesSecret | `status.outputs.secret_name` |
+| `spec.sharding.mongos.sidecarVolumes[].projected.sources[].configMap.name` | KubernetesConfigMap | `status.outputs.configmap_name` |
+| `spec.sharding.mongos.sidecarVolumes[].scaleIO.secretRef.name` | KubernetesSecret | `status.outputs.secret_name` |
+| `spec.sharding.mongos.sidecarVolumes[].storageos.secretRef.name` | KubernetesSecret | `status.outputs.secret_name` |
+| `spec.sharding.mongos.sidecarVolumes[].csi.nodePublishSecretRef.name` | KubernetesSecret | `status.outputs.secret_name` |
+| `spec.sharding.mongos.sidecarVolumes[].ephemeral.volumeClaimTemplate.spec.storageClassName` | KubernetesStorageClass | `status.outputs.storage_class_name` |
+| `spec.sharding.mongos.sidecarPVCs[].spec.storageClassName` | KubernetesStorageClass | `status.outputs.storage_class_name` |
+| `spec.sharding.mongos.env[].valueFrom.configMapKeyRef.name` | KubernetesConfigMap | `status.outputs.configmap_name` |
+| `spec.sharding.mongos.env[].valueFrom.secretKeyRef.name` | KubernetesSecret | `status.outputs.secret_name` |
+| `spec.sharding.mongos.envFrom[].configMapRef.name` | KubernetesConfigMap | `status.outputs.configmap_name` |
+| `spec.sharding.mongos.envFrom[].secretRef.name` | KubernetesSecret | `status.outputs.secret_name` |
+| `spec.sharding.mongos.logs.persistentVolumeClaim.storageClassName` | KubernetesStorageClass | `status.outputs.storage_class_name` |
+| `spec.tls.issuerConf.name` | KubernetesIssuer | `status.outputs.issuer_name` |
+| `spec.tls.issuerConf.name` | KubernetesClusterIssuer | `status.outputs.cluster_issuer_name` |
+| `spec.users[].passwordSecretRef.name` | KubernetesSecret | `status.outputs.secret_name` |
+| `spec.logcollector.env[].valueFrom.configMapKeyRef.name` | KubernetesConfigMap | `status.outputs.configmap_name` |
+| `spec.logcollector.env[].valueFrom.secretKeyRef.name` | KubernetesSecret | `status.outputs.secret_name` |
+| `spec.logcollector.envFrom[].configMapRef.name` | KubernetesConfigMap | `status.outputs.configmap_name` |
+| `spec.logcollector.envFrom[].secretRef.name` | KubernetesSecret | `status.outputs.secret_name` |
+| `spec.logcollector.logrotate.extraConfig.name` | KubernetesSecret | `status.outputs.secret_name` |
+| `spec.vault.endpointURL` | KubernetesOpenBao | `status.outputs.api_endpoint` |
+| `spec.vault.tlsSecret` | KubernetesSecret | `status.outputs.secret_name` |
+| `spec.vault.syncUsers.tokenSecret` | KubernetesSecret | `status.outputs.secret_name` |
+| `spec.vault.syncUsers.serviceAccountName` | KubernetesServiceAccount | `status.outputs.service_account_name` |
+| `spec.search.storage.persistentVolumeClaim.storageClassName` | KubernetesStorageClass | `status.outputs.storage_class_name` |
+
+## Referenced By
+
+Fields on other kinds that can point at this resource:
+
+| Kind | Field | Reads |
+|---|---|---|
+| KubernetesMongodbBackup | `spec.namespace` | `status.outputs.namespace` |
+| KubernetesMongodbBackup | `spec.clusterName` | `status.outputs.cluster_name` |
+| KubernetesMongodbClusterSync | `spec.namespace` | `status.outputs.namespace` |
+| KubernetesMongodbClusterSync | `spec.clusterName` | `status.outputs.cluster_name` |
+| KubernetesMongodbClusterSync | `spec.source.uri` | `status.outputs.connection_uri` |
+| KubernetesMongodbRestore | `spec.namespace` | `status.outputs.namespace` |
+| KubernetesMongodbRestore | `spec.clusterName` | `status.outputs.cluster_name` |
 
 ## See Also
 

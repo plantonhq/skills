@@ -45,14 +45,7 @@ spec:
 | `spec.annotations` | `map<string, string>` |  |  |  |
 | `spec.imagePullSecrets` | `[]string \| valueFrom` |  |  | KubernetesSecret (`spec.name`) |
 | `spec.automountServiceAccountToken` | `bool` |  |  |  |
-| `spec.workloadIdentity` | `KubernetesWorkloadIdentity` |  |  |  |
-| `spec.workloadIdentity.gke` | `KubernetesWorkloadIdentityGke` |  |  |  |
-| `spec.workloadIdentity.gke.serviceAccountEmail` | `string \| valueFrom` | yes |  | GcpServiceAccount (`status.outputs.email`) |
-| `spec.workloadIdentity.eks` | `KubernetesWorkloadIdentityEksIrsa` |  |  |  |
-| `spec.workloadIdentity.eks.roleArn` | `string \| valueFrom` | yes |  | AwsIamRole (`status.outputs.role_arn`) |
-| `spec.workloadIdentity.aks` | `KubernetesWorkloadIdentityAks` |  |  |  |
-| `spec.workloadIdentity.aks.clientId` | `string \| valueFrom` | yes |  | AzureUserAssignedIdentity (`status.outputs.client_id`) |
-| `spec.workloadIdentity.aks.tenantId` | `string` |  |  |  |
+| `spec.workloadIdentity` | [`KubernetesWorkloadIdentity`](../../../_docs/types/dev.planton.kubernetes.KubernetesWorkloadIdentity.md) |  |  |  |
 
 ## Field Details
 
@@ -80,7 +73,7 @@ The namespace participates in the identity's fully-qualified RBAC name and in ev
 cloud federation subject, so charts should almost always set it explicitly.
 
 - references: KubernetesNamespace (`spec.name`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: KubernetesNamespace, name: <that resource's name>, fieldPath: spec.name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: KubernetesNamespace, name: <that resource's name>, fieldPath: spec.name}}
 
 ### spec.labels
 
@@ -111,7 +104,7 @@ identity in one run. Attaching pull secrets at the ServiceAccount level frees ev
 spec from repeating `imagePullSecrets`.
 
 - references: KubernetesSecret (`spec.name`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: KubernetesSecret, name: <that resource's name>, fieldPath: spec.name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: KubernetesSecret, name: <that resource's name>, fieldPath: spec.name}}
 
 ### spec.automountServiceAccountToken
 
@@ -125,7 +118,7 @@ override this in their own spec.
 
 ### spec.workloadIdentity
 
-`KubernetesWorkloadIdentity`
+[`KubernetesWorkloadIdentity`](../../../_docs/types/dev.planton.kubernetes.KubernetesWorkloadIdentity.md)
 
 Binds this ServiceAccount to a cloud identity for keyless access to cloud APIs
 (GKE Workload Identity, EKS IRSA, or Azure AD Workload Identity). The module translates
@@ -134,72 +127,7 @@ cloud-side trust configuration (IAM binding, trust policy, or federated credenti
 owned by the referenced cloud identity resource. Omit for ServiceAccounts that never
 leave the cluster.
 
-### spec.workloadIdentity.gke
-
-`KubernetesWorkloadIdentityGke`
-
-GKE Workload Identity: annotate the ServiceAccount with a GCP service account email.
-
-### spec.workloadIdentity.gke.serviceAccountEmail
-
-`string | valueFrom` · required
-
-GCP service account email, e.g. "dns-manager@my-project.iam.gserviceaccount.com".
-Applied as the `iam.gke.io/gcp-service-account` annotation. Accepts a literal
-email or a reference to a GcpServiceAccount resource's output.
-
-- references: GcpServiceAccount (`status.outputs.email`)
-- rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpServiceAccount, name: <that resource's name>, fieldPath: status.outputs.email}} -- a bare string does not parse
-
-### spec.workloadIdentity.eks
-
-`KubernetesWorkloadIdentityEksIrsa`
-
-EKS IRSA: annotate the ServiceAccount with an AWS IAM role ARN.
-
-### spec.workloadIdentity.eks.roleArn
-
-`string | valueFrom` · required
-
-AWS IAM role ARN, e.g. "arn:aws:iam::123456789012:role/dns-manager".
-Applied as the `eks.amazonaws.com/role-arn` annotation. Accepts a literal ARN
-or a reference to an AwsIamRole resource's output.
-
-- references: AwsIamRole (`status.outputs.role_arn`)
-- rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsIamRole, name: <that resource's name>, fieldPath: status.outputs.role_arn}} -- a bare string does not parse
-
-### spec.workloadIdentity.aks
-
-`KubernetesWorkloadIdentityAks`
-
-Azure AD Workload Identity: annotate the ServiceAccount with an Entra application
-(or user-assigned managed identity) client ID.
-
-### spec.workloadIdentity.aks.clientId
-
-`string | valueFrom` · required
-
-Client ID (GUID) of the user-assigned managed identity or Entra application.
-Applied as the `azure.workload.identity/client-id` annotation. Accepts a literal
-GUID or a reference to an AzureUserAssignedIdentity resource's output.
-
-- references: AzureUserAssignedIdentity (`status.outputs.client_id`)
-- rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureUserAssignedIdentity, name: <that resource's name>, fieldPath: status.outputs.client_id}} -- a bare string does not parse
-
-### spec.workloadIdentity.aks.tenantId
-
-`string` · optional (explicit presence)
-
-Entra tenant ID (GUID). Optional: only needed for cross-tenant scenarios; when
-omitted the azure-workload-identity webhook uses its default tenant. Applied as
-the `azure.workload.identity/tenant-id` annotation when set. A secret store that
-signs in as this ServiceAccount then leaves its own tenant empty: external-secrets
-refuses a tenant named on both the store and the ServiceAccount.
-
-- rule: {"string":{"uuid":true}}
+Its fields are described once, on the [KubernetesWorkloadIdentity](../../../_docs/types/dev.planton.kubernetes.KubernetesWorkloadIdentity.md) page.
 
 ## Outputs
 
@@ -230,6 +158,8 @@ Fields on other kinds that can point at this resource:
 
 | Kind | Field | Reads |
 |---|---|---|
+| GcpGkeWorkloadIdentityBinding | `spec.ksaNamespace` | `status.outputs.namespace` |
+| GcpGkeWorkloadIdentityBinding | `spec.ksaName` | `status.outputs.service_account_name` |
 | KubernetesAgentSandbox | `spec.podTemplate.spec.serviceAccountName` | `status.outputs.service_account_name` |
 | KubernetesAgentSandboxTemplate | `spec.podTemplate.spec.serviceAccountName` | `status.outputs.service_account_name` |
 | KubernetesAgentSubstrateWorkerPool | `spec.template.serviceAccountName` | `status.outputs.service_account_name` |
@@ -243,9 +173,20 @@ Fields on other kinds that can point at this resource:
 | KubernetesCronJob | `spec.jobTemplate.pod.serviceAccount` | `status.outputs.service_account_name` |
 | KubernetesDaemonSet | `spec.pod.serviceAccount` | `status.outputs.service_account_name` |
 | KubernetesDeployment | `spec.pod.serviceAccount` | `status.outputs.service_account_name` |
+| KubernetesFlagd | `spec.pod.serviceAccount` | `status.outputs.service_account_name` |
 | KubernetesIssuer | `spec.config.acme.solvers[].dns01.route53.serviceAccount.serviceAccountName` | `status.outputs.service_account_name` |
 | KubernetesIssuer | `spec.config.vault.kubernetesAuth.serviceAccountName` | `status.outputs.service_account_name` |
 | KubernetesJob | `spec.pod.serviceAccount` | `status.outputs.service_account_name` |
+| KubernetesMongodb | `spec.replsets[].serviceAccountName` | `status.outputs.service_account_name` |
+| KubernetesMongodb | `spec.replsets[].arbiter.serviceAccountName` | `status.outputs.service_account_name` |
+| KubernetesMongodb | `spec.replsets[].nonvoting.serviceAccountName` | `status.outputs.service_account_name` |
+| KubernetesMongodb | `spec.replsets[].hidden.serviceAccountName` | `status.outputs.service_account_name` |
+| KubernetesMongodb | `spec.sharding.configsvrReplSet.serviceAccountName` | `status.outputs.service_account_name` |
+| KubernetesMongodb | `spec.sharding.configsvrReplSet.arbiter.serviceAccountName` | `status.outputs.service_account_name` |
+| KubernetesMongodb | `spec.sharding.configsvrReplSet.nonvoting.serviceAccountName` | `status.outputs.service_account_name` |
+| KubernetesMongodb | `spec.sharding.configsvrReplSet.hidden.serviceAccountName` | `status.outputs.service_account_name` |
+| KubernetesMongodb | `spec.sharding.mongos.serviceAccountName` | `status.outputs.service_account_name` |
+| KubernetesMongodb | `spec.vault.syncUsers.serviceAccountName` | `status.outputs.service_account_name` |
 | KubernetesRbac | `spec.subjects[].serviceAccount.name` | `spec.name` |
 | KubernetesSecret | `spec.serviceAccountToken.serviceAccountName` | `spec.name` |
 | KubernetesSecretStore | `spec.config.aws.serviceAccountName` | `status.outputs.service_account_name` |

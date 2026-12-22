@@ -5,8 +5,13 @@ kinds:
   - GcpServiceAccount
   - GcpGcsBucket
   - GcpGkeWorkloadIdentityBinding
+  - KubernetesNamespace
+  - KubernetesServiceAccount
   - KubernetesPostgres
   - KubernetesMongodb
+  - KubernetesMongodbRestore
+  - KubernetesMongodbBackup
+  - KubernetesPerconaMongoOperator
   - KubernetesOpenBao
   - KubernetesPlantonPlatform
   - KubernetesStigmer
@@ -75,7 +80,7 @@ a `valueFrom` reference so the diagram shows the whole recovery path:
    the credential-continuity reference the kind needs (OpenBao: the same
    `autoUnseal` key and a Secret for the fresh cluster's init root token;
    PostgreSQL: the source's `<name>-app` Secret; MongoDB: the source's
-   `<name>-secrets` Secret).
+   `<name>-secrets` Secret, and the run itself is a KubernetesMongodbRestore).
 
 ### The bundled platform: one archive for records and secrets
 
@@ -203,13 +208,15 @@ spec:
 
 The database and the replica set declare the same store pair in their own
 shapes — PostgreSQL's archive is a `destinationPath` with the bucket inside
-it (`s3://prod-archive/prod-db`), MongoDB's is a named storage with a
-`bucket` and a `prefix`. Their complete manifests are the kinds' own R2
-presets, named by slug (`05-gke-ha-r2-backups` for PostgreSQL,
-`04-gke-replica-set-r2-backups` for MongoDB; presets ship in the release's
-`presets.zip` and the catalog repository, not in the skill's pack); the
-wiring onto `CloudflareR2Bucket` and `CloudflareAccountApiToken` is
-byte-for-byte the vault's.
+it (`s3://prod-archive/prod-db`), MongoDB's is a named `s3` storage with a
+`bucket`, a `prefix` and R2's endpoint, its keys in a `KubernetesSecret`
+(`credentialsSecret`) under the names Percona Backup for MongoDB reads. Their
+complete manifests are the kinds' own R2 presets, named by slug
+(`05-gke-ha-r2-backups` for PostgreSQL, `04-replica-set-r2-backups` for
+MongoDB; presets ship in the release's `presets.zip` and the catalog
+repository, not in the skill's pack); PostgreSQL's wiring onto
+`CloudflareR2Bucket` and `CloudflareAccountApiToken` is byte-for-byte the
+vault's.
 
 ### The GKE keyless store set, complete
 
@@ -270,8 +277,17 @@ spec:
       kind: GcpServiceAccount
       name: openbao-backup
       fieldPath: status.outputs.email
-  ksaNamespace: openbao
-  ksaName: openbao-backup
+  # The backup job's ServiceAccount, as the vault names it (<name>-backup).
+  ksaNamespace:
+    valueFrom:
+      kind: KubernetesOpenBao
+      name: openbao
+      fieldPath: status.outputs.namespace
+  ksaName:
+    valueFrom:
+      kind: KubernetesOpenBao
+      name: openbao
+      fieldPath: status.outputs.backup_service_account_name
 ```
 
 Three rules ride with the set:
@@ -281,16 +297,249 @@ Three rules ride with the set:
   carries `storage.buckets.get`, which rclone, Barman Cloud, and the storage
   clients exercise on the bucket before they write. With the first role
   alone the first backup fails on the bucket-level GET, not on the object.
-- **The binding names the ServiceAccount the KIND renders**, and each kind
-  renders a different one: OpenBao's backup job runs as `<name>-backup` in
-  the vault's namespace; CloudNativePG names the instance ServiceAccount
-  after the Cluster, so PostgreSQL's binding uses the database's own name.
-  A restore target is another instance with another ServiceAccount and needs
-  its own binding on the same identity.
-- **MongoDB takes the identity keyed, not bound.** Percona Backup for
-  MongoDB has no Workload Identity path, so its identity declares
-  `userManagedKey: {}` and the replica set references the exported
-  `key_base64`; the bucket's two roles are the same, the binding is absent.
+- **The binding references the ServiceAccount the KIND renders**, and each
+  kind renders a different one. OpenBao's backup job runs as `<name>-backup`
+  in the vault's namespace, which the vault exports
+  (`backup_service_account_name`), so the binding references it.
+  CloudNativePG names the instance ServiceAccount after the Cluster and
+  PostgreSQL exports no ServiceAccount output, so PostgreSQL's binding gives
+  the database's own name as a value. A restore target is another instance
+  with another ServiceAccount and needs its own binding on the same
+  identity.
+- **MongoDB binds a ServiceAccount the cluster names, and the operator's
+  own.** Percona's cluster takes a ServiceAccount by name on each pod group,
+  so the set adds a `KubernetesServiceAccount` whose workload identity is
+  the store's identity, the binding references that ServiceAccount, and the
+  cluster's `gcs` storage says `keyless: true` with `serviceAccountName` on
+  every data-bearing group. The operator reads the store too: it checks a
+  backup exists before a restore, and deletes a backup's data when its
+  `KubernetesMongodbBackup` lists `percona.com/delete-backup`. So the
+  `KubernetesPerconaMongoOperator` carries a workload identity of its own (a
+  second keyless `GcpServiceAccount`, which the bucket also grants), and its
+  binding references the operator's `namespace` and `service_account_name`
+  outputs. Without it a keyless restore fails the operator's check before it
+  starts. The operator serves every cluster it watches, so its identity is
+  one per operator, granted on each cluster's bucket.
+
+For MongoDB the set grows by the ServiceAccount the cluster names and by
+the operator's own identity. Composed whole, with a restore point taken
+before a risky change:
+
+```yaml
+apiVersion: gcp.planton.dev/v1alpha1
+kind: GcpServiceAccount
+metadata:
+  name: prod-mongo-backup
+spec:
+  serviceAccountId: prod-mongo-backup
+  projectId:
+    value: my-gcp-project
+  displayName: MongoDB backups via Workload Identity
+  description: Keyless identity the backup agents in the cluster's pods assume to write backups and oplog chunks
+---
+apiVersion: gcp.planton.dev/v1alpha1
+kind: GcpServiceAccount
+metadata:
+  name: psmdb-operator
+spec:
+  serviceAccountId: psmdb-operator
+  projectId:
+    value: my-gcp-project
+  displayName: Percona MongoDB operator via Workload Identity
+  description: Keyless identity the operator assumes to check a backup before a restore and delete a backup's data
+---
+apiVersion: gcp.planton.dev/v1alpha1
+kind: GcpGcsBucket
+metadata:
+  name: prod-mongo-backups
+spec:
+  projectId:
+    value: my-gcp-project
+  bucketName: prod-mongo-backups-my-gcp-project
+  location: asia-south1
+  uniformBucketLevelAccessEnabled: true
+  publicAccessPrevention: enforced
+  iamMembers:
+    - role: roles/storage.objectAdmin
+      member:
+        valueFrom:
+          kind: GcpServiceAccount
+          name: prod-mongo-backup
+          fieldPath: status.outputs.member
+    - role: roles/storage.legacyBucketReader
+      member:
+        valueFrom:
+          kind: GcpServiceAccount
+          name: prod-mongo-backup
+          fieldPath: status.outputs.member
+    - role: roles/storage.objectAdmin
+      member:
+        valueFrom:
+          kind: GcpServiceAccount
+          name: psmdb-operator
+          fieldPath: status.outputs.member
+    - role: roles/storage.legacyBucketReader
+      member:
+        valueFrom:
+          kind: GcpServiceAccount
+          name: psmdb-operator
+          fieldPath: status.outputs.member
+---
+apiVersion: kubernetes.planton.dev/v1alpha1
+kind: KubernetesPerconaMongoOperator
+metadata:
+  name: psmdb-operator
+spec:
+  namespace:
+    value: percona-mongo
+  createNamespace: true
+  workloadIdentity:
+    gke:
+      serviceAccountEmail:
+        valueFrom:
+          kind: GcpServiceAccount
+          name: psmdb-operator
+          fieldPath: status.outputs.email
+---
+apiVersion: gcp.planton.dev/v1alpha1
+kind: GcpGkeWorkloadIdentityBinding
+metadata:
+  name: psmdb-operator-wi
+spec:
+  projectId:
+    value: my-gcp-project
+  serviceAccountEmail:
+    valueFrom:
+      kind: GcpServiceAccount
+      name: psmdb-operator
+      fieldPath: status.outputs.email
+  # The operator's own ServiceAccount, from the operator's outputs.
+  ksaNamespace:
+    valueFrom:
+      kind: KubernetesPerconaMongoOperator
+      name: psmdb-operator
+      fieldPath: status.outputs.namespace
+  ksaName:
+    valueFrom:
+      kind: KubernetesPerconaMongoOperator
+      name: psmdb-operator
+      fieldPath: status.outputs.service_account_name
+---
+apiVersion: kubernetes.planton.dev/v1alpha1
+kind: KubernetesNamespace
+metadata:
+  name: prod-mongo
+spec:
+  name: prod-mongo
+---
+apiVersion: kubernetes.planton.dev/v1alpha1
+kind: KubernetesServiceAccount
+metadata:
+  name: prod-mongo-backup
+spec:
+  name: prod-mongo-backup
+  namespace:
+    valueFrom:
+      kind: KubernetesNamespace
+      name: prod-mongo
+      fieldPath: status.outputs.namespace
+  workloadIdentity:
+    gke:
+      serviceAccountEmail:
+        valueFrom:
+          kind: GcpServiceAccount
+          name: prod-mongo-backup
+          fieldPath: status.outputs.email
+---
+apiVersion: gcp.planton.dev/v1alpha1
+kind: GcpGkeWorkloadIdentityBinding
+metadata:
+  name: prod-mongo-backup-wi
+spec:
+  projectId:
+    value: my-gcp-project
+  serviceAccountEmail:
+    valueFrom:
+      kind: GcpServiceAccount
+      name: prod-mongo-backup
+      fieldPath: status.outputs.email
+  # The ServiceAccount the cluster's pods run as (both fields default to it).
+  ksaNamespace:
+    valueFrom:
+      kind: KubernetesServiceAccount
+      name: prod-mongo-backup
+      fieldPath: status.outputs.namespace
+  ksaName:
+    valueFrom:
+      kind: KubernetesServiceAccount
+      name: prod-mongo-backup
+      fieldPath: status.outputs.service_account_name
+---
+apiVersion: kubernetes.planton.dev/v1alpha1
+kind: KubernetesMongodb
+metadata:
+  name: prod-mongo
+spec:
+  namespace:
+    valueFrom:
+      kind: KubernetesNamespace
+      name: prod-mongo
+      fieldPath: status.outputs.namespace
+  replsets:
+    - name: rs0
+      size: 3
+      serviceAccountName:
+        valueFrom:
+          kind: KubernetesServiceAccount
+          name: prod-mongo-backup
+          fieldPath: status.outputs.service_account_name
+      volumeSpec:
+        persistentVolumeClaim:
+          resources:
+            requests:
+              storage: 100Gi
+  backup:
+    enabled: true
+    storages:
+      gcs:
+        type: gcs
+        main: true
+        gcs:
+          bucket:
+            valueFrom:
+              kind: GcpGcsBucket
+              name: prod-mongo-backups
+              fieldPath: status.outputs.bucket_name
+          prefix: prod-mongo
+          keyless: true
+    pitr:
+      enabled: true
+---
+# The restore point taken before the change; the change is ordered after it
+# and starts only once the backup is ready.
+apiVersion: kubernetes.planton.dev/v1alpha1
+kind: KubernetesMongodbBackup
+metadata:
+  name: before-schema-v2
+spec:
+  namespace:
+    valueFrom:
+      kind: KubernetesMongodb
+      name: prod-mongo
+      fieldPath: status.outputs.namespace
+  clusterName:
+    valueFrom:
+      kind: KubernetesMongodb
+      name: prod-mongo
+      fieldPath: status.outputs.cluster_name
+  storageName: gcs
+```
+
+The way back is declared only once the change has gone wrong: a
+`KubernetesMongodbRestore` whose `clusterName` is the live cluster and whose
+`backupName` references `before-schema-v2`. The operator reads the bucket
+through its own identity to check the backup before it starts, which is why
+the operator's binding and its two roles sit in the set from day one.
 
 The vault's `04-gke-ha-gcs-backups` preset is the instance on this set; its
 guide embeds the Cloud KMS seal set beside it (a declared restore needs the
@@ -343,8 +592,9 @@ readable, and each guide names the one step that stays with the operator:
   names the source's series (`source_server_name` = the source's
   `backup_server_name`) and archives into a series of its own.
 - **MongoDB** — the restored database carries the source's users; the target
-  references the source's `<name>-secrets` Secret, and the restore waits for
-  the replica set to form before the Restore object exists.
+  runs with the source's `<name>-secrets` Secret (`secrets.users`), and the
+  restore is its own resource (`KubernetesMongodbRestore`), created once the
+  target cluster's apply has waited for it to report ready.
 - **The bundled platform** — the vault's data comes back with the database,
   and what stays with the operator is the key that opens it. Under a cloud
   seal: nothing — the key, its grants, and the vault's binding must exist in
@@ -359,16 +609,19 @@ readable, and each guide names the one step that stays with the operator:
 
 Two consequences follow. First, a declared restore that is waiting is in a
 designed state, not a failed one — the vault's restore pod sits in
-`CreateContainerConfigError` until the token Secret exists; MongoDB's Restore
-object is not even created until the new replica set reports ready — and the
+`CreateContainerConfigError` until the token Secret exists; a
+KubernetesMongodbRestore is not created until its target cluster reports
+ready — and the
 kind's field doc names the state, so read it before calling the deploy stuck.
 Second, "restore again" means different things per kind, and deleting the
 wrong object is how a restore runs over live data. OpenBao's restore Job and
-MongoDB's Restore object are each named by a hash of the declaration: a
+a KubernetesMongodbRestore's run are each named by a hash of the declaration: a
 changed declaration is a new restore, and a deleted object is recreated on
 the next apply and restores AGAIN over whatever the instance has written
 since — change the declaration to restore deliberately; never delete the
-object to "clean up". PostgreSQL's recovery is the cluster's bootstrap: it
+object to "clean up". A KubernetesMongodbBackup, the backup taken before a
+change, keeps its resource's name instead, so a restore that references it
+never runs again because the backup was taken again. PostgreSQL's recovery is the cluster's bootstrap: it
 runs once, when the cluster is first created, and a second recovery is a
 second cluster.
 
@@ -388,10 +641,10 @@ Stigmer, the AI agent platform, follows the same shape with one more piece. With
   PostgreSQL storage is backed up by its database -- its disaster recovery
   is the database's, and the kind refuses a backup block on both, with the
   reason. Snapshots exist only for integrated Raft.
-- A restore is never an edit to a running instance: it is a new instance
-  declared with the restore member set. Editing a live instance's restore
-  block changes nothing on PostgreSQL and MongoDB, and on OpenBao it only
-  suspends the schedule.
+- A restore is never an edit to a running instance's backup settings:
+  PostgreSQL's is a new instance declared with the recovery bootstrap,
+  MongoDB's a KubernetesMongodbRestore run against the instance, and
+  OpenBao's a declared restore that only suspends the schedule while it runs.
 
 ## See also
 

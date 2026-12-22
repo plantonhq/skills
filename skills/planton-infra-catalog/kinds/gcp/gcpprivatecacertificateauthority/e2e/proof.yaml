@@ -20,14 +20,17 @@ spec:
             - privateca.certificates.create
             - privateca.operations.get
           import:
-            reason: Proven before the adoption round-trip existed.
-            result: not_attempted
-          module_digest: 85320c86088d837fb68ac5af7914e94fa1b33b710ce4b63c98eec656b64c5bd2
-          proven_on: "2026-11-20"
+            attributes_supplied:
+                - certificate_authority_name
+                - certificate_authority_name
+            recipe_digest: 538eaad17b67aaad0997704967fcffdfd6bbea374296a4dfc0db9ade206c0f99
+            result: round_tripped
+          module_digest: f5e2c55032b8fed05d58c248243e6ef6cde614e6881eb73dbadd55a91fc6a078
+          proven_on: "2026-12-22"
           scenarios:
             - self-signed-root
             - subordinate-by-reference
-          source: backfill from commit 1ec0b5de71
+          source: e2e-prove run on 2026-12-22T04:04:46Z
         - engine: pulumi
           granted:
             - key: ManageCertificateAuthority

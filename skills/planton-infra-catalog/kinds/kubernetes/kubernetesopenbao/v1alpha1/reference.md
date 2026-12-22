@@ -174,13 +174,7 @@ spec:
 | `spec.server.postgresql.sslMode` | `string` |  | `require` |  |
 | `spec.server.postgresql.maxParallel` | `int32` |  |  |  |
 | `spec.server.replicas` | `int32` |  | `1` |  |
-| `spec.server.resources` | `ContainerResources` |  |  |  |
-| `spec.server.resources.limits` | `CpuMemory` |  |  |  |
-| `spec.server.resources.limits.cpu` | `string` |  |  |  |
-| `spec.server.resources.limits.memory` | `string` |  |  |  |
-| `spec.server.resources.requests` | `CpuMemory` |  |  |  |
-| `spec.server.resources.requests.cpu` | `string` |  |  |  |
-| `spec.server.resources.requests.memory` | `string` |  |  |  |
+| `spec.server.resources` | [`KubernetesCoreV1ApiResourceRequirements`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md) |  |  |  |
 | `spec.server.auditStorage` | `KubernetesOpenBaoVolume` |  |  |  |
 | `spec.server.auditStorage.size` | `string` |  | `10Gi` |  |
 | `spec.server.auditStorage.storageClass` | `string \| valueFrom` |  |  | KubernetesStorageClass (`status.outputs.storage_class_name`) |
@@ -191,12 +185,7 @@ spec:
 | `spec.server.logFormat` | `string` |  | `standard` |  |
 | `spec.server.scheduling` | `KubernetesOpenBaoScheduling` |  |  |  |
 | `spec.server.scheduling.nodeSelector` | `map<string, string>` |  |  |  |
-| `spec.server.scheduling.tolerations` | `[]WorkloadToleration` |  |  |  |
-| `spec.server.scheduling.tolerations[].key` | `string` |  |  |  |
-| `spec.server.scheduling.tolerations[].operator` | `string` |  |  |  |
-| `spec.server.scheduling.tolerations[].value` | `string` |  |  |  |
-| `spec.server.scheduling.tolerations[].effect` | `string` |  |  |  |
-| `spec.server.scheduling.tolerations[].tolerationSeconds` | `int64` |  |  |  |
+| `spec.server.scheduling.tolerations` | [`[]KubernetesCoreV1ApiToleration`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiToleration.md) |  |  |  |
 | `spec.tls` | `KubernetesOpenBaoTls` |  |  |  |
 | `spec.tls.enabled` | `bool` |  |  |  |
 | `spec.tls.certSecretName` | `string \| valueFrom` |  |  | KubernetesCertificate (`status.outputs.secret_name`) |
@@ -227,13 +216,7 @@ spec:
 | `spec.injector.enabled` | `bool` |  |  |  |
 | `spec.injector.replicas` | `int32` |  | `1` |  |
 | `spec.injector.failurePolicy` | `string` |  | `Ignore` |  |
-| `spec.injector.resources` | `ContainerResources` |  |  |  |
-| `spec.injector.resources.limits` | `CpuMemory` |  |  |  |
-| `spec.injector.resources.limits.cpu` | `string` |  |  |  |
-| `spec.injector.resources.limits.memory` | `string` |  |  |  |
-| `spec.injector.resources.requests` | `CpuMemory` |  |  |  |
-| `spec.injector.resources.requests.cpu` | `string` |  |  |  |
-| `spec.injector.resources.requests.memory` | `string` |  |  |  |
+| `spec.injector.resources` | [`KubernetesCoreV1ApiResourceRequirements`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md) |  |  |  |
 | `spec.uiEnabled` | `bool` |  | `true` |  |
 | `spec.networkPolicyEnabled` | `bool` |  |  |  |
 | `spec.metrics` | `KubernetesOpenBaoMetrics` |  |  |  |
@@ -275,39 +258,18 @@ spec:
 | `spec.backup.objectStore.r2.credentials` | `KubernetesOpenBaoR2Credentials` | yes |  |  |
 | `spec.backup.objectStore.r2.credentials.accessKeyId` | `string \| valueFrom` | yes |  | CloudflareAccountApiToken (`status.outputs.r2_access_key_id`) |
 | `spec.backup.objectStore.r2.credentials.secretAccessKey` | `string \| valueFrom` (sensitive) | yes |  | CloudflareAccountApiToken (`status.outputs.r2_secret_access_key`) |
-| `spec.backup.workloadIdentity` | `KubernetesWorkloadIdentity` |  |  |  |
-| `spec.backup.workloadIdentity.gke` | `KubernetesWorkloadIdentityGke` |  |  |  |
-| `spec.backup.workloadIdentity.gke.serviceAccountEmail` | `string \| valueFrom` | yes |  | GcpServiceAccount (`status.outputs.email`) |
-| `spec.backup.workloadIdentity.eks` | `KubernetesWorkloadIdentityEksIrsa` |  |  |  |
-| `spec.backup.workloadIdentity.eks.roleArn` | `string \| valueFrom` | yes |  | AwsIamRole (`status.outputs.role_arn`) |
-| `spec.backup.workloadIdentity.aks` | `KubernetesWorkloadIdentityAks` |  |  |  |
-| `spec.backup.workloadIdentity.aks.clientId` | `string \| valueFrom` | yes |  | AzureUserAssignedIdentity (`status.outputs.client_id`) |
-| `spec.backup.workloadIdentity.aks.tenantId` | `string` |  |  |  |
+| `spec.backup.workloadIdentity` | [`KubernetesWorkloadIdentity`](../../../_docs/types/dev.planton.kubernetes.KubernetesWorkloadIdentity.md) |  |  |  |
 | `spec.backup.auth` | `KubernetesOpenBaoBackupAuth` |  |  |  |
 | `spec.backup.auth.mountPath` | `string` |  | `kubernetes` |  |
 | `spec.backup.auth.role` | `string` |  |  |  |
 | `spec.backup.images` | `KubernetesOpenBaoBackupImages` |  |  |  |
-| `spec.backup.images.openbao` | `ContainerImage` |  |  |  |
-| `spec.backup.images.openbao.repo` | `string` |  |  |  |
-| `spec.backup.images.openbao.tag` | `string` |  |  |  |
-| `spec.backup.images.openbao.pullSecretName` | `string` |  |  |  |
-| `spec.backup.images.rclone` | `ContainerImage` |  |  |  |
-| `spec.backup.images.rclone.repo` | `string` |  |  |  |
-| `spec.backup.images.rclone.tag` | `string` |  |  |  |
-| `spec.backup.images.rclone.pullSecretName` | `string` |  |  |  |
-| `spec.backup.resources` | `ContainerResources` |  |  |  |
-| `spec.backup.resources.limits` | `CpuMemory` |  |  |  |
-| `spec.backup.resources.limits.cpu` | `string` |  |  |  |
-| `spec.backup.resources.limits.memory` | `string` |  |  |  |
-| `spec.backup.resources.requests` | `CpuMemory` |  |  |  |
-| `spec.backup.resources.requests.cpu` | `string` |  |  |  |
-| `spec.backup.resources.requests.memory` | `string` |  |  |  |
+| `spec.backup.images.openbao` | [`ContainerImage`](../../../_docs/types/dev.planton.kubernetes.ContainerImage.md) |  |  |  |
+| `spec.backup.images.rclone` | [`ContainerImage`](../../../_docs/types/dev.planton.kubernetes.ContainerImage.md) |  |  |  |
+| `spec.backup.resources` | [`KubernetesCoreV1ApiResourceRequirements`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md) |  |  |  |
 | `spec.restore` | `KubernetesOpenBaoRestore` |  |  |  |
 | `spec.restore.snapshotKey` | `string` |  |  |  |
 | `spec.restore.latest` | `bool` |  |  |  |
-| `spec.restore.rootToken` | `KubernetesSecretKey` | yes |  |  |
-| `spec.restore.rootToken.name` | `string` |  |  |  |
-| `spec.restore.rootToken.key` | `string` |  |  |  |
+| `spec.restore.rootToken` | [`KubernetesSecretKey`](../../../_docs/types/dev.planton.kubernetes.KubernetesSecretKey.md) | yes |  |  |
 
 ## Field Details
 
@@ -321,7 +283,7 @@ resource.
 
 - references: KubernetesNamespace (`spec.name`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: KubernetesNamespace, name: <that resource's name>, fieldPath: spec.name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: KubernetesNamespace, name: <that resource's name>, fieldPath: spec.name}}
 
 ### spec.createNamespace
 
@@ -408,7 +370,7 @@ Accepts a literal name or a reference to a
 KubernetesStorageClass resource.
 
 - references: KubernetesStorageClass (`status.outputs.storage_class_name`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: KubernetesStorageClass, name: <that resource's name>, fieldPath: status.outputs.storage_class_name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: KubernetesStorageClass, name: <that resource's name>, fieldPath: status.outputs.storage_class_name}}
 
 ### spec.server.postgresql
 
@@ -439,7 +401,7 @@ current primary). Reaches the server as PGHOST.
 
 - references: KubernetesPostgres (`status.outputs.rw_service`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: KubernetesPostgres, name: <that resource's name>, fieldPath: status.outputs.rw_service}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: KubernetesPostgres, name: <that resource's name>, fieldPath: status.outputs.rw_service}}
 
 ### spec.server.postgresql.port
 
@@ -493,7 +455,7 @@ vault's namespace (see the engine's comment).
 
 - references: KubernetesPostgres (`status.outputs.password_secret.name`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: KubernetesPostgres, name: <that resource's name>, fieldPath: status.outputs.password_secret.name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: KubernetesPostgres, name: <that resource's name>, fieldPath: status.outputs.password_secret.name}}
 
 ### spec.server.postgresql.passwordSecret.secretKey
 
@@ -554,41 +516,13 @@ With `dev` only 1 is accepted (dev is one in-memory server).
 
 ### spec.server.resources
 
-`ContainerResources`
+[`KubernetesCoreV1ApiResourceRequirements`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md)
 
-CPU and memory for the server container. The chart ships no
-defaults; these are modest laboratory defaults — size real
-installs to the workload.
+Resources for the server container (cpu, memory, and any other
+resource Kubernetes takes). The chart ships no defaults; these are
+modest laboratory defaults — size real installs to the workload.
 
-### spec.server.resources.limits
-
-`CpuMemory`
-
-The resource limits for the container.
-Specify the maximum amount of CPU and memory that the container can use.
-
-### spec.server.resources.limits.cpu
-
-`string`
-
-### spec.server.resources.limits.memory
-
-`string`
-
-### spec.server.resources.requests
-
-`CpuMemory`
-
-The resource requests for the container.
-Specify the minimum amount of CPU and memory that the container is guaranteed.
-
-### spec.server.resources.requests.cpu
-
-`string`
-
-### spec.server.resources.requests.memory
-
-`string`
+Its fields are described once, on the [KubernetesCoreV1ApiResourceRequirements](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md) page.
 
 ### spec.server.auditStorage
 
@@ -620,7 +554,7 @@ Accepts a literal name or a reference to a
 KubernetesStorageClass resource.
 
 - references: KubernetesStorageClass (`status.outputs.storage_class_name`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: KubernetesStorageClass, name: <that resource's name>, fieldPath: status.outputs.storage_class_name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: KubernetesStorageClass, name: <that resource's name>, fieldPath: status.outputs.storage_class_name}}
 
 ### spec.server.audit
 
@@ -702,46 +636,13 @@ Schedule onto nodes carrying these labels.
 
 ### spec.server.scheduling.tolerations
 
-`[]WorkloadToleration`
+[`[]KubernetesCoreV1ApiToleration`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiToleration.md)
 
 Tolerations for tainted nodes.
 
-### spec.server.scheduling.tolerations[].key
+Its fields are described once, on the [[]KubernetesCoreV1ApiToleration](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiToleration.md) page.
 
-`string`
-
-Taint key to tolerate. Empty key with operator "Exists" tolerates every taint.
-
-### spec.server.scheduling.tolerations[].operator
-
-`string`
-
-How key/value match: "Equal" (default — value must match too) or "Exists"
-(key presence alone matches).
-
-- rule: Toleration operator must be either "Equal" or "Exists"
-
-### spec.server.scheduling.tolerations[].value
-
-`string`
-
-Taint value to match when operator is "Equal".
-
-### spec.server.scheduling.tolerations[].effect
-
-`string`
-
-Which taint effect is tolerated: "NoSchedule", "PreferNoSchedule", or
-"NoExecute". Empty tolerates all effects for the key.
-
-- rule: Toleration effect must be one of "NoSchedule", "PreferNoSchedule", or "NoExecute"
-
-### spec.server.scheduling.tolerations[].tolerationSeconds
-
-`int64` · optional (explicit presence)
-
-For "NoExecute" taints only: how many seconds already-running pods stay bound
-after the taint appears. Unset means tolerate forever.
+- rule: A toleration with operator Exists matches any value, so it takes no value
 
 ### spec.tls
 
@@ -783,7 +684,7 @@ without that name fails every run with an x509 error whose log line
 names the Service to add. Required when enabled.
 
 - references: KubernetesCertificate (`status.outputs.secret_name`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: KubernetesCertificate, name: <that resource's name>, fieldPath: status.outputs.secret_name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: KubernetesCertificate, name: <that resource's name>, fieldPath: status.outputs.secret_name}}
 
 ### spec.autoUnseal
 
@@ -855,7 +756,7 @@ runs in the cluster, not the project.
 
 - references: GcpProject (`status.outputs.project_id`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpProject, name: <that resource's name>, fieldPath: status.outputs.project_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpProject, name: <that resource's name>, fieldPath: status.outputs.project_id}}
 
 ### spec.autoUnseal.gcpKms.region
 
@@ -876,7 +777,7 @@ access, never placement.
 
 - references: GcpKmsKeyRing (`status.outputs.key_ring_name`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpKmsKeyRing, name: <that resource's name>, fieldPath: status.outputs.key_ring_name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpKmsKeyRing, name: <that resource's name>, fieldPath: status.outputs.key_ring_name}}
 
 ### spec.autoUnseal.gcpKms.cryptoKey
 
@@ -895,7 +796,7 @@ GcpKmsKeyIamMember resources, one per role, scoped to the key.
 
 - references: GcpKmsKey (`status.outputs.key_name`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpKmsKey, name: <that resource's name>, fieldPath: status.outputs.key_name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpKmsKey, name: <that resource's name>, fieldPath: status.outputs.key_name}}
 
 ### spec.autoUnseal.gcpKms.workloadIdentityServiceAccount
 
@@ -908,7 +809,7 @@ drops ServiceAccount annotations (chart behavior) — auto-unseal
 with workload identity needs a storage engine, not dev.
 
 - references: GcpServiceAccount (`status.outputs.email`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpServiceAccount, name: <that resource's name>, fieldPath: status.outputs.email}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpServiceAccount, name: <that resource's name>, fieldPath: status.outputs.email}}
 
 ### spec.autoUnseal.azureKeyVault
 
@@ -1051,39 +952,12 @@ missing secrets as worse than blocked deploys).
 
 ### spec.injector.resources
 
-`ContainerResources`
+[`KubernetesCoreV1ApiResourceRequirements`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md)
 
-CPU and memory for the injector container.
+Resources for the injector container (cpu, memory, and any other
+resource Kubernetes takes).
 
-### spec.injector.resources.limits
-
-`CpuMemory`
-
-The resource limits for the container.
-Specify the maximum amount of CPU and memory that the container can use.
-
-### spec.injector.resources.limits.cpu
-
-`string`
-
-### spec.injector.resources.limits.memory
-
-`string`
-
-### spec.injector.resources.requests
-
-`CpuMemory`
-
-The resource requests for the container.
-Specify the minimum amount of CPU and memory that the container is guaranteed.
-
-### spec.injector.resources.requests.cpu
-
-`string`
-
-### spec.injector.resources.requests.memory
-
-`string`
+Its fields are described once, on the [KubernetesCoreV1ApiResourceRequirements](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md) page.
 
 ### spec.uiEnabled
 
@@ -1296,7 +1170,7 @@ and jurisdiction.
 
 - references: KubernetesSeaweedFs (`status.outputs.s3_endpoint`)
 - rule: endpoint_url must be an http(s) URL (e.g. http://main-s3.object-store.svc.cluster.local:8333)
-- rule: write as {value: <literal>} or {valueFrom: {kind: KubernetesSeaweedFs, name: <that resource's name>, fieldPath: status.outputs.s3_endpoint}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: KubernetesSeaweedFs, name: <that resource's name>, fieldPath: status.outputs.s3_endpoint}}
 
 ### spec.backup.objectStore.s3.forcePathStyle
 
@@ -1369,7 +1243,7 @@ outside the catalog.
 
 - references: GcpGcsBucket (`status.outputs.bucket_name`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpGcsBucket, name: <that resource's name>, fieldPath: status.outputs.bucket_name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpGcsBucket, name: <that resource's name>, fieldPath: status.outputs.bucket_name}}
 
 ### spec.backup.objectStore.gcs.keyless
 
@@ -1400,7 +1274,7 @@ for clusters outside GKE backing up to GCS. The same two bucket
 roles apply to this account.
 
 - references: GcpServiceAccount (`status.outputs.key_base64`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpServiceAccount, name: <that resource's name>, fieldPath: status.outputs.key_base64}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpServiceAccount, name: <that resource's name>, fieldPath: status.outputs.key_base64}}
 
 ### spec.backup.objectStore.azureBlob
 
@@ -1476,7 +1350,7 @@ outside the catalog.
 
 - references: CloudflareR2Bucket (`status.outputs.bucket_name`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: CloudflareR2Bucket, name: <that resource's name>, fieldPath: status.outputs.bucket_name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: CloudflareR2Bucket, name: <that resource's name>, fieldPath: status.outputs.bucket_name}}
 
 ### spec.backup.objectStore.r2.accountId
 
@@ -1488,7 +1362,7 @@ reference to the bucket resource's `account_id` output.
 - references: CloudflareR2Bucket (`status.outputs.account_id`)
 - rule: account_id is the 32-hex-character Cloudflare account id
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: CloudflareR2Bucket, name: <that resource's name>, fieldPath: status.outputs.account_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: CloudflareR2Bucket, name: <that resource's name>, fieldPath: status.outputs.account_id}}
 
 ### spec.backup.objectStore.r2.jurisdiction
 
@@ -1502,7 +1376,7 @@ bucket resource's `jurisdiction` output it cannot drift.
 
 - references: CloudflareR2Bucket (`status.outputs.jurisdiction`)
 - rule: jurisdiction must be one of "default", "eu", "fedramp", "us" (or empty for default)
-- rule: write as {value: <literal>} or {valueFrom: {kind: CloudflareR2Bucket, name: <that resource's name>, fieldPath: status.outputs.jurisdiction}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: CloudflareR2Bucket, name: <that resource's name>, fieldPath: status.outputs.jurisdiction}}
 
 ### spec.backup.objectStore.r2.credentials
 
@@ -1523,7 +1397,7 @@ resource's `r2_access_key_id` output.
 
 - references: CloudflareAccountApiToken (`status.outputs.r2_access_key_id`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: CloudflareAccountApiToken, name: <that resource's name>, fieldPath: status.outputs.r2_access_key_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: CloudflareAccountApiToken, name: <that resource's name>, fieldPath: status.outputs.r2_access_key_id}}
 
 ### spec.backup.objectStore.r2.credentials.secretAccessKey
 
@@ -1536,89 +1410,24 @@ module materializes follows the reference on the next apply.
 
 - references: CloudflareAccountApiToken (`status.outputs.r2_secret_access_key`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: CloudflareAccountApiToken, name: <that resource's name>, fieldPath: status.outputs.r2_secret_access_key}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: CloudflareAccountApiToken, name: <that resource's name>, fieldPath: status.outputs.r2_secret_access_key}}
 
 ### spec.backup.workloadIdentity
 
-`KubernetesWorkloadIdentity`
+[`KubernetesWorkloadIdentity`](../../../_docs/types/dev.planton.kubernetes.KubernetesWorkloadIdentity.md)
 
 Keyless cloud identity for the backup job's ServiceAccount
 (`<name>-backup`, in `namespace`) — annotates it so rclone reaches
 S3 (EKS IRSA), Google Cloud Storage (GKE Workload Identity), or
 Azure Blob (AKS Workload Identity) without stored keys. Pair with
 the store's `keyless: true`. The cloud-side binding names exactly
-that ServiceAccount: on GKE a GcpGkeWorkloadIdentityBinding with
-`ksa_name` = `<name>-backup` and `ksa_namespace` = this namespace,
-one per OpenBao (a restore target is another OpenBao and needs its
-own). This is the JOB's identity; the server's identity for KMS
+that ServiceAccount: on GKE a GcpGkeWorkloadIdentityBinding whose
+`ksa_name` and `ksa_namespace` reference this resource's
+`backup_service_account_name` and `namespace` outputs, one per
+OpenBao (a restore target is another OpenBao and needs its own). This is the JOB's identity; the server's identity for KMS
 auto-unseal is declared on `auto_unseal` and `service_account`.
 
-### spec.backup.workloadIdentity.gke
-
-`KubernetesWorkloadIdentityGke`
-
-GKE Workload Identity: annotate the ServiceAccount with a GCP service account email.
-
-### spec.backup.workloadIdentity.gke.serviceAccountEmail
-
-`string | valueFrom` · required
-
-GCP service account email, e.g. "dns-manager@my-project.iam.gserviceaccount.com".
-Applied as the `iam.gke.io/gcp-service-account` annotation. Accepts a literal
-email or a reference to a GcpServiceAccount resource's output.
-
-- references: GcpServiceAccount (`status.outputs.email`)
-- rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpServiceAccount, name: <that resource's name>, fieldPath: status.outputs.email}} -- a bare string does not parse
-
-### spec.backup.workloadIdentity.eks
-
-`KubernetesWorkloadIdentityEksIrsa`
-
-EKS IRSA: annotate the ServiceAccount with an AWS IAM role ARN.
-
-### spec.backup.workloadIdentity.eks.roleArn
-
-`string | valueFrom` · required
-
-AWS IAM role ARN, e.g. "arn:aws:iam::123456789012:role/dns-manager".
-Applied as the `eks.amazonaws.com/role-arn` annotation. Accepts a literal ARN
-or a reference to an AwsIamRole resource's output.
-
-- references: AwsIamRole (`status.outputs.role_arn`)
-- rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsIamRole, name: <that resource's name>, fieldPath: status.outputs.role_arn}} -- a bare string does not parse
-
-### spec.backup.workloadIdentity.aks
-
-`KubernetesWorkloadIdentityAks`
-
-Azure AD Workload Identity: annotate the ServiceAccount with an Entra application
-(or user-assigned managed identity) client ID.
-
-### spec.backup.workloadIdentity.aks.clientId
-
-`string | valueFrom` · required
-
-Client ID (GUID) of the user-assigned managed identity or Entra application.
-Applied as the `azure.workload.identity/client-id` annotation. Accepts a literal
-GUID or a reference to an AzureUserAssignedIdentity resource's output.
-
-- references: AzureUserAssignedIdentity (`status.outputs.client_id`)
-- rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureUserAssignedIdentity, name: <that resource's name>, fieldPath: status.outputs.client_id}} -- a bare string does not parse
-
-### spec.backup.workloadIdentity.aks.tenantId
-
-`string` · optional (explicit presence)
-
-Entra tenant ID (GUID). Optional: only needed for cross-tenant scenarios; when
-omitted the azure-workload-identity webhook uses its default tenant. Applied as
-the `azure.workload.identity/tenant-id` annotation when set. A secret store that
-signs in as this ServiceAccount then leaves its own tenant empty: external-secrets
-refuses a tenant named on both the store and the ServiceAccount.
-
-- rule: {"string":{"uuid":true}}
+Its fields are described once, on the [KubernetesWorkloadIdentity](../../../_docs/types/dev.planton.kubernetes.KubernetesWorkloadIdentity.md) page.
 
 ### spec.backup.auth
 
@@ -1658,92 +1467,33 @@ the module's pinned tag.
 
 ### spec.backup.images.openbao
 
-`ContainerImage`
+[`ContainerImage`](../../../_docs/types/dev.planton.kubernetes.ContainerImage.md)
 
 The `bao` CLI container (takes and installs snapshots). Unset = the
 server's own image at the chart's pinned tag; override only for a
 mirror, and keep the tag equal to the server's.
 
-### spec.backup.images.openbao.repo
-
-`string`
-
-The repository of the image (e.g., "gcr.io/project/image").
-
-### spec.backup.images.openbao.tag
-
-`string`
-
-The tag of the image (e.g., "latest" or "1.0.0").
-
-### spec.backup.images.openbao.pullSecretName
-
-`string`
-
-The name of the image pull secret for private image repositories.
+Its fields are described once, on the [ContainerImage](../../../_docs/types/dev.planton.kubernetes.ContainerImage.md) page.
 
 ### spec.backup.images.rclone
 
-`ContainerImage`
+[`ContainerImage`](../../../_docs/types/dev.planton.kubernetes.ContainerImage.md)
 
 The rclone container (moves snapshots to and from the store). Unset
 = the official `rclone/rclone` image at the module's pinned tag.
 
-### spec.backup.images.rclone.repo
-
-`string`
-
-The repository of the image (e.g., "gcr.io/project/image").
-
-### spec.backup.images.rclone.tag
-
-`string`
-
-The tag of the image (e.g., "latest" or "1.0.0").
-
-### spec.backup.images.rclone.pullSecretName
-
-`string`
-
-The name of the image pull secret for private image repositories.
+Its fields are described once, on the [ContainerImage](../../../_docs/types/dev.planton.kubernetes.ContainerImage.md) page.
 
 ### spec.backup.resources
 
-`ContainerResources`
+[`KubernetesCoreV1ApiResourceRequirements`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md)
 
-CPU and memory for the job's containers. A snapshot streams to a
+Resources for the job's containers (cpu, memory, and any other
+resource Kubernetes takes). A snapshot streams to a
 scratch volume, so memory does not scale with vault size; these
 laboratory defaults suit vaults up to a few hundred megabytes.
 
-### spec.backup.resources.limits
-
-`CpuMemory`
-
-The resource limits for the container.
-Specify the maximum amount of CPU and memory that the container can use.
-
-### spec.backup.resources.limits.cpu
-
-`string`
-
-### spec.backup.resources.limits.memory
-
-`string`
-
-### spec.backup.resources.requests
-
-`CpuMemory`
-
-The resource requests for the container.
-Specify the minimum amount of CPU and memory that the container is guaranteed.
-
-### spec.backup.resources.requests.cpu
-
-`string`
-
-### spec.backup.resources.requests.memory
-
-`string`
+Its fields are described once, on the [KubernetesCoreV1ApiResourceRequirements](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md) page.
 
 ### spec.restore
 
@@ -1822,7 +1572,7 @@ rehearsal) names a `snapshot_key` from the store's listing instead.
 
 ### spec.restore.rootToken
 
-`KubernetesSecretKey` · required
+[`KubernetesSecretKey`](../../../_docs/types/dev.planton.kubernetes.KubernetesSecretKey.md) · required
 
 The Secret holding the TARGET's initial root token — the one
 `bao operator init` prints on the fresh cluster. Create it after
@@ -1833,20 +1583,10 @@ wait for your one step, not a failure. Delete the Secret once the
 restore completes: the token stops existing when the source's
 state lands.
 
+Its fields are described once, on the [KubernetesSecretKey](../../../_docs/types/dev.planton.kubernetes.KubernetesSecretKey.md) page.
+
 - rule: root_token names a Secret and the key inside it that holds the fresh cluster's initial root token — set both name and key
 - rule: {"required":true}
-
-### spec.restore.rootToken.name
-
-`string`
-
-The name of the Kubernetes Secret.
-
-### spec.restore.rootToken.key
-
-`string`
-
-The key within the Kubernetes Secret.
 
 ## Validation Rules
 
@@ -1904,6 +1644,17 @@ Fields that can point at another resource's outputs:
 | `spec.backup.workloadIdentity.gke.serviceAccountEmail` | GcpServiceAccount | `status.outputs.email` |
 | `spec.backup.workloadIdentity.eks.roleArn` | AwsIamRole | `status.outputs.role_arn` |
 | `spec.backup.workloadIdentity.aks.clientId` | AzureUserAssignedIdentity | `status.outputs.client_id` |
+
+## Referenced By
+
+Fields on other kinds that can point at this resource:
+
+| Kind | Field | Reads |
+|---|---|---|
+| GcpGkeWorkloadIdentityBinding | `spec.ksaNamespace` | `status.outputs.namespace` |
+| GcpGkeWorkloadIdentityBinding | `spec.ksaName` | `status.outputs.backup_service_account_name` |
+| GcpGkeWorkloadIdentityBinding | `spec.ksaName` | `status.outputs.service_account_name` |
+| KubernetesMongodb | `spec.vault.endpointURL` | `status.outputs.api_endpoint` |
 
 ## See Also
 

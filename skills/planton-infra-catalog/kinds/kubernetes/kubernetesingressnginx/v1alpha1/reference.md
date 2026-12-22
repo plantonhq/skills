@@ -145,13 +145,7 @@ spec:
 | `spec.autoscaling.maxReplicas` | `int32` |  | `11` |  |
 | `spec.autoscaling.targetCpuUtilizationPercent` | `int32` |  | `50` |  |
 | `spec.autoscaling.targetMemoryUtilizationPercent` | `int32` |  | `50` |  |
-| `spec.resources` | `ContainerResources` |  |  |  |
-| `spec.resources.limits` | `CpuMemory` |  |  |  |
-| `spec.resources.limits.cpu` | `string` |  |  |  |
-| `spec.resources.limits.memory` | `string` |  |  |  |
-| `spec.resources.requests` | `CpuMemory` |  |  |  |
-| `spec.resources.requests.cpu` | `string` |  |  |  |
-| `spec.resources.requests.memory` | `string` |  |  |  |
+| `spec.resources` | [`KubernetesCoreV1ApiResourceRequirements`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md) |  |  |  |
 | `spec.service` | `KubernetesIngressNginxService` |  |  |  |
 | `spec.service.type` | `enum` |  | `load_balancer` |  |
 | `spec.service.annotations` | `map<string, string>` |  |  |  |
@@ -177,13 +171,7 @@ spec:
 | `spec.defaultBackend.enabled` | `bool` |  |  |  |
 | `spec.defaultBackend.replicas` | `int32` |  | `1` |  |
 | `spec.defaultBackend.image` | `string` |  |  |  |
-| `spec.defaultBackend.resources` | `ContainerResources` |  |  |  |
-| `spec.defaultBackend.resources.limits` | `CpuMemory` |  |  |  |
-| `spec.defaultBackend.resources.limits.cpu` | `string` |  |  |  |
-| `spec.defaultBackend.resources.limits.memory` | `string` |  |  |  |
-| `spec.defaultBackend.resources.requests` | `CpuMemory` |  |  |  |
-| `spec.defaultBackend.resources.requests.cpu` | `string` |  |  |  |
-| `spec.defaultBackend.resources.requests.memory` | `string` |  |  |  |
+| `spec.defaultBackend.resources` | [`KubernetesCoreV1ApiResourceRequirements`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md) |  |  |  |
 | `spec.admissionWebhooks` | `KubernetesIngressNginxAdmissionWebhooks` |  |  |  |
 | `spec.admissionWebhooks.enabled` | `bool` |  | `true` |  |
 | `spec.admissionWebhooks.failurePolicy` | `enum` |  | `fail` |  |
@@ -196,12 +184,7 @@ spec:
 | `spec.tcpServices` | `map<string, string>` |  |  |  |
 | `spec.udpServices` | `map<string, string>` |  |  |  |
 | `spec.nodeSelector` | `map<string, string>` |  |  |  |
-| `spec.tolerations` | `[]WorkloadToleration` |  |  |  |
-| `spec.tolerations[].key` | `string` |  |  |  |
-| `spec.tolerations[].operator` | `string` |  |  |  |
-| `spec.tolerations[].value` | `string` |  |  |  |
-| `spec.tolerations[].effect` | `string` |  |  |  |
-| `spec.tolerations[].tolerationSeconds` | `int64` |  |  |  |
+| `spec.tolerations` | [`[]KubernetesCoreV1ApiToleration`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiToleration.md) |  |  |  |
 | `spec.priorityClassName` | `string` |  |  |  |
 | `spec.imageRegistry` | `string` |  |  |  |
 | `spec.helmValues` | `string` |  |  |  |
@@ -219,7 +202,7 @@ reference to a KubernetesNamespace resource.
 
 - references: KubernetesNamespace (`spec.name`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: KubernetesNamespace, name: <that resource's name>, fieldPath: spec.name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: KubernetesNamespace, name: <that resource's name>, fieldPath: spec.name}}
 
 ### spec.createNamespace
 
@@ -360,42 +343,15 @@ Target average memory utilization percentage. Chart default: 50.
 
 ### spec.resources
 
-`ContainerResources`
+[`KubernetesCoreV1ApiResourceRequirements`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md)
 
-Controller container CPU/memory requests and limits. Chart default:
+Controller container requests and limits: cpu, memory, or any
+resource Kubernetes takes (e.g. ephemeral-storage). Chart default:
 requests cpu=100m memory=90Mi, no limits (upstream recommends leaving
 CPU unlimited — throttling an entry point converts load spikes into
 cluster-wide latency).
 
-### spec.resources.limits
-
-`CpuMemory`
-
-The resource limits for the container.
-Specify the maximum amount of CPU and memory that the container can use.
-
-### spec.resources.limits.cpu
-
-`string`
-
-### spec.resources.limits.memory
-
-`string`
-
-### spec.resources.requests
-
-`CpuMemory`
-
-The resource requests for the container.
-Specify the minimum amount of CPU and memory that the container is guaranteed.
-
-### spec.resources.requests.cpu
-
-`string`
-
-### spec.resources.requests.memory
-
-`string`
+Its fields are described once, on the [KubernetesCoreV1ApiResourceRequirements](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md) page.
 
 ### spec.service
 
@@ -616,7 +572,7 @@ output for an auto-renewed default.
 
 - references: KubernetesCertificate (`status.outputs.secret_name`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: KubernetesCertificate, name: <that resource's name>, fieldPath: status.outputs.secret_name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: KubernetesCertificate, name: <that resource's name>, fieldPath: status.outputs.secret_name}}
 
 ### spec.defaultTlsCertificate.namespace
 
@@ -658,39 +614,12 @@ Empty = the chart's registry.k8s.io/defaultbackend-amd64 image.
 
 ### spec.defaultBackend.resources
 
-`ContainerResources`
+[`KubernetesCoreV1ApiResourceRequirements`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md)
 
-Default backend container CPU/memory requests and limits.
+Default backend container requests and limits: cpu, memory, or any
+resource Kubernetes takes (e.g. ephemeral-storage).
 
-### spec.defaultBackend.resources.limits
-
-`CpuMemory`
-
-The resource limits for the container.
-Specify the maximum amount of CPU and memory that the container can use.
-
-### spec.defaultBackend.resources.limits.cpu
-
-`string`
-
-### spec.defaultBackend.resources.limits.memory
-
-`string`
-
-### spec.defaultBackend.resources.requests
-
-`CpuMemory`
-
-The resource requests for the container.
-Specify the minimum amount of CPU and memory that the container is guaranteed.
-
-### spec.defaultBackend.resources.requests.cpu
-
-`string`
-
-### spec.defaultBackend.resources.requests.memory
-
-`string`
+Its fields are described once, on the [KubernetesCoreV1ApiResourceRequirements](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md) page.
 
 ### spec.admissionWebhooks
 
@@ -801,47 +730,14 @@ Node selector for controller pods. Chart default:
 
 ### spec.tolerations
 
-`[]WorkloadToleration`
+[`[]KubernetesCoreV1ApiToleration`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiToleration.md)
 
 Tolerations for controller pods (e.g. a dedicated ingress node pool's
 taint).
 
-### spec.tolerations[].key
+Its fields are described once, on the [[]KubernetesCoreV1ApiToleration](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiToleration.md) page.
 
-`string`
-
-Taint key to tolerate. Empty key with operator "Exists" tolerates every taint.
-
-### spec.tolerations[].operator
-
-`string`
-
-How key/value match: "Equal" (default — value must match too) or "Exists"
-(key presence alone matches).
-
-- rule: Toleration operator must be either "Equal" or "Exists"
-
-### spec.tolerations[].value
-
-`string`
-
-Taint value to match when operator is "Equal".
-
-### spec.tolerations[].effect
-
-`string`
-
-Which taint effect is tolerated: "NoSchedule", "PreferNoSchedule", or
-"NoExecute". Empty tolerates all effects for the key.
-
-- rule: Toleration effect must be one of "NoSchedule", "PreferNoSchedule", or "NoExecute"
-
-### spec.tolerations[].tolerationSeconds
-
-`int64` · optional (explicit presence)
-
-For "NoExecute" taints only: how many seconds already-running pods stay bound
-after the taint appears. Unset means tolerate forever.
+- rule: A toleration with operator Exists matches any value, so it takes no value
 
 ### spec.priorityClassName
 

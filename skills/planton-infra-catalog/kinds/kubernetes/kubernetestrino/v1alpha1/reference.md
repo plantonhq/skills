@@ -189,21 +189,10 @@ spec:
 | `spec.coordinator.maxQueryMemoryPerNode` | `string` |  | `1GB` |  |
 | `spec.coordinator.heapHeadroomPerNode` | `string` |  |  |  |
 | `spec.coordinator.includeInScheduling` | `bool` |  |  |  |
-| `spec.coordinator.resources` | `ContainerResources` |  |  |  |
-| `spec.coordinator.resources.limits` | `CpuMemory` |  |  |  |
-| `spec.coordinator.resources.limits.cpu` | `string` |  |  |  |
-| `spec.coordinator.resources.limits.memory` | `string` |  |  |  |
-| `spec.coordinator.resources.requests` | `CpuMemory` |  |  |  |
-| `spec.coordinator.resources.requests.cpu` | `string` |  |  |  |
-| `spec.coordinator.resources.requests.memory` | `string` |  |  |  |
+| `spec.coordinator.resources` | [`KubernetesCoreV1ApiResourceRequirements`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md) |  |  |  |
 | `spec.coordinator.scheduling` | `KubernetesTrinoScheduling` |  |  |  |
 | `spec.coordinator.scheduling.nodeSelector` | `map<string, string>` |  |  |  |
-| `spec.coordinator.scheduling.tolerations` | `[]WorkloadToleration` |  |  |  |
-| `spec.coordinator.scheduling.tolerations[].key` | `string` |  |  |  |
-| `spec.coordinator.scheduling.tolerations[].operator` | `string` |  |  |  |
-| `spec.coordinator.scheduling.tolerations[].value` | `string` |  |  |  |
-| `spec.coordinator.scheduling.tolerations[].effect` | `string` |  |  |  |
-| `spec.coordinator.scheduling.tolerations[].tolerationSeconds` | `int64` |  |  |  |
+| `spec.coordinator.scheduling.tolerations` | [`[]KubernetesCoreV1ApiToleration`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiToleration.md) |  |  |  |
 | `spec.workers` | `KubernetesTrinoWorkers` |  |  |  |
 | `spec.workers.replicas` | `int32` |  | `2` |  |
 | `spec.workers.jvm` | `KubernetesTrinoJvm` |  |  |  |
@@ -211,21 +200,10 @@ spec:
 | `spec.workers.jvm.maxHeapPercent` | `int32` |  |  |  |
 | `spec.workers.maxQueryMemoryPerNode` | `string` |  | `1GB` |  |
 | `spec.workers.heapHeadroomPerNode` | `string` |  |  |  |
-| `spec.workers.resources` | `ContainerResources` |  |  |  |
-| `spec.workers.resources.limits` | `CpuMemory` |  |  |  |
-| `spec.workers.resources.limits.cpu` | `string` |  |  |  |
-| `spec.workers.resources.limits.memory` | `string` |  |  |  |
-| `spec.workers.resources.requests` | `CpuMemory` |  |  |  |
-| `spec.workers.resources.requests.cpu` | `string` |  |  |  |
-| `spec.workers.resources.requests.memory` | `string` |  |  |  |
+| `spec.workers.resources` | [`KubernetesCoreV1ApiResourceRequirements`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md) |  |  |  |
 | `spec.workers.scheduling` | `KubernetesTrinoScheduling` |  |  |  |
 | `spec.workers.scheduling.nodeSelector` | `map<string, string>` |  |  |  |
-| `spec.workers.scheduling.tolerations` | `[]WorkloadToleration` |  |  |  |
-| `spec.workers.scheduling.tolerations[].key` | `string` |  |  |  |
-| `spec.workers.scheduling.tolerations[].operator` | `string` |  |  |  |
-| `spec.workers.scheduling.tolerations[].value` | `string` |  |  |  |
-| `spec.workers.scheduling.tolerations[].effect` | `string` |  |  |  |
-| `spec.workers.scheduling.tolerations[].tolerationSeconds` | `int64` |  |  |  |
+| `spec.workers.scheduling.tolerations` | [`[]KubernetesCoreV1ApiToleration`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiToleration.md) |  |  |  |
 | `spec.workers.gracefulShutdown` | `KubernetesTrinoGracefulShutdown` |  |  |  |
 | `spec.workers.gracefulShutdown.enabled` | `bool` |  |  |  |
 | `spec.workers.gracefulShutdown.gracePeriodSeconds` | `int32` |  | `120` |  |
@@ -310,7 +288,7 @@ reference to a KubernetesNamespace resource.
 
 - references: KubernetesNamespace (`spec.name`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: KubernetesNamespace, name: <that resource's name>, fieldPath: spec.name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: KubernetesNamespace, name: <that resource's name>, fieldPath: spec.name}}
 
 ### spec.createNamespace
 
@@ -453,43 +431,16 @@ stay dedicated to planning and scheduling.
 
 ### spec.coordinator.resources
 
-`ContainerResources`
+[`KubernetesCoreV1ApiResourceRequirements`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md)
 
-CPU/memory for the coordinator container. Empty = no requests
-(fine for dev; size for production). KNOW THIS: the chart's JVM
+Resources for the coordinator container (cpu, memory, or any
+other resource Kubernetes takes). Empty = no requests (fine for
+dev; size for production). KNOW THIS: the chart's JVM
 default is an 8G max heap — when setting container limits,
 either size them above the heap or switch to
 `jvm.max_heap_percent` so the heap follows the limit.
 
-### spec.coordinator.resources.limits
-
-`CpuMemory`
-
-The resource limits for the container.
-Specify the maximum amount of CPU and memory that the container can use.
-
-### spec.coordinator.resources.limits.cpu
-
-`string`
-
-### spec.coordinator.resources.limits.memory
-
-`string`
-
-### spec.coordinator.resources.requests
-
-`CpuMemory`
-
-The resource requests for the container.
-Specify the minimum amount of CPU and memory that the container is guaranteed.
-
-### spec.coordinator.resources.requests.cpu
-
-`string`
-
-### spec.coordinator.resources.requests.memory
-
-`string`
+Its fields are described once, on the [KubernetesCoreV1ApiResourceRequirements](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md) page.
 
 ### spec.coordinator.scheduling
 
@@ -505,46 +456,13 @@ Node selector.
 
 ### spec.coordinator.scheduling.tolerations
 
-`[]WorkloadToleration`
+[`[]KubernetesCoreV1ApiToleration`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiToleration.md)
 
 Tolerations.
 
-### spec.coordinator.scheduling.tolerations[].key
+Its fields are described once, on the [[]KubernetesCoreV1ApiToleration](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiToleration.md) page.
 
-`string`
-
-Taint key to tolerate. Empty key with operator "Exists" tolerates every taint.
-
-### spec.coordinator.scheduling.tolerations[].operator
-
-`string`
-
-How key/value match: "Equal" (default — value must match too) or "Exists"
-(key presence alone matches).
-
-- rule: Toleration operator must be either "Equal" or "Exists"
-
-### spec.coordinator.scheduling.tolerations[].value
-
-`string`
-
-Taint value to match when operator is "Equal".
-
-### spec.coordinator.scheduling.tolerations[].effect
-
-`string`
-
-Which taint effect is tolerated: "NoSchedule", "PreferNoSchedule", or
-"NoExecute". Empty tolerates all effects for the key.
-
-- rule: Toleration effect must be one of "NoSchedule", "PreferNoSchedule", or "NoExecute"
-
-### spec.coordinator.scheduling.tolerations[].tolerationSeconds
-
-`int64` · optional (explicit presence)
-
-For "NoExecute" taints only: how many seconds already-running pods stay bound
-after the taint appears. Unset means tolerate forever.
+- rule: A toleration with operator Exists matches any value, so it takes no value
 
 ### spec.workers
 
@@ -614,40 +532,13 @@ default.
 
 ### spec.workers.resources
 
-`ContainerResources`
+[`KubernetesCoreV1ApiResourceRequirements`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md)
 
-CPU/memory per worker container. Empty = no requests. The same
+Resources per worker container (cpu, memory, or any other
+resource Kubernetes takes). Empty = no requests. The same
 heap-vs-limit rule as the coordinator applies.
 
-### spec.workers.resources.limits
-
-`CpuMemory`
-
-The resource limits for the container.
-Specify the maximum amount of CPU and memory that the container can use.
-
-### spec.workers.resources.limits.cpu
-
-`string`
-
-### spec.workers.resources.limits.memory
-
-`string`
-
-### spec.workers.resources.requests
-
-`CpuMemory`
-
-The resource requests for the container.
-Specify the minimum amount of CPU and memory that the container is guaranteed.
-
-### spec.workers.resources.requests.cpu
-
-`string`
-
-### spec.workers.resources.requests.memory
-
-`string`
+Its fields are described once, on the [KubernetesCoreV1ApiResourceRequirements](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md) page.
 
 ### spec.workers.scheduling
 
@@ -663,46 +554,13 @@ Node selector.
 
 ### spec.workers.scheduling.tolerations
 
-`[]WorkloadToleration`
+[`[]KubernetesCoreV1ApiToleration`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiToleration.md)
 
 Tolerations.
 
-### spec.workers.scheduling.tolerations[].key
+Its fields are described once, on the [[]KubernetesCoreV1ApiToleration](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiToleration.md) page.
 
-`string`
-
-Taint key to tolerate. Empty key with operator "Exists" tolerates every taint.
-
-### spec.workers.scheduling.tolerations[].operator
-
-`string`
-
-How key/value match: "Equal" (default — value must match too) or "Exists"
-(key presence alone matches).
-
-- rule: Toleration operator must be either "Equal" or "Exists"
-
-### spec.workers.scheduling.tolerations[].value
-
-`string`
-
-Taint value to match when operator is "Equal".
-
-### spec.workers.scheduling.tolerations[].effect
-
-`string`
-
-Which taint effect is tolerated: "NoSchedule", "PreferNoSchedule", or
-"NoExecute". Empty tolerates all effects for the key.
-
-- rule: Toleration effect must be one of "NoSchedule", "PreferNoSchedule", or "NoExecute"
-
-### spec.workers.scheduling.tolerations[].tolerationSeconds
-
-`int64` · optional (explicit presence)
-
-For "NoExecute" taints only: how many seconds already-running pods stay bound
-after the taint appears. Unset means tolerate forever.
+- rule: A toleration with operator Exists matches any value, so it takes no value
 
 ### spec.workers.gracefulShutdown
 
@@ -994,7 +852,7 @@ resource's read-write Service.
 
 - references: KubernetesPostgres (`status.outputs.rw_service`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: KubernetesPostgres, name: <that resource's name>, fieldPath: status.outputs.rw_service}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: KubernetesPostgres, name: <that resource's name>, fieldPath: status.outputs.rw_service}}
 
 ### spec.catalogs.postgres[].port
 
@@ -1044,7 +902,7 @@ Same-namespace constraint applies.
 
 - references: KubernetesPostgres (`status.outputs.password_secret.name`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: KubernetesPostgres, name: <that resource's name>, fieldPath: status.outputs.password_secret.name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: KubernetesPostgres, name: <that resource's name>, fieldPath: status.outputs.password_secret.name}}
 
 ### spec.catalogs.postgres[].passwordSecret.secretKey
 
@@ -1088,7 +946,7 @@ resource's client Service.
 
 - references: KubernetesMysql (`status.outputs.primary_service`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: KubernetesMysql, name: <that resource's name>, fieldPath: status.outputs.primary_service}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: KubernetesMysql, name: <that resource's name>, fieldPath: status.outputs.primary_service}}
 
 ### spec.catalogs.mysql[].port
 
@@ -1128,7 +986,7 @@ applies.
 
 - references: KubernetesMysql (`status.outputs.root_password_secret.name`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: KubernetesMysql, name: <that resource's name>, fieldPath: status.outputs.root_password_secret.name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: KubernetesMysql, name: <that resource's name>, fieldPath: status.outputs.root_password_secret.name}}
 
 ### spec.catalogs.mysql[].passwordSecret.secretKey
 

@@ -89,20 +89,13 @@ spec:
   jobManager:
     replicas: 2
     resources:
-      requests:
-        cpu: "1"
-        memory: 2Gi
-      limits:
-        cpu: "1"
-        memory: 2Gi
+      cpu: 1
+      memory: 2Gi
   taskManager:
     resources:
-      requests:
-        cpu: "1"
-        memory: 2Gi
-      limits:
-        cpu: "2"
-        memory: 4Gi
+      cpu: 1
+      memory: 4Gi
+      ephemeralStorage: 1Gi
   flinkConfiguration:
     taskmanager.numberOfTaskSlots: "2"
     restart-strategy.type: exponential-delay
@@ -157,22 +150,16 @@ spec:
 | `spec.job.allowNonRestoredState` | `bool` |  |  |  |
 | `spec.job.savepointTriggerNonce` | `int64` |  |  |  |
 | `spec.jobManager` | `KubernetesFlinkDeploymentJobManager` |  |  |  |
-| `spec.jobManager.resources` | `ContainerResources` |  |  |  |
-| `spec.jobManager.resources.limits` | `CpuMemory` |  |  |  |
-| `spec.jobManager.resources.limits.cpu` | `string` |  |  |  |
-| `spec.jobManager.resources.limits.memory` | `string` |  |  |  |
-| `spec.jobManager.resources.requests` | `CpuMemory` |  |  |  |
-| `spec.jobManager.resources.requests.cpu` | `string` |  |  |  |
-| `spec.jobManager.resources.requests.memory` | `string` |  |  |  |
+| `spec.jobManager.resources` | `KubernetesFlinkDeploymentResource` |  |  |  |
+| `spec.jobManager.resources.cpu` | `double` |  | `1` |  |
+| `spec.jobManager.resources.memory` | `string` |  | `2Gi` |  |
+| `spec.jobManager.resources.ephemeralStorage` | `string` |  |  |  |
 | `spec.jobManager.replicas` | `int32` |  | `1` |  |
 | `spec.taskManager` | `KubernetesFlinkDeploymentTaskManager` |  |  |  |
-| `spec.taskManager.resources` | `ContainerResources` |  |  |  |
-| `spec.taskManager.resources.limits` | `CpuMemory` |  |  |  |
-| `spec.taskManager.resources.limits.cpu` | `string` |  |  |  |
-| `spec.taskManager.resources.limits.memory` | `string` |  |  |  |
-| `spec.taskManager.resources.requests` | `CpuMemory` |  |  |  |
-| `spec.taskManager.resources.requests.cpu` | `string` |  |  |  |
-| `spec.taskManager.resources.requests.memory` | `string` |  |  |  |
+| `spec.taskManager.resources` | `KubernetesFlinkDeploymentResource` |  |  |  |
+| `spec.taskManager.resources.cpu` | `double` |  | `1` |  |
+| `spec.taskManager.resources.memory` | `string` |  | `2Gi` |  |
+| `spec.taskManager.resources.ephemeralStorage` | `string` |  |  |  |
 | `spec.taskManager.replicas` | `int32` |  |  |  |
 | `spec.flinkConfiguration` | `map<string, string>` |  |  |  |
 | `spec.state` | `KubernetesFlinkDeploymentState` |  |  |  |
@@ -197,12 +184,7 @@ spec:
 | `spec.imagePullSecrets` | `[]string` |  |  |  |
 | `spec.scheduling` | `KubernetesFlinkDeploymentScheduling` |  |  |  |
 | `spec.scheduling.nodeSelector` | `map<string, string>` |  |  |  |
-| `spec.scheduling.tolerations` | `[]WorkloadToleration` |  |  |  |
-| `spec.scheduling.tolerations[].key` | `string` |  |  |  |
-| `spec.scheduling.tolerations[].operator` | `string` |  |  |  |
-| `spec.scheduling.tolerations[].value` | `string` |  |  |  |
-| `spec.scheduling.tolerations[].effect` | `string` |  |  |  |
-| `spec.scheduling.tolerations[].tolerationSeconds` | `int64` |  |  |  |
+| `spec.scheduling.tolerations` | [`[]KubernetesCoreV1ApiToleration`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiToleration.md) |  |  |  |
 | `spec.scheduling.priorityClassName` | `string` |  |  |  |
 | `spec.restartNonce` | `int64` |  |  |  |
 
@@ -221,7 +203,7 @@ credentials or replicate the Secret.
 
 - references: KubernetesNamespace (`spec.name`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: KubernetesNamespace, name: <that resource's name>, fieldPath: spec.name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: KubernetesNamespace, name: <that resource's name>, fieldPath: spec.name}}
 
 ### spec.createNamespace
 
@@ -361,41 +343,38 @@ validator).
 
 ### spec.jobManager.resources
 
-`ContainerResources`
+`KubernetesFlinkDeploymentResource`
 
-CPU and memory for the JobManager. Empty = 1 CPU / 2Gi (the
-upstream example sizing). Flink derives its JVM sizing from the
-container memory — resize instead of tuning JVM flags.
+The JobManager pod's size, in Flink's own resource terms. Empty =
+1 CPU / 2Gi (the upstream example sizing). Flink derives its JVM
+sizing from the memory — resize instead of tuning JVM flags.
 
-### spec.jobManager.resources.limits
+### spec.jobManager.resources.cpu
 
-`CpuMemory`
+`double` · optional (explicit presence)
 
-The resource limits for the container.
-Specify the maximum amount of CPU and memory that the container can use.
+CPU cores for each pod, as a number (0.5 = half a core, 2 = two
+cores). Empty = 1.
 
-### spec.jobManager.resources.limits.cpu
+- default: `1`
+- rule: {"double":{"gt":0}}
 
-`string`
+### spec.jobManager.resources.memory
 
-### spec.jobManager.resources.limits.memory
+`string` · optional (explicit presence)
 
-`string`
+Memory for each pod: a Kubernetes quantity ("2Gi", "1536Mi") or a
+Flink memory size ("2048m", "2g"). Empty = "2Gi". Flink sizes its
+JVM and memory pools from it.
 
-### spec.jobManager.resources.requests
+- default: `2Gi`
 
-`CpuMemory`
-
-The resource requests for the container.
-Specify the minimum amount of CPU and memory that the container is guaranteed.
-
-### spec.jobManager.resources.requests.cpu
+### spec.jobManager.resources.ephemeralStorage
 
 `string`
 
-### spec.jobManager.resources.requests.memory
-
-`string`
+Ephemeral storage for each pod: a Kubernetes quantity ("10Gi") or a
+Flink memory size ("10g"). Empty = none requested.
 
 ### spec.jobManager.replicas
 
@@ -419,41 +398,38 @@ job in a scheduling wait, not an error.
 
 ### spec.taskManager.resources
 
-`ContainerResources`
+`KubernetesFlinkDeploymentResource`
 
-CPU and memory for each TaskManager. Empty = 1 CPU / 2Gi. Flink
-derives managed/network memory from the container memory —
-resize instead of tuning JVM flags.
+Each TaskManager pod's size, in Flink's own resource terms. Empty
+= 1 CPU / 2Gi. Flink derives managed/network memory from the
+memory — resize instead of tuning JVM flags.
 
-### spec.taskManager.resources.limits
+### spec.taskManager.resources.cpu
 
-`CpuMemory`
+`double` · optional (explicit presence)
 
-The resource limits for the container.
-Specify the maximum amount of CPU and memory that the container can use.
+CPU cores for each pod, as a number (0.5 = half a core, 2 = two
+cores). Empty = 1.
 
-### spec.taskManager.resources.limits.cpu
+- default: `1`
+- rule: {"double":{"gt":0}}
 
-`string`
+### spec.taskManager.resources.memory
 
-### spec.taskManager.resources.limits.memory
+`string` · optional (explicit presence)
 
-`string`
+Memory for each pod: a Kubernetes quantity ("2Gi", "1536Mi") or a
+Flink memory size ("2048m", "2g"). Empty = "2Gi". Flink sizes its
+JVM and memory pools from it.
 
-### spec.taskManager.resources.requests
+- default: `2Gi`
 
-`CpuMemory`
-
-The resource requests for the container.
-Specify the minimum amount of CPU and memory that the container is guaranteed.
-
-### spec.taskManager.resources.requests.cpu
+### spec.taskManager.resources.ephemeralStorage
 
 `string`
 
-### spec.taskManager.resources.requests.memory
-
-`string`
+Ephemeral storage for each pod: a Kubernetes quantity ("10Gi") or a
+Flink memory size ("10g"). Empty = none requested.
 
 ### spec.taskManager.replicas
 
@@ -549,7 +525,7 @@ in-cluster S3 endpoint).
 
 - references: KubernetesSeaweedFs (`status.outputs.s3_endpoint`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: KubernetesSeaweedFs, name: <that resource's name>, fieldPath: status.outputs.s3_endpoint}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: KubernetesSeaweedFs, name: <that resource's name>, fieldPath: status.outputs.s3_endpoint}}
 
 ### spec.state.s3.pathStyleAccess
 
@@ -579,7 +555,7 @@ KubernetesSeaweedFs resource (its S3 credentials Secret).
 
 - references: KubernetesSeaweedFs (`status.outputs.s3_credentials_secret_name`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: KubernetesSeaweedFs, name: <that resource's name>, fieldPath: status.outputs.s3_credentials_secret_name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: KubernetesSeaweedFs, name: <that resource's name>, fieldPath: status.outputs.s3_credentials_secret_name}}
 
 ### spec.state.s3.accessKeySecret.key
 
@@ -608,7 +584,7 @@ KubernetesSeaweedFs resource (its S3 credentials Secret).
 
 - references: KubernetesSeaweedFs (`status.outputs.s3_credentials_secret_name`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: KubernetesSeaweedFs, name: <that resource's name>, fieldPath: status.outputs.s3_credentials_secret_name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: KubernetesSeaweedFs, name: <that resource's name>, fieldPath: status.outputs.s3_credentials_secret_name}}
 
 ### spec.state.s3.secretKeySecret.key
 
@@ -687,46 +663,13 @@ Node selector for the pods.
 
 ### spec.scheduling.tolerations
 
-`[]WorkloadToleration`
+[`[]KubernetesCoreV1ApiToleration`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiToleration.md)
 
 Tolerations for tainted nodes.
 
-### spec.scheduling.tolerations[].key
+Its fields are described once, on the [[]KubernetesCoreV1ApiToleration](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiToleration.md) page.
 
-`string`
-
-Taint key to tolerate. Empty key with operator "Exists" tolerates every taint.
-
-### spec.scheduling.tolerations[].operator
-
-`string`
-
-How key/value match: "Equal" (default — value must match too) or "Exists"
-(key presence alone matches).
-
-- rule: Toleration operator must be either "Equal" or "Exists"
-
-### spec.scheduling.tolerations[].value
-
-`string`
-
-Taint value to match when operator is "Equal".
-
-### spec.scheduling.tolerations[].effect
-
-`string`
-
-Which taint effect is tolerated: "NoSchedule", "PreferNoSchedule", or
-"NoExecute". Empty tolerates all effects for the key.
-
-- rule: Toleration effect must be one of "NoSchedule", "PreferNoSchedule", or "NoExecute"
-
-### spec.scheduling.tolerations[].tolerationSeconds
-
-`int64` · optional (explicit presence)
-
-For "NoExecute" taints only: how many seconds already-running pods stay bound
-after the taint appears. Unset means tolerate forever.
+- rule: A toleration with operator Exists matches any value, so it takes no value
 
 ### spec.scheduling.priorityClassName
 

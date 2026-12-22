@@ -170,22 +170,10 @@ spec:
 | `spec.domain` | `string` |  |  |  |
 | `spec.controller` | `KubernetesArgocdComponent` |  |  |  |
 | `spec.controller.replicas` | `int32` |  | `1` |  |
-| `spec.controller.resources` | `ContainerResources` |  |  |  |
-| `spec.controller.resources.limits` | `CpuMemory` |  |  |  |
-| `spec.controller.resources.limits.cpu` | `string` |  |  |  |
-| `spec.controller.resources.limits.memory` | `string` |  |  |  |
-| `spec.controller.resources.requests` | `CpuMemory` |  |  |  |
-| `spec.controller.resources.requests.cpu` | `string` |  |  |  |
-| `spec.controller.resources.requests.memory` | `string` |  |  |  |
+| `spec.controller.resources` | [`KubernetesCoreV1ApiResourceRequirements`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md) |  |  |  |
 | `spec.server` | `KubernetesArgocdServer` |  |  |  |
 | `spec.server.replicas` | `int32` |  | `1` |  |
-| `spec.server.resources` | `ContainerResources` |  |  |  |
-| `spec.server.resources.limits` | `CpuMemory` |  |  |  |
-| `spec.server.resources.limits.cpu` | `string` |  |  |  |
-| `spec.server.resources.limits.memory` | `string` |  |  |  |
-| `spec.server.resources.requests` | `CpuMemory` |  |  |  |
-| `spec.server.resources.requests.cpu` | `string` |  |  |  |
-| `spec.server.resources.requests.memory` | `string` |  |  |  |
+| `spec.server.resources` | [`KubernetesCoreV1ApiResourceRequirements`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md) |  |  |  |
 | `spec.server.autoscaling` | `KubernetesArgocdAutoscaling` |  |  |  |
 | `spec.server.autoscaling.enabled` | `bool` |  |  |  |
 | `spec.server.autoscaling.minReplicas` | `int32` |  | `1` |  |
@@ -193,62 +181,26 @@ spec:
 | `spec.server.insecure` | `bool` |  |  |  |
 | `spec.repoServer` | `KubernetesArgocdScalableComponent` |  |  |  |
 | `spec.repoServer.replicas` | `int32` |  | `1` |  |
-| `spec.repoServer.resources` | `ContainerResources` |  |  |  |
-| `spec.repoServer.resources.limits` | `CpuMemory` |  |  |  |
-| `spec.repoServer.resources.limits.cpu` | `string` |  |  |  |
-| `spec.repoServer.resources.limits.memory` | `string` |  |  |  |
-| `spec.repoServer.resources.requests` | `CpuMemory` |  |  |  |
-| `spec.repoServer.resources.requests.cpu` | `string` |  |  |  |
-| `spec.repoServer.resources.requests.memory` | `string` |  |  |  |
+| `spec.repoServer.resources` | [`KubernetesCoreV1ApiResourceRequirements`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md) |  |  |  |
 | `spec.repoServer.autoscaling` | `KubernetesArgocdAutoscaling` |  |  |  |
 | `spec.repoServer.autoscaling.enabled` | `bool` |  |  |  |
 | `spec.repoServer.autoscaling.minReplicas` | `int32` |  | `1` |  |
 | `spec.repoServer.autoscaling.maxReplicas` | `int32` |  | `5` |  |
 | `spec.applicationSet` | `KubernetesArgocdComponent` |  |  |  |
 | `spec.applicationSet.replicas` | `int32` |  | `1` |  |
-| `spec.applicationSet.resources` | `ContainerResources` |  |  |  |
-| `spec.applicationSet.resources.limits` | `CpuMemory` |  |  |  |
-| `spec.applicationSet.resources.limits.cpu` | `string` |  |  |  |
-| `spec.applicationSet.resources.limits.memory` | `string` |  |  |  |
-| `spec.applicationSet.resources.requests` | `CpuMemory` |  |  |  |
-| `spec.applicationSet.resources.requests.cpu` | `string` |  |  |  |
-| `spec.applicationSet.resources.requests.memory` | `string` |  |  |  |
+| `spec.applicationSet.resources` | [`KubernetesCoreV1ApiResourceRequirements`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md) |  |  |  |
 | `spec.notifications` | `KubernetesArgocdToggleableComponent` |  |  |  |
 | `spec.notifications.enabled` | `bool` |  |  |  |
-| `spec.notifications.resources` | `ContainerResources` |  |  |  |
-| `spec.notifications.resources.limits` | `CpuMemory` |  |  |  |
-| `spec.notifications.resources.limits.cpu` | `string` |  |  |  |
-| `spec.notifications.resources.limits.memory` | `string` |  |  |  |
-| `spec.notifications.resources.requests` | `CpuMemory` |  |  |  |
-| `spec.notifications.resources.requests.cpu` | `string` |  |  |  |
-| `spec.notifications.resources.requests.memory` | `string` |  |  |  |
+| `spec.notifications.resources` | [`KubernetesCoreV1ApiResourceRequirements`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md) |  |  |  |
 | `spec.dex` | `KubernetesArgocdToggleableComponent` |  |  |  |
 | `spec.dex.enabled` | `bool` |  |  |  |
-| `spec.dex.resources` | `ContainerResources` |  |  |  |
-| `spec.dex.resources.limits` | `CpuMemory` |  |  |  |
-| `spec.dex.resources.limits.cpu` | `string` |  |  |  |
-| `spec.dex.resources.limits.memory` | `string` |  |  |  |
-| `spec.dex.resources.requests` | `CpuMemory` |  |  |  |
-| `spec.dex.resources.requests.cpu` | `string` |  |  |  |
-| `spec.dex.resources.requests.memory` | `string` |  |  |  |
+| `spec.dex.resources` | [`KubernetesCoreV1ApiResourceRequirements`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md) |  |  |  |
 | `spec.commitServer` | `KubernetesArgocdToggleableComponent` |  |  |  |
 | `spec.commitServer.enabled` | `bool` |  |  |  |
-| `spec.commitServer.resources` | `ContainerResources` |  |  |  |
-| `spec.commitServer.resources.limits` | `CpuMemory` |  |  |  |
-| `spec.commitServer.resources.limits.cpu` | `string` |  |  |  |
-| `spec.commitServer.resources.limits.memory` | `string` |  |  |  |
-| `spec.commitServer.resources.requests` | `CpuMemory` |  |  |  |
-| `spec.commitServer.resources.requests.cpu` | `string` |  |  |  |
-| `spec.commitServer.resources.requests.memory` | `string` |  |  |  |
+| `spec.commitServer.resources` | [`KubernetesCoreV1ApiResourceRequirements`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md) |  |  |  |
 | `spec.redis` | `KubernetesArgocdRedis` |  |  |  |
 | `spec.redis.bundled` | `KubernetesArgocdRedisBundled` |  |  |  |
-| `spec.redis.bundled.resources` | `ContainerResources` |  |  |  |
-| `spec.redis.bundled.resources.limits` | `CpuMemory` |  |  |  |
-| `spec.redis.bundled.resources.limits.cpu` | `string` |  |  |  |
-| `spec.redis.bundled.resources.limits.memory` | `string` |  |  |  |
-| `spec.redis.bundled.resources.requests` | `CpuMemory` |  |  |  |
-| `spec.redis.bundled.resources.requests.cpu` | `string` |  |  |  |
-| `spec.redis.bundled.resources.requests.memory` | `string` |  |  |  |
+| `spec.redis.bundled.resources` | [`KubernetesCoreV1ApiResourceRequirements`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md) |  |  |  |
 | `spec.redis.ha` | `KubernetesArgocdRedisHa` |  |  |  |
 | `spec.redis.ha.replicas` | `int32` |  | `3` |  |
 | `spec.redis.external` | `KubernetesArgocdRedisExternal` |  |  |  |
@@ -284,12 +236,7 @@ spec:
 | `spec.image.pullSecretName` | `string` |  |  |  |
 | `spec.scheduling` | `KubernetesArgocdScheduling` |  |  |  |
 | `spec.scheduling.nodeSelector` | `map<string, string>` |  |  |  |
-| `spec.scheduling.tolerations` | `[]WorkloadToleration` |  |  |  |
-| `spec.scheduling.tolerations[].key` | `string` |  |  |  |
-| `spec.scheduling.tolerations[].operator` | `string` |  |  |  |
-| `spec.scheduling.tolerations[].value` | `string` |  |  |  |
-| `spec.scheduling.tolerations[].effect` | `string` |  |  |  |
-| `spec.scheduling.tolerations[].tolerationSeconds` | `int64` |  |  |  |
+| `spec.scheduling.tolerations` | [`[]KubernetesCoreV1ApiToleration`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiToleration.md) |  |  |  |
 | `spec.scheduling.priorityClassName` | `string` |  |  |  |
 | `spec.helmValues` | `string` |  |  |  |
 
@@ -304,7 +251,7 @@ reference to a KubernetesNamespace resource.
 
 - references: KubernetesNamespace (`spec.name`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: KubernetesNamespace, name: <that resource's name>, fieldPath: spec.name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: KubernetesNamespace, name: <that resource's name>, fieldPath: spec.name}}
 
 ### spec.createNamespace
 
@@ -365,40 +312,12 @@ Number of replicas. Empty = 1.
 
 ### spec.controller.resources
 
-`ContainerResources`
+[`KubernetesCoreV1ApiResourceRequirements`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md)
 
-CPU and memory for the component's container. Empty = no
+Resources for the component's container. Empty = no
 requests/limits (the chart default).
 
-### spec.controller.resources.limits
-
-`CpuMemory`
-
-The resource limits for the container.
-Specify the maximum amount of CPU and memory that the container can use.
-
-### spec.controller.resources.limits.cpu
-
-`string`
-
-### spec.controller.resources.limits.memory
-
-`string`
-
-### spec.controller.resources.requests
-
-`CpuMemory`
-
-The resource requests for the container.
-Specify the minimum amount of CPU and memory that the container is guaranteed.
-
-### spec.controller.resources.requests.cpu
-
-`string`
-
-### spec.controller.resources.requests.memory
-
-`string`
+Its fields are described once, on the [KubernetesCoreV1ApiResourceRequirements](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md) page.
 
 ### spec.server
 
@@ -418,40 +337,12 @@ enabled.
 
 ### spec.server.resources
 
-`ContainerResources`
+[`KubernetesCoreV1ApiResourceRequirements`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md)
 
-CPU and memory for the server container. Empty = no requests/limits
+Resources for the server container. Empty = no requests/limits
 (the chart default).
 
-### spec.server.resources.limits
-
-`CpuMemory`
-
-The resource limits for the container.
-Specify the maximum amount of CPU and memory that the container can use.
-
-### spec.server.resources.limits.cpu
-
-`string`
-
-### spec.server.resources.limits.memory
-
-`string`
-
-### spec.server.resources.requests
-
-`CpuMemory`
-
-The resource requests for the container.
-Specify the minimum amount of CPU and memory that the container is guaranteed.
-
-### spec.server.resources.requests.cpu
-
-`string`
-
-### spec.server.resources.requests.memory
-
-`string`
+Its fields are described once, on the [KubernetesCoreV1ApiResourceRequirements](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md) page.
 
 ### spec.server.autoscaling
 
@@ -516,42 +407,14 @@ enabled (the HPA owns the count).
 
 ### spec.repoServer.resources
 
-`ContainerResources`
+[`KubernetesCoreV1ApiResourceRequirements`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md)
 
-CPU and memory for the component's container. Empty = no
+Resources for the component's container. Empty = no
 requests/limits (the chart default). Declare requests when
 autoscaling — a CPU-utilization HPA without a CPU request never
 scales.
 
-### spec.repoServer.resources.limits
-
-`CpuMemory`
-
-The resource limits for the container.
-Specify the maximum amount of CPU and memory that the container can use.
-
-### spec.repoServer.resources.limits.cpu
-
-`string`
-
-### spec.repoServer.resources.limits.memory
-
-`string`
-
-### spec.repoServer.resources.requests
-
-`CpuMemory`
-
-The resource requests for the container.
-Specify the minimum amount of CPU and memory that the container is guaranteed.
-
-### spec.repoServer.resources.requests.cpu
-
-`string`
-
-### spec.repoServer.resources.requests.memory
-
-`string`
+Its fields are described once, on the [KubernetesCoreV1ApiResourceRequirements](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md) page.
 
 ### spec.repoServer.autoscaling
 
@@ -604,40 +467,12 @@ Number of replicas. Empty = 1.
 
 ### spec.applicationSet.resources
 
-`ContainerResources`
+[`KubernetesCoreV1ApiResourceRequirements`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md)
 
-CPU and memory for the component's container. Empty = no
+Resources for the component's container. Empty = no
 requests/limits (the chart default).
 
-### spec.applicationSet.resources.limits
-
-`CpuMemory`
-
-The resource limits for the container.
-Specify the maximum amount of CPU and memory that the container can use.
-
-### spec.applicationSet.resources.limits.cpu
-
-`string`
-
-### spec.applicationSet.resources.limits.memory
-
-`string`
-
-### spec.applicationSet.resources.requests
-
-`CpuMemory`
-
-The resource requests for the container.
-Specify the minimum amount of CPU and memory that the container is guaranteed.
-
-### spec.applicationSet.resources.requests.cpu
-
-`string`
-
-### spec.applicationSet.resources.requests.memory
-
-`string`
+Its fields are described once, on the [KubernetesCoreV1ApiResourceRequirements](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md) page.
 
 ### spec.notifications
 
@@ -659,40 +494,12 @@ dex: enabled; commit server: disabled).
 
 ### spec.notifications.resources
 
-`ContainerResources`
+[`KubernetesCoreV1ApiResourceRequirements`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md)
 
-CPU and memory for the component's container. Empty = no
+Resources for the component's container. Empty = no
 requests/limits (the chart default).
 
-### spec.notifications.resources.limits
-
-`CpuMemory`
-
-The resource limits for the container.
-Specify the maximum amount of CPU and memory that the container can use.
-
-### spec.notifications.resources.limits.cpu
-
-`string`
-
-### spec.notifications.resources.limits.memory
-
-`string`
-
-### spec.notifications.resources.requests
-
-`CpuMemory`
-
-The resource requests for the container.
-Specify the minimum amount of CPU and memory that the container is guaranteed.
-
-### spec.notifications.resources.requests.cpu
-
-`string`
-
-### spec.notifications.resources.requests.memory
-
-`string`
+Its fields are described once, on the [KubernetesCoreV1ApiResourceRequirements](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md) page.
 
 ### spec.dex
 
@@ -712,40 +519,12 @@ dex: enabled; commit server: disabled).
 
 ### spec.dex.resources
 
-`ContainerResources`
+[`KubernetesCoreV1ApiResourceRequirements`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md)
 
-CPU and memory for the component's container. Empty = no
+Resources for the component's container. Empty = no
 requests/limits (the chart default).
 
-### spec.dex.resources.limits
-
-`CpuMemory`
-
-The resource limits for the container.
-Specify the maximum amount of CPU and memory that the container can use.
-
-### spec.dex.resources.limits.cpu
-
-`string`
-
-### spec.dex.resources.limits.memory
-
-`string`
-
-### spec.dex.resources.requests
-
-`CpuMemory`
-
-The resource requests for the container.
-Specify the minimum amount of CPU and memory that the container is guaranteed.
-
-### spec.dex.resources.requests.cpu
-
-`string`
-
-### spec.dex.resources.requests.memory
-
-`string`
+Its fields are described once, on the [KubernetesCoreV1ApiResourceRequirements](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md) page.
 
 ### spec.commitServer
 
@@ -763,40 +542,12 @@ dex: enabled; commit server: disabled).
 
 ### spec.commitServer.resources
 
-`ContainerResources`
+[`KubernetesCoreV1ApiResourceRequirements`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md)
 
-CPU and memory for the component's container. Empty = no
+Resources for the component's container. Empty = no
 requests/limits (the chart default).
 
-### spec.commitServer.resources.limits
-
-`CpuMemory`
-
-The resource limits for the container.
-Specify the maximum amount of CPU and memory that the container can use.
-
-### spec.commitServer.resources.limits.cpu
-
-`string`
-
-### spec.commitServer.resources.limits.memory
-
-`string`
-
-### spec.commitServer.resources.requests
-
-`CpuMemory`
-
-The resource requests for the container.
-Specify the minimum amount of CPU and memory that the container is guaranteed.
-
-### spec.commitServer.resources.requests.cpu
-
-`string`
-
-### spec.commitServer.resources.requests.memory
-
-`string`
+Its fields are described once, on the [KubernetesCoreV1ApiResourceRequirements](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md) page.
 
 ### spec.redis
 
@@ -815,40 +566,12 @@ block is empty).
 
 ### spec.redis.bundled.resources
 
-`ContainerResources`
+[`KubernetesCoreV1ApiResourceRequirements`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md)
 
-CPU and memory for the Redis container. Empty = no requests/limits
+Resources for the Redis container. Empty = no requests/limits
 (the chart default).
 
-### spec.redis.bundled.resources.limits
-
-`CpuMemory`
-
-The resource limits for the container.
-Specify the maximum amount of CPU and memory that the container can use.
-
-### spec.redis.bundled.resources.limits.cpu
-
-`string`
-
-### spec.redis.bundled.resources.limits.memory
-
-`string`
-
-### spec.redis.bundled.resources.requests
-
-`CpuMemory`
-
-The resource requests for the container.
-Specify the minimum amount of CPU and memory that the container is guaranteed.
-
-### spec.redis.bundled.resources.requests.cpu
-
-`string`
-
-### spec.redis.bundled.resources.requests.memory
-
-`string`
+Its fields are described once, on the [KubernetesCoreV1ApiResourceRequirements](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md) page.
 
 ### spec.redis.ha
 
@@ -886,7 +609,7 @@ protocol).
 
 - references: KubernetesValkey (`status.outputs.service`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: KubernetesValkey, name: <that resource's name>, fieldPath: status.outputs.service}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: KubernetesValkey, name: <that resource's name>, fieldPath: status.outputs.service}}
 
 ### spec.redis.external.port
 
@@ -1151,46 +874,13 @@ Node selector for all Argo CD pods.
 
 ### spec.scheduling.tolerations
 
-`[]WorkloadToleration`
+[`[]KubernetesCoreV1ApiToleration`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiToleration.md)
 
 Tolerations for all Argo CD pods.
 
-### spec.scheduling.tolerations[].key
+Its fields are described once, on the [[]KubernetesCoreV1ApiToleration](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiToleration.md) page.
 
-`string`
-
-Taint key to tolerate. Empty key with operator "Exists" tolerates every taint.
-
-### spec.scheduling.tolerations[].operator
-
-`string`
-
-How key/value match: "Equal" (default — value must match too) or "Exists"
-(key presence alone matches).
-
-- rule: Toleration operator must be either "Equal" or "Exists"
-
-### spec.scheduling.tolerations[].value
-
-`string`
-
-Taint value to match when operator is "Equal".
-
-### spec.scheduling.tolerations[].effect
-
-`string`
-
-Which taint effect is tolerated: "NoSchedule", "PreferNoSchedule", or
-"NoExecute". Empty tolerates all effects for the key.
-
-- rule: Toleration effect must be one of "NoSchedule", "PreferNoSchedule", or "NoExecute"
-
-### spec.scheduling.tolerations[].tolerationSeconds
-
-`int64` · optional (explicit presence)
-
-For "NoExecute" taints only: how many seconds already-running pods stay bound
-after the taint appears. Unset means tolerate forever.
+- rule: A toleration with operator Exists matches any value, so it takes no value
 
 ### spec.scheduling.priorityClassName
 

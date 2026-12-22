@@ -51,10 +51,13 @@ route composed against the `service` output.
 # as a directory, HTTP with an authorization header, gRPC with TLS and a CA,
 # an OpenFeature Operator FeatureFlag resource, and the three object stores),
 # server TLS, evaluation context and CORS, the OFREP stream, sync settings,
-# OpenTelemetry with TLS, request limits, HPA, PDB, the full scheduling block,
-# security contexts, extra environment and the ServiceMonitor. Every secret
-# below is a development literal; a real manifest holds managed-secret
-# references ($secret/<slug>) in these fields.
+# OpenTelemetry with TLS, request limits, the container's own Kubernetes
+# settings (resources with ephemeral storage, security context, env from a
+# ConfigMap and a Secret, an extra mount, a startup probe), the pod's
+# (pull secrets, priority, scheduling, a labelled ephemeral volume, an init
+# container), the rollout and disruption settings, and the ServiceMonitor.
+# Every secret below is a development literal; a real manifest holds
+# managed-secret references ($secret/<slug>) in these fields.
 apiVersion: kubernetes.planton.dev/v1alpha1
 kind: KubernetesFlagd
 metadata:
@@ -63,29 +66,111 @@ spec:
   namespace:
     value: flagd-dev
   createNamespace: true
-  image:
-    repository: ghcr.io/open-feature/flagd
-    tag: v0.17.0
-    pullPolicy: IfNotPresent
-    pullSecretNames:
+  container:
+    image:
+      repository: ghcr.io/open-feature/flagd
+      tag: v0.17.0
+    imagePullPolicy: IfNotPresent
+    resources:
+      limits:
+        cpu: 500m
+        memory: 256Mi
+        ephemeral-storage: 1Gi
+      requests:
+        cpu: 50m
+        memory: 64Mi
+    securityContext:
+      readOnlyRootFilesystem: true
+      allowPrivilegeEscalation: false
+      capabilities:
+        drop:
+          - ALL
+    env:
+      variables:
+        - name: AWS_REGION
+          value: us-east-1
+        - name: FLAG_REGION
+          configMapKeyRef:
+            name: flagd-region
+            key: region
+      secrets:
+        - name: AZURE_STORAGE_KEY
+          secretRef:
+            name: azure-storage
+            key: key
+    volumeMounts:
+      - name: scratch
+        mountPath: /tmp/scratch
+        emptyDir: {}
+    startupProbe:
+      httpGet:
+        path: /readyz
+        port: management
+      failureThreshold: 30
+      periodSeconds: 2
+  pod:
+    imagePullSecrets:
       - registry-mirror
-  replicas: 2
-  resources:
-    limits:
-      cpu: 500m
-      memory: 256Mi
-    requests:
-      cpu: 50m
-      memory: 64Mi
-  hpa:
-    enabled: true
-    minReplicas: 2
-    maxReplicas: 6
-    targetCpuUtilizationPercent: 70
-    targetMemoryUtilizationPercent: 80
-  pdb:
-    enabled: true
-    maxUnavailable: "1"
+    priorityClassName: system-cluster-critical
+    annotations:
+      sidecar.istio.io/inject: "false"
+    labels:
+      team: platform
+    securityContext:
+      runAsNonRoot: true
+    nodeSelector:
+      kubernetes.io/os: linux
+    tolerations:
+      - key: dedicated
+        operator: Equal
+        value: platform
+        effect: NoSchedule
+    topologySpreadConstraints:
+      - maxSkew: 1
+        topologyKey: topology.kubernetes.io/zone
+        whenUnsatisfiable: ScheduleAnyway
+        labelSelector:
+          matchLabels:
+            app.kubernetes.io/name: flagd
+            app.kubernetes.io/instance: flagd-dev
+    volumes:
+      - name: cache
+        ephemeral:
+          volumeClaimTemplate:
+            metadata:
+              labels:
+                cost-center: platform
+            spec:
+              accessModes:
+                - ReadWriteOnce
+              resources:
+                requests:
+                  storage: 1Gi
+    initContainers:
+      - name: wait-for-dns
+        image:
+          repo: busybox
+          tag: "1.37"
+        command:
+          - sh
+          - -c
+          - nslookup kubernetes.default.svc.cluster.local
+  availability:
+    replicas: 2
+    horizontalPodAutoscaling:
+      enabled: true
+      maxReplicas: 6
+      targetCpuUtilizationPercent: 70
+      targetMemoryUtilization: 200Mi
+    strategy:
+      type: RollingUpdate
+      maxUnavailable: 0
+      maxSurge: 1
+    podDisruptionBudget:
+      enabled: true
+      maxUnavailable: 1
+    minReadySeconds: 5
+    revisionHistoryLimit: 5
   sources:
     - configMap:
         configMapName:
@@ -169,39 +254,9 @@ spec:
   limits:
     maxRequestBodyBytes: 1000000
     maxRequestHeaderBytes: 1000000
-  scheduling:
-    nodeSelector:
-      kubernetes.io/os: linux
-    tolerations:
-      - key: dedicated
-        operator: Equal
-        value: platform
-        effect: NoSchedule
-    topologySpreadConstraints:
-      - maxSkew: 1
-        topologyKey: topology.kubernetes.io/zone
-        whenUnsatisfiable: ScheduleAnyway
   serviceAccount:
     annotations:
       eks.amazonaws.com/role-arn: arn:aws:iam::123456789012:role/flagd-dev
-  podAnnotations:
-    sidecar.istio.io/inject: "false"
-  podLabels:
-    team: platform
-  podSecurityContext:
-    runAsNonRoot: true
-  containerSecurityContext:
-    readOnlyRootFilesystem: true
-    allowPrivilegeEscalation: false
-    capabilities:
-      drop:
-        - ALL
-  extraEnv:
-    AWS_REGION: us-east-1
-  extraEnvFromSecret:
-    AZURE_STORAGE_KEY:
-      name: azure-storage
-      key: key
   metrics:
     serviceMonitorEnabled: true
     serviceMonitorLabels:
@@ -214,30 +269,50 @@ spec:
 |---|---|---|---|---|
 | `spec.namespace` | `string \| valueFrom` | yes |  | KubernetesNamespace (`spec.name`) |
 | `spec.createNamespace` | `bool` |  |  |  |
-| `spec.image` | `KubernetesFlagdImage` |  |  |  |
-| `spec.image.repository` | `string` |  | `ghcr.io/open-feature/flagd` |  |
-| `spec.image.tag` | `string` |  | `v0.17.0` |  |
-| `spec.image.fips` | `bool` |  |  |  |
-| `spec.image.pullPolicy` | `string` |  | `IfNotPresent` |  |
-| `spec.image.pullSecretNames` | `[]string` |  |  |  |
-| `spec.replicas` | `int32` |  | `1` |  |
-| `spec.resources` | `ContainerResources` |  |  |  |
-| `spec.resources.limits` | `CpuMemory` |  |  |  |
-| `spec.resources.limits.cpu` | `string` |  |  |  |
-| `spec.resources.limits.memory` | `string` |  |  |  |
-| `spec.resources.requests` | `CpuMemory` |  |  |  |
-| `spec.resources.requests.cpu` | `string` |  |  |  |
-| `spec.resources.requests.memory` | `string` |  |  |  |
-| `spec.hpa` | `KubernetesFlagdHpa` |  |  |  |
-| `spec.hpa.enabled` | `bool` |  |  |  |
-| `spec.hpa.minReplicas` | `int32` |  | `1` |  |
-| `spec.hpa.maxReplicas` | `int32` |  | `10` |  |
-| `spec.hpa.targetCpuUtilizationPercent` | `int32` |  | `80` |  |
-| `spec.hpa.targetMemoryUtilizationPercent` | `int32` |  |  |  |
-| `spec.pdb` | `KubernetesFlagdPdb` |  |  |  |
-| `spec.pdb.enabled` | `bool` |  |  |  |
-| `spec.pdb.minAvailable` | `string` |  |  |  |
-| `spec.pdb.maxUnavailable` | `string` |  |  |  |
+| `spec.container` | `KubernetesFlagdContainer` |  |  |  |
+| `spec.container.image` | `KubernetesFlagdImage` |  |  |  |
+| `spec.container.image.repository` | `string` |  | `ghcr.io/open-feature/flagd` |  |
+| `spec.container.image.tag` | `string` |  | `v0.17.0` |  |
+| `spec.container.image.fips` | `bool` |  |  |  |
+| `spec.container.imagePullPolicy` | `string` |  |  |  |
+| `spec.container.workingDir` | `string` |  |  |  |
+| `spec.container.env` | [`ContainerEnv`](../../../_docs/types/dev.planton.kubernetes.ContainerEnv.md) |  |  |  |
+| `spec.container.resources` | [`KubernetesCoreV1ApiResourceRequirements`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md) |  |  |  |
+| `spec.container.resizePolicy` | [`[]KubernetesCoreV1ApiContainerResizePolicy`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiContainerResizePolicy.md) |  |  |  |
+| `spec.container.restartPolicy` | `string` |  |  |  |
+| `spec.container.restartPolicyRules` | [`[]KubernetesCoreV1ApiContainerRestartRule`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiContainerRestartRule.md) |  |  |  |
+| `spec.container.volumeMounts` | [`[]VolumeMount`](../../../_docs/types/dev.planton.kubernetes.VolumeMount.md) |  |  |  |
+| `spec.container.volumeDevices` | [`[]KubernetesCoreV1ApiVolumeDevice`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiVolumeDevice.md) |  |  |  |
+| `spec.container.livenessProbe` | [`KubernetesCoreV1ApiProbe`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiProbe.md) |  |  |  |
+| `spec.container.readinessProbe` | [`KubernetesCoreV1ApiProbe`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiProbe.md) |  |  |  |
+| `spec.container.startupProbe` | [`KubernetesCoreV1ApiProbe`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiProbe.md) |  |  |  |
+| `spec.container.lifecycle` | [`KubernetesCoreV1ApiLifecycle`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiLifecycle.md) |  |  |  |
+| `spec.container.terminationMessagePath` | `string` |  |  |  |
+| `spec.container.terminationMessagePolicy` | `string` |  |  |  |
+| `spec.container.securityContext` | [`KubernetesCoreV1ApiSecurityContext`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiSecurityContext.md) |  |  |  |
+| `spec.container.stdin` | `bool` |  |  |  |
+| `spec.container.stdinOnce` | `bool` |  |  |  |
+| `spec.container.tty` | `bool` |  |  |  |
+| `spec.pod` | [`WorkloadPod`](../../../_docs/types/dev.planton.kubernetes.WorkloadPod.md) |  |  |  |
+| `spec.availability` | `KubernetesFlagdAvailability` |  |  |  |
+| `spec.availability.replicas` | `int32` |  |  |  |
+| `spec.availability.horizontalPodAutoscaling` | `KubernetesFlagdHpa` |  |  |  |
+| `spec.availability.horizontalPodAutoscaling.enabled` | `bool` |  |  |  |
+| `spec.availability.horizontalPodAutoscaling.maxReplicas` | `int32` |  |  |  |
+| `spec.availability.horizontalPodAutoscaling.targetCpuUtilizationPercent` | `int32` |  |  |  |
+| `spec.availability.horizontalPodAutoscaling.targetMemoryUtilization` | `string` |  |  |  |
+| `spec.availability.strategy` | `KubernetesFlagdStrategy` |  |  |  |
+| `spec.availability.strategy.type` | `string` |  |  |  |
+| `spec.availability.strategy.maxUnavailable` | `string` |  |  |  |
+| `spec.availability.strategy.maxSurge` | `string` |  |  |  |
+| `spec.availability.podDisruptionBudget` | `KubernetesFlagdPodDisruptionBudget` |  |  |  |
+| `spec.availability.podDisruptionBudget.enabled` | `bool` |  |  |  |
+| `spec.availability.podDisruptionBudget.minAvailable` | `string` |  |  |  |
+| `spec.availability.podDisruptionBudget.maxUnavailable` | `string` |  |  |  |
+| `spec.availability.minReadySeconds` | `int32` |  |  |  |
+| `spec.availability.revisionHistoryLimit` | `int32` |  |  |  |
+| `spec.availability.progressDeadlineSeconds` | `int32` |  |  |  |
+| `spec.availability.paused` | `bool` |  |  |  |
 | `spec.sources` | `[]KubernetesFlagdSource` | yes |  |  |
 | `spec.sources[].configMap` | `KubernetesFlagdConfigMapSource` |  |  |  |
 | `spec.sources[].configMap.configMapName` | `string \| valueFrom` | yes |  | KubernetesFlagdFlagFile (`status.outputs.config_map_name`) |
@@ -258,9 +333,7 @@ spec:
 | `spec.sources[].grpc` | `KubernetesFlagdGrpcSource` |  |  |  |
 | `spec.sources[].grpc.target` | `string` | yes |  |  |
 | `spec.sources[].grpc.tls` | `bool` |  |  |  |
-| `spec.sources[].grpc.caCertSecret` | `KubernetesSecretKey` |  |  |  |
-| `spec.sources[].grpc.caCertSecret.name` | `string` |  |  |  |
-| `spec.sources[].grpc.caCertSecret.key` | `string` |  |  |  |
+| `spec.sources[].grpc.caCertSecret` | [`KubernetesSecretKey`](../../../_docs/types/dev.planton.kubernetes.KubernetesSecretKey.md) |  |  |  |
 | `spec.sources[].grpc.providerId` | `string` |  |  |  |
 | `spec.sources[].grpc.maxMsgSize` | `int32` |  |  |  |
 | `spec.sources[].grpc.incrementalUpdates` | `bool` |  |  |  |
@@ -310,98 +383,14 @@ spec:
 | `spec.telemetry` | `KubernetesFlagdTelemetry` |  |  |  |
 | `spec.telemetry.metricsExporter` | `string` |  |  |  |
 | `spec.telemetry.otelCollectorUri` | `string` |  |  |  |
-| `spec.telemetry.otelCaCertSecret` | `KubernetesSecretKey` |  |  |  |
-| `spec.telemetry.otelCaCertSecret.name` | `string` |  |  |  |
-| `spec.telemetry.otelCaCertSecret.key` | `string` |  |  |  |
+| `spec.telemetry.otelCaCertSecret` | [`KubernetesSecretKey`](../../../_docs/types/dev.planton.kubernetes.KubernetesSecretKey.md) |  |  |  |
 | `spec.telemetry.otelClientTlsSecretName` | `string` |  |  |  |
 | `spec.telemetry.otelReloadInterval` | `string` |  |  |  |
 | `spec.limits` | `KubernetesFlagdLimits` |  |  |  |
 | `spec.limits.maxRequestBodyBytes` | `int64` |  | `1000000` |  |
 | `spec.limits.maxRequestHeaderBytes` | `int64` |  | `1000000` |  |
-| `spec.scheduling` | `WorkloadScheduling` |  |  |  |
-| `spec.scheduling.nodeSelector` | `map<string, string>` |  |  |  |
-| `spec.scheduling.tolerations` | `[]WorkloadToleration` |  |  |  |
-| `spec.scheduling.tolerations[].key` | `string` |  |  |  |
-| `spec.scheduling.tolerations[].operator` | `string` |  |  |  |
-| `spec.scheduling.tolerations[].value` | `string` |  |  |  |
-| `spec.scheduling.tolerations[].effect` | `string` |  |  |  |
-| `spec.scheduling.tolerations[].tolerationSeconds` | `int64` |  |  |  |
-| `spec.scheduling.nodeAffinity` | `WorkloadNodeAffinity` |  |  |  |
-| `spec.scheduling.nodeAffinity.required` | `[]WorkloadNodeSelectorTerm` |  |  |  |
-| `spec.scheduling.nodeAffinity.required[].matchExpressions` | `[]WorkloadNodeSelectorRequirement` | yes |  |  |
-| `spec.scheduling.nodeAffinity.required[].matchExpressions[].key` | `string` | yes |  |  |
-| `spec.scheduling.nodeAffinity.required[].matchExpressions[].operator` | `string` | yes |  |  |
-| `spec.scheduling.nodeAffinity.required[].matchExpressions[].values` | `[]string` |  |  |  |
-| `spec.scheduling.nodeAffinity.preferred` | `[]WorkloadPreferredNodeSelectorTerm` |  |  |  |
-| `spec.scheduling.nodeAffinity.preferred[].weight` | `int32` |  |  |  |
-| `spec.scheduling.nodeAffinity.preferred[].term` | `WorkloadNodeSelectorTerm` | yes |  |  |
-| `spec.scheduling.nodeAffinity.preferred[].term.matchExpressions` | `[]WorkloadNodeSelectorRequirement` | yes |  |  |
-| `spec.scheduling.nodeAffinity.preferred[].term.matchExpressions[].key` | `string` | yes |  |  |
-| `spec.scheduling.nodeAffinity.preferred[].term.matchExpressions[].operator` | `string` | yes |  |  |
-| `spec.scheduling.nodeAffinity.preferred[].term.matchExpressions[].values` | `[]string` |  |  |  |
-| `spec.scheduling.podAffinity` | `WorkloadPodAffinity` |  |  |  |
-| `spec.scheduling.podAffinity.required` | `[]WorkloadPodAffinityTerm` |  |  |  |
-| `spec.scheduling.podAffinity.required[].matchLabels` | `map<string, string>` | yes |  |  |
-| `spec.scheduling.podAffinity.required[].topologyKey` | `string` | yes |  |  |
-| `spec.scheduling.podAffinity.required[].namespaces` | `[]string` |  |  |  |
-| `spec.scheduling.podAffinity.preferred` | `[]WorkloadWeightedPodAffinityTerm` |  |  |  |
-| `spec.scheduling.podAffinity.preferred[].weight` | `int32` |  |  |  |
-| `spec.scheduling.podAffinity.preferred[].term` | `WorkloadPodAffinityTerm` | yes |  |  |
-| `spec.scheduling.podAffinity.preferred[].term.matchLabels` | `map<string, string>` | yes |  |  |
-| `spec.scheduling.podAffinity.preferred[].term.topologyKey` | `string` | yes |  |  |
-| `spec.scheduling.podAffinity.preferred[].term.namespaces` | `[]string` |  |  |  |
-| `spec.scheduling.podAntiAffinity` | `WorkloadPodAffinity` |  |  |  |
-| `spec.scheduling.podAntiAffinity.required` | `[]WorkloadPodAffinityTerm` |  |  |  |
-| `spec.scheduling.podAntiAffinity.required[].matchLabels` | `map<string, string>` | yes |  |  |
-| `spec.scheduling.podAntiAffinity.required[].topologyKey` | `string` | yes |  |  |
-| `spec.scheduling.podAntiAffinity.required[].namespaces` | `[]string` |  |  |  |
-| `spec.scheduling.podAntiAffinity.preferred` | `[]WorkloadWeightedPodAffinityTerm` |  |  |  |
-| `spec.scheduling.podAntiAffinity.preferred[].weight` | `int32` |  |  |  |
-| `spec.scheduling.podAntiAffinity.preferred[].term` | `WorkloadPodAffinityTerm` | yes |  |  |
-| `spec.scheduling.podAntiAffinity.preferred[].term.matchLabels` | `map<string, string>` | yes |  |  |
-| `spec.scheduling.podAntiAffinity.preferred[].term.topologyKey` | `string` | yes |  |  |
-| `spec.scheduling.podAntiAffinity.preferred[].term.namespaces` | `[]string` |  |  |  |
-| `spec.scheduling.topologySpreadConstraints` | `[]WorkloadTopologySpreadConstraint` |  |  |  |
-| `spec.scheduling.topologySpreadConstraints[].maxSkew` | `int32` |  |  |  |
-| `spec.scheduling.topologySpreadConstraints[].topologyKey` | `string` | yes |  |  |
-| `spec.scheduling.topologySpreadConstraints[].whenUnsatisfiable` | `string` | yes |  |  |
-| `spec.scheduling.topologySpreadConstraints[].matchLabels` | `map<string, string>` |  |  |  |
-| `spec.scheduling.schedulerName` | `string` |  |  |  |
 | `spec.serviceAccount` | `KubernetesFlagdServiceAccount` |  |  |  |
 | `spec.serviceAccount.annotations` | `map<string, string>` |  |  |  |
-| `spec.serviceAccount.existingName` | `string` |  |  |  |
-| `spec.podAnnotations` | `map<string, string>` |  |  |  |
-| `spec.podLabels` | `map<string, string>` |  |  |  |
-| `spec.podSecurityContext` | `WorkloadPodSecurityContext` |  |  |  |
-| `spec.podSecurityContext.runAsUser` | `int64` |  |  |  |
-| `spec.podSecurityContext.runAsGroup` | `int64` |  |  |  |
-| `spec.podSecurityContext.runAsNonRoot` | `bool` |  |  |  |
-| `spec.podSecurityContext.fsGroup` | `int64` |  |  |  |
-| `spec.podSecurityContext.fsGroupChangePolicy` | `string` |  |  |  |
-| `spec.podSecurityContext.supplementalGroups` | `[]int64` |  |  |  |
-| `spec.podSecurityContext.sysctls` | `[]WorkloadSysctl` |  |  |  |
-| `spec.podSecurityContext.sysctls[].name` | `string` | yes |  |  |
-| `spec.podSecurityContext.sysctls[].value` | `string` | yes |  |  |
-| `spec.podSecurityContext.seccompProfile` | `WorkloadSeccompProfile` |  |  |  |
-| `spec.podSecurityContext.seccompProfile.type` | `string` | yes |  |  |
-| `spec.podSecurityContext.seccompProfile.localhostProfile` | `string` |  |  |  |
-| `spec.containerSecurityContext` | `WorkloadContainerSecurityContext` |  |  |  |
-| `spec.containerSecurityContext.privileged` | `bool` |  |  |  |
-| `spec.containerSecurityContext.runAsUser` | `int64` |  |  |  |
-| `spec.containerSecurityContext.runAsGroup` | `int64` |  |  |  |
-| `spec.containerSecurityContext.runAsNonRoot` | `bool` |  |  |  |
-| `spec.containerSecurityContext.readOnlyRootFilesystem` | `bool` |  |  |  |
-| `spec.containerSecurityContext.allowPrivilegeEscalation` | `bool` |  |  |  |
-| `spec.containerSecurityContext.capabilities` | `WorkloadCapabilities` |  |  |  |
-| `spec.containerSecurityContext.capabilities.add` | `[]string` |  |  |  |
-| `spec.containerSecurityContext.capabilities.drop` | `[]string` |  |  |  |
-| `spec.containerSecurityContext.seccompProfile` | `WorkloadSeccompProfile` |  |  |  |
-| `spec.containerSecurityContext.seccompProfile.type` | `string` | yes |  |  |
-| `spec.containerSecurityContext.seccompProfile.localhostProfile` | `string` |  |  |  |
-| `spec.extraEnv` | `map<string, string>` |  |  |  |
-| `spec.extraEnvFromSecret` | `map<string, KubernetesSecretKey>` |  |  |  |
-| `spec.extraEnvFromSecret.*.name` | `string` |  |  |  |
-| `spec.extraEnvFromSecret.*.key` | `string` |  |  |  |
 | `spec.metrics` | `KubernetesFlagdMetrics` |  |  |  |
 | `spec.metrics.serviceMonitorEnabled` | `bool` |  |  |  |
 | `spec.metrics.serviceMonitorLabels` | `map<string, string>` |  |  |  |
@@ -419,7 +408,7 @@ cross namespaces).
 
 - references: KubernetesNamespace (`spec.name`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: KubernetesNamespace, name: <that resource's name>, fieldPath: spec.name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: KubernetesNamespace, name: <that resource's name>, fieldPath: spec.name}}
 
 ### spec.createNamespace
 
@@ -429,13 +418,21 @@ When true, the namespace is created (with the standard Planton
 governance labels) before installing and deleted with the resource.
 When false, the namespace must already exist.
 
-### spec.image
+### spec.container
+
+`KubernetesFlagdContainer`
+
+The flagd container: flagd's image, and every Kubernetes Container
+setting at Kubernetes' own key. flagd's name, arguments and ports are the
+module's, built from the settings below.
+
+### spec.container.image
 
 `KubernetesFlagdImage`
 
-flagd container image.
+flagd's image. Unset, Planton's pinned flagd release runs.
 
-### spec.image.repository
+### spec.container.image.repository
 
 `string` · optional (explicit presence)
 
@@ -443,7 +440,7 @@ Image repository.
 
 - default: `ghcr.io/open-feature/flagd`
 
-### spec.image.tag
+### spec.container.image.tag
 
 `string` · optional (explicit presence)
 
@@ -451,160 +448,429 @@ Image tag (a flagd release, e.g. "v0.17.0").
 
 - default: `v0.17.0`
 
-### spec.image.fips
+### spec.container.image.fips
 
 `bool`
 
 Run the FIPS 140-3 build (the module appends `-fips` to the tag).
 
-### spec.image.pullPolicy
+### spec.container.imagePullPolicy
 
 `string` · optional (explicit presence)
 
-Image pull policy: Always, IfNotPresent or Never.
+Image pull policy. One of Always, Never, IfNotPresent. Defaults to Always
+if :latest tag is specified, or IfNotPresent otherwise. Cannot be updated.
+More info:
+https://kubernetes.io/docs/concepts/containers/images#updating-images
 
-- default: `IfNotPresent`
-- rule: Image pull policy must be one of: Always, IfNotPresent, Never.
+- rule: {"string":{"in":["Always","Never","IfNotPresent"]}}
 
-### spec.image.pullSecretNames
+### spec.container.workingDir
 
-`[]string`
+`string`
 
-Names of existing image pull Secrets in flagd's namespace.
+Container's working directory. If not specified, the container runtime's
+default will be used, which might be configured in the container image.
+Cannot be updated.
 
-### spec.replicas
+### spec.container.env
+
+[`ContainerEnv`](../../../_docs/types/dev.planton.kubernetes.ContainerEnv.md)
+
+Variables named FLAGD_* override flagd's own settings and are refused
+here (use the typed fields). An S3 source reads AWS_REGION and its
+credentials from here; an Azure Blob source needs AZURE_STORAGE_ACCOUNT,
+or flagd fails to start.
+
+Its fields are described once, on the [ContainerEnv](../../../_docs/types/dev.planton.kubernetes.ContainerEnv.md) page.
+
+- rule: FLAGD_* variables override flagd's own settings; use the typed fields instead.
+
+### spec.container.resources
+
+[`KubernetesCoreV1ApiResourceRequirements`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md)
+
+Compute Resources required by this container. Cannot be updated. More info:
+https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/
+
+Unset, flagd runs with the sizing this field declares (requests 50m CPU
+and 64Mi memory, limits 500m and 256Mi): flagd holds every flag in memory,
+and these suit hundreds of flags at moderate traffic.
+
+Its fields are described once, on the [KubernetesCoreV1ApiResourceRequirements](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md) page.
+
+### spec.container.resizePolicy
+
+[`[]KubernetesCoreV1ApiContainerResizePolicy`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiContainerResizePolicy.md)
+
+Resources resize policy for the container. This field cannot be set on
+ephemeral containers.
+
+Requires the InPlacePodVerticalScaling feature gate on the cluster; a
+cluster without it drops this field from the pod.
+
+Its fields are described once, on the [[]KubernetesCoreV1ApiContainerResizePolicy](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiContainerResizePolicy.md) page.
+
+### spec.container.restartPolicy
+
+`string` · optional (explicit presence)
+
+`restartPolicy` defines the restart behavior of individual containers in a
+pod. This overrides the pod-level restart policy. When this field is not
+specified, the restart behavior is defined by the Pod's restart policy and
+the container type. Additionally, setting the RestartPolicy as "Always" for
+the init container will have the following effect: this init container will
+be continually restarted on exit until all regular containers have
+terminated. Once all regular containers have completed, all init containers
+with restartPolicy "Always" will be shut down. This lifecycle differs from
+normal init containers and is often referred to as a "sidecar" container.
+Although this init container still starts in the init container sequence,
+it does not wait for the container to complete before proceeding to the
+next init container. Instead, the next init container starts immediately
+after this init container is started, or after any startupProbe has
+successfully completed.
+
+- rule: {"string":{"in":["Always","Never","OnFailure"]}}
+
+### spec.container.restartPolicyRules
+
+[`[]KubernetesCoreV1ApiContainerRestartRule`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiContainerRestartRule.md)
+
+Represents a list of rules to be checked to determine if the container
+should be restarted on exit. The rules are evaluated in order. Once a rule
+matches a container exit condition, the remaining rules are ignored. If no
+rule matches the container exit condition, the Container-level restart
+policy determines the whether the container is restarted or not.
+Constraints on the rules: - At most 20 rules are allowed. - Rules can have
+the same action. - Identical rules are not forbidden in validations. When
+rules are specified, container MUST set RestartPolicy explicitly even it if
+matches the Pod's RestartPolicy.
+
+Requires the ContainerRestartRules feature gate on the cluster; a cluster
+without it drops this field from the pod.
+
+Its fields are described once, on the [[]KubernetesCoreV1ApiContainerRestartRule](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiContainerRestartRule.md) page.
+
+### spec.container.volumeMounts
+
+[`[]VolumeMount`](../../../_docs/types/dev.planton.kubernetes.VolumeMount.md)
+
+flagd mounts its own sources, CA certificates and TLS Secrets under the
+volume names `source-<n>`, `grpc-ca-<n>`, `server-tls`, `otel-ca` and
+`otel-tls`; a mount here takes any other name.
+
+Its fields are described once, on the [[]VolumeMount](../../../_docs/types/dev.planton.kubernetes.VolumeMount.md) page.
+
+- rule: flagd mounts its own volumes as source-<n>, grpc-ca-<n>, server-tls, otel-ca and otel-tls; give this mount another name.
+- rule: a volume mount takes at most one source (configMap, secret, hostPath, emptyDir, pvc, serviceAccountToken, clusterTrustBundle or podCertificate)
+
+### spec.container.volumeDevices
+
+[`[]KubernetesCoreV1ApiVolumeDevice`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiVolumeDevice.md)
+
+volumeDevices is the list of block devices to be used by the container.
+
+Its fields are described once, on the [[]KubernetesCoreV1ApiVolumeDevice](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiVolumeDevice.md) page.
+
+### spec.container.livenessProbe
+
+[`KubernetesCoreV1ApiProbe`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiProbe.md)
+
+Periodic probe of container liveness. Container will be restarted if the
+probe fails. Cannot be updated. More info:
+https://kubernetes.io/docs/concepts/workloads/pods/pod-lifecycle#container-probes
+
+Unset, flagd's own check runs: GET /healthz on the management port.
+
+Its fields are described once, on the [KubernetesCoreV1ApiProbe](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiProbe.md) page.
+
+- rule: Set at most one of exec, httpGet, tcpSocket, grpc
+
+### spec.container.readinessProbe
+
+[`KubernetesCoreV1ApiProbe`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiProbe.md)
+
+Periodic probe of container service readiness. Container will be removed
+from service endpoints if the probe fails. Cannot be updated. More info:
+https://kubernetes.io/docs/concepts/workloads/pods/pod-lifecycle#container-probes
+
+Unset, flagd's own check runs: GET /readyz on the management port, which
+answers ready only once every source has synced.
+
+Its fields are described once, on the [KubernetesCoreV1ApiProbe](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiProbe.md) page.
+
+- rule: Set at most one of exec, httpGet, tcpSocket, grpc
+
+### spec.container.startupProbe
+
+[`KubernetesCoreV1ApiProbe`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiProbe.md)
+
+`startupProbe` indicates that the Pod has successfully initialized. If
+specified, no other probes are executed until this completes successfully.
+If this probe fails, the Pod will be restarted, just as if the
+livenessProbe failed. This can be used to provide different probe
+parameters at the beginning of a Pod's lifecycle, when it might take a long
+time to load data or warm a cache, than during steady-state operation. This
+cannot be updated. More info:
+https://kubernetes.io/docs/concepts/workloads/pods/pod-lifecycle#container-probes
+
+Its fields are described once, on the [KubernetesCoreV1ApiProbe](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiProbe.md) page.
+
+- rule: Set at most one of exec, httpGet, tcpSocket, grpc
+
+### spec.container.lifecycle
+
+[`KubernetesCoreV1ApiLifecycle`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiLifecycle.md)
+
+Actions that the management system should take in response to container
+lifecycle events. Cannot be updated.
+
+Its fields are described once, on the [KubernetesCoreV1ApiLifecycle](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiLifecycle.md) page.
+
+### spec.container.terminationMessagePath
+
+`string`
+
+Optional: Path at which the file to which the container's termination
+message will be written is mounted into the container's filesystem. Message
+written is intended to be brief final status, such as an assertion failure
+message. Will be truncated by the node if greater than 4096 bytes. The
+total message length across all containers will be limited to 12kb.
+Defaults to /dev/termination-log. Cannot be updated.
+
+### spec.container.terminationMessagePolicy
+
+`string` · optional (explicit presence)
+
+Indicate how the termination message should be populated. File will use the
+contents of terminationMessagePath to populate the container status message
+on both success and failure. FallbackToLogsOnError will use the last chunk
+of container log output if the termination message file is empty and the
+container exited with an error. The log output is limited to 2048 bytes or
+80 lines, whichever is smaller. Defaults to File. Cannot be updated.
+
+- rule: {"string":{"in":["File","FallbackToLogsOnError"]}}
+
+### spec.container.securityContext
+
+[`KubernetesCoreV1ApiSecurityContext`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiSecurityContext.md)
+
+`securityContext` defines the security options the container should be run
+with. If set, the fields of SecurityContext override the equivalent fields
+of PodSecurityContext. More info:
+https://kubernetes.io/docs/tasks/configure-pod-container/security-context/
+
+Its fields are described once, on the [KubernetesCoreV1ApiSecurityContext](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiSecurityContext.md) page.
+
+### spec.container.stdin
+
+`bool`
+
+Whether this container should allocate a buffer for stdin in the container
+runtime. If this is not set, reads from stdin in the container will always
+result in EOF. Default is false.
+
+### spec.container.stdinOnce
+
+`bool`
+
+Whether the container runtime should close the stdin channel after it has
+been opened by a single attach. When stdin is true the stdin stream will
+remain open across multiple attach sessions. If stdinOnce is set to true,
+stdin is opened on container start, is empty until the first client
+attaches to stdin, and then remains open and accepts data until the client
+disconnects, at which time stdin is closed and remains closed until the
+container is restarted. If this flag is false, a container processes that
+reads from stdin will never receive an EOF. Default is false.
+
+### spec.container.tty
+
+`bool`
+
+Whether this container should allocate a TTY for itself, also requires
+'stdin' to be true. Default is false.
+
+### spec.pod
+
+[`WorkloadPod`](../../../_docs/types/dev.planton.kubernetes.WorkloadPod.md)
+
+flagd's pod: Kubernetes' own PodSpec under its own keys (scheduling,
+security context, priority, DNS, init containers, extra volumes and the
+rest), with the workload kinds' envelope: `serviceAccount` (an existing
+account to run as; unset, the module creates flagd's own, see
+`service_account`), `imagePullSecrets`, `imageRegistries`,
+`secretDelivery`, and the pod's `labels` and `annotations`. The same
+message a KubernetesDeployment's pod is, so a pod written for one pastes
+into the other.
+
+Its fields are described once, on the [WorkloadPod](../../../_docs/types/dev.planton.kubernetes.WorkloadPod.md) page.
+
+- rule: flagd mounts its own volumes as source-<n>, grpc-ca-<n>, server-tls, otel-ca and otel-tls; give this volume another name.
+
+### spec.availability
+
+`KubernetesFlagdAvailability`
+
+How many flagd pods run, how they scale, how updates roll out, and how
+many must survive disruptions. flagd is stateless (every replica reads
+the same sources), so replicas add availability and evaluation
+throughput.
+
+### spec.availability.replicas
 
 `int32` · optional (explicit presence)
 
-flagd replicas. flagd is stateless (every replica reads the same
-sources), so replicas add availability and evaluation throughput.
-Ignored when hpa is enabled.
+Desired replica count. Set, it is the size every apply holds the
+Deployment to. With `horizontal_pod_autoscaling` enabled, it is the
+autoscaler's floor instead (1 when unset): the HPA owns the live count
+and an apply never resets it. Unset without the inline autoscaler, the
+size is left to Kubernetes or to an external autoscaler: it starts with
+1 pod, and an apply never changes the live count.
 
-- default: `1`
-- rule: {"int32":{"lte":50,"gte":1}}
+- rule: {"int32":{"lte":50,"gte":0}}
 
-### spec.resources
-
-`ContainerResources`
-
-CPU and memory for the flagd container. flagd holds every flag in
-memory; these defaults suit hundreds of flags at moderate traffic.
-
-### spec.resources.limits
-
-`CpuMemory`
-
-The resource limits for the container.
-Specify the maximum amount of CPU and memory that the container can use.
-
-### spec.resources.limits.cpu
-
-`string`
-
-### spec.resources.limits.memory
-
-`string`
-
-### spec.resources.requests
-
-`CpuMemory`
-
-The resource requests for the container.
-Specify the minimum amount of CPU and memory that the container is guaranteed.
-
-### spec.resources.requests.cpu
-
-`string`
-
-### spec.resources.requests.memory
-
-`string`
-
-### spec.hpa
+### spec.availability.horizontalPodAutoscaling
 
 `KubernetesFlagdHpa`
 
-Horizontal pod autoscaling on CPU and memory utilization.
+Horizontal pod autoscaling on CPU and/or memory utilization. When
+enabled, the module manages an HPA with `replicas` as the floor and
+`max_replicas` as the ceiling.
 
-- rule: The autoscaler's minimum replica count cannot exceed its maximum.
+- rule: When autoscaling is enabled, set max_replicas and at least one of target_cpu_utilization_percent or target_memory_utilization
 
-### spec.hpa.enabled
+### spec.availability.horizontalPodAutoscaling.enabled
 
 `bool`
 
-Enable the HorizontalPodAutoscaler (replicas then belongs to the
-autoscaler).
+Enables the autoscaler.
 
-### spec.hpa.minReplicas
+### spec.availability.horizontalPodAutoscaling.maxReplicas
 
-`int32` · optional (explicit presence)
+`int32`
 
-Minimum replicas.
+Maximum replicas the autoscaler may scale to. Required when enabled;
+must be at least the availability replica floor.
 
-- default: `1`
-- rule: {"int32":{"gte":1}}
-
-### spec.hpa.maxReplicas
+### spec.availability.horizontalPodAutoscaling.targetCpuUtilizationPercent
 
 `int32` · optional (explicit presence)
 
-Maximum replicas.
-
-- default: `10`
-- rule: {"int32":{"gte":1}}
-
-### spec.hpa.targetCpuUtilizationPercent
-
-`int32` · optional (explicit presence)
-
-Target average CPU utilization percent.
-
-- default: `80`
-- rule: {"int32":{"lte":100,"gte":1}}
-
-### spec.hpa.targetMemoryUtilizationPercent
-
-`int32` · optional (explicit presence)
-
-Target average memory utilization percent. Empty = memory does not
-drive scaling.
+Target average CPU utilization percentage across replicas (e.g. 80).
 
 - rule: {"int32":{"lte":100,"gte":1}}
 
-### spec.pdb
+### spec.availability.horizontalPodAutoscaling.targetMemoryUtilization
 
-`KubernetesFlagdPdb`
+`string`
 
-PodDisruptionBudget for voluntary disruptions.
+Target average memory utilization as an absolute quantity per pod (e.g.
+"200Mi").
+
+- rule: Target memory utilization must be a Kubernetes quantity (e.g. "200Mi")
+
+### spec.availability.strategy
+
+`KubernetesFlagdStrategy`
+
+How updates replace pods. Omit for the Kubernetes default
+(RollingUpdate, 25% surge / 25% unavailable).
+
+- rule: max_unavailable and max_surge cannot both be 0; the rollout would be unable to make progress
+
+### spec.availability.strategy.type
+
+`string`
+
+"RollingUpdate" (default) replaces pods gradually per
+max_surge/max_unavailable; "Recreate" kills every old pod before
+starting new ones.
+
+- rule: Strategy type must be either "RollingUpdate" or "Recreate"
+
+### spec.availability.strategy.maxUnavailable
+
+`string`
+
+Maximum pods below the desired count during a rolling update: a number
+(0) or a percentage ("25%"). Ignored for Recreate.
+
+### spec.availability.strategy.maxSurge
+
+`string`
+
+Maximum pods above the desired count during a rolling update: a number
+(1) or a percentage ("25%"). Ignored for Recreate.
+
+### spec.availability.podDisruptionBudget
+
+`KubernetesFlagdPodDisruptionBudget`
+
+PodDisruptionBudget guarding availability during voluntary disruptions
+(node drains, cluster upgrades). It only protects availability when
+more than one replica runs.
 
 - rule: A PodDisruptionBudget takes either min_available or max_unavailable, not both.
 
-### spec.pdb.enabled
+### spec.availability.podDisruptionBudget.enabled
 
 `bool`
 
-Create the PodDisruptionBudget. It only protects availability when
-more than one replica runs.
+Enables PDB creation.
 
-### spec.pdb.minAvailable
+### spec.availability.podDisruptionBudget.minAvailable
 
 `string`
 
-Minimum pods that must stay available: an integer ("1") or a
-percentage ("50%"). Empty with max_unavailable also empty = 1 - which
-with a single replica blocks every voluntary eviction (node drains
-wait), so pair the budget with two or more replicas.
+Minimum pods that must stay available: a number (1) or a percentage
+("50%"). With max_unavailable also empty the budget keeps 1, which with
+a single replica blocks every voluntary eviction (node drains wait), so
+pair the budget with two or more replicas.
 
 - rule: min_available must be a non-negative integer or a percentage up to 100%, such as 50%.
 
-### spec.pdb.maxUnavailable
+### spec.availability.podDisruptionBudget.maxUnavailable
 
 `string`
 
-Maximum pods that may be unavailable: an integer or a percentage.
+Maximum pods that may be unavailable: a number or a percentage.
 Mutually exclusive with min_available.
 
 - rule: max_unavailable must be a non-negative integer or a percentage up to 100%, such as 25%.
+
+### spec.availability.minReadySeconds
+
+`int32` · optional (explicit presence)
+
+Seconds a new pod must stay ready before it counts as available during
+rollouts.
+
+- rule: {"int32":{"gte":0}}
+
+### spec.availability.revisionHistoryLimit
+
+`int32` · optional (explicit presence)
+
+How many old ReplicaSets are retained for rollback. Kubernetes defaults
+to 10; 0 disables rollback entirely.
+
+- rule: {"int32":{"gte":0}}
+
+### spec.availability.progressDeadlineSeconds
+
+`int32` · optional (explicit presence)
+
+Seconds a rollout may make no progress before it is marked failed.
+Kubernetes defaults to 600.
+
+- rule: {"int32":{"gte":1}}
+
+### spec.availability.paused
+
+`bool`
+
+Pauses rollouts: spec changes accumulate without creating new pods
+until unpaused.
 
 ### spec.sources
 
@@ -632,7 +898,7 @@ must exist: a missing one keeps the pods from starting.
 
 - references: KubernetesFlagdFlagFile (`status.outputs.config_map_name`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: KubernetesFlagdFlagFile, name: <that resource's name>, fieldPath: status.outputs.config_map_name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: KubernetesFlagdFlagFile, name: <that resource's name>, fieldPath: status.outputs.config_map_name}}
 
 ### spec.sources[].configMap.key
 
@@ -646,7 +912,7 @@ rendered key, `flags.flagd.json` unless the flag file says otherwise).
 - references: KubernetesFlagdFlagFile (`status.outputs.key`)
 - rule: The key must end in .json, .yaml or .yml.
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: KubernetesFlagdFlagFile, name: <that resource's name>, fieldPath: status.outputs.key}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: KubernetesFlagdFlagFile, name: <that resource's name>, fieldPath: status.outputs.key}}
 
 ### spec.sources[].configMap.watcher
 
@@ -779,23 +1045,13 @@ Connect with TLS.
 
 ### spec.sources[].grpc.caCertSecret
 
-`KubernetesSecretKey`
+[`KubernetesSecretKey`](../../../_docs/types/dev.planton.kubernetes.KubernetesSecretKey.md)
 
 CA certificate for the TLS connection, read from an existing Secret in
 flagd's namespace (mounted into the pod). Empty = the system trust
 store.
 
-### spec.sources[].grpc.caCertSecret.name
-
-`string`
-
-The name of the Kubernetes Secret.
-
-### spec.sources[].grpc.caCertSecret.key
-
-`string`
-
-The key within the Kubernetes Secret.
+Its fields are described once, on the [KubernetesSecretKey](../../../_docs/types/dev.planton.kubernetes.KubernetesSecretKey.md) page.
 
 ### spec.sources[].grpc.providerId
 
@@ -1196,23 +1452,13 @@ metrics_exporter is otel). Empty = traces are not exported.
 
 ### spec.telemetry.otelCaCertSecret
 
-`KubernetesSecretKey`
+[`KubernetesSecretKey`](../../../_docs/types/dev.planton.kubernetes.KubernetesSecretKey.md)
 
 CA certificate the collector's TLS certificate is verified against,
 read from an existing Secret in flagd's namespace (mounted into the
 pod). Empty = the system trust store.
 
-### spec.telemetry.otelCaCertSecret.name
-
-`string`
-
-The name of the Kubernetes Secret.
-
-### spec.telemetry.otelCaCertSecret.key
-
-`string`
-
-The key within the Kubernetes Secret.
+Its fields are described once, on the [KubernetesSecretKey](../../../_docs/types/dev.planton.kubernetes.KubernetesSecretKey.md) page.
 
 ### spec.telemetry.otelClientTlsSecretName
 
@@ -1257,381 +1503,15 @@ built-in default (1 MiB).
 - default: `1000000`
 - rule: {"int64":{"gte":"0"}}
 
-### spec.scheduling
-
-`WorkloadScheduling`
-
-Pod scheduling: node selection, tolerations, affinity and topology
-spread.
-
-### spec.scheduling.nodeSelector
-
-`map<string, string>`
-
-Simple hard node filter: every listed label must match the node. The right tool
-for "run on the GPU pool" — reach for node_affinity only when you need operators
-(In/NotIn/Exists) or soft preferences.
-
-### spec.scheduling.tolerations
-
-`[]WorkloadToleration`
-
-Taint tolerations. A toleration does not attract pods to tainted nodes — it only
-permits scheduling there; pair with node_selector or affinity to target them.
-
-### spec.scheduling.tolerations[].key
-
-`string`
-
-Taint key to tolerate. Empty key with operator "Exists" tolerates every taint.
-
-### spec.scheduling.tolerations[].operator
-
-`string`
-
-How key/value match: "Equal" (default — value must match too) or "Exists"
-(key presence alone matches).
-
-- rule: Toleration operator must be either "Equal" or "Exists"
-
-### spec.scheduling.tolerations[].value
-
-`string`
-
-Taint value to match when operator is "Equal".
-
-### spec.scheduling.tolerations[].effect
-
-`string`
-
-Which taint effect is tolerated: "NoSchedule", "PreferNoSchedule", or
-"NoExecute". Empty tolerates all effects for the key.
-
-- rule: Toleration effect must be one of "NoSchedule", "PreferNoSchedule", or "NoExecute"
-
-### spec.scheduling.tolerations[].tolerationSeconds
-
-`int64` · optional (explicit presence)
-
-For "NoExecute" taints only: how many seconds already-running pods stay bound
-after the taint appears. Unset means tolerate forever.
-
-### spec.scheduling.nodeAffinity
-
-`WorkloadNodeAffinity`
-
-Expressive node selection: hard requirements and weighted soft preferences over
-node labels.
-
-### spec.scheduling.nodeAffinity.required
-
-`[]WorkloadNodeSelectorTerm`
-
-Hard requirement. The outer list ORs its terms; expressions within one term AND.
-
-### spec.scheduling.nodeAffinity.required[].matchExpressions
-
-`[]WorkloadNodeSelectorRequirement` · required
-
-- rule: {"repeated":{"minItems":"1"}}
-- rule: In/NotIn require at least one value, Gt/Lt exactly one, Exists/DoesNotExist none
-
-### spec.scheduling.nodeAffinity.required[].matchExpressions[].key
-
-`string` · required
-
-Node label key, e.g. "topology.kubernetes.io/zone".
-
-- rule: {"required":true}
-
-### spec.scheduling.nodeAffinity.required[].matchExpressions[].operator
-
-`string` · required
-
-Operator: "In"/"NotIn" (value set), "Exists"/"DoesNotExist" (key presence), or
-"Gt"/"Lt" (single integer value, as strings — the Kubernetes API convention).
-
-- rule: Operator must be one of "In", "NotIn", "Exists", "DoesNotExist", "Gt", or "Lt"
-- rule: {"required":true}
-
-### spec.scheduling.nodeAffinity.required[].matchExpressions[].values
-
-`[]string`
-
-Values for the operator: required non-empty for In/NotIn, exactly one integer
-string for Gt/Lt, and must be empty for Exists/DoesNotExist.
-
-### spec.scheduling.nodeAffinity.preferred
-
-`[]WorkloadPreferredNodeSelectorTerm`
-
-Weighted soft preferences.
-
-### spec.scheduling.nodeAffinity.preferred[].weight
-
-`int32`
-
-Preference weight, 1–100. Higher weights dominate placement scoring.
-
-- rule: {"int32":{"lte":100,"gte":1}}
-
-### spec.scheduling.nodeAffinity.preferred[].term
-
-`WorkloadNodeSelectorTerm` · required
-
-- rule: {"required":true}
-
-### spec.scheduling.nodeAffinity.preferred[].term.matchExpressions
-
-`[]WorkloadNodeSelectorRequirement` · required
-
-- rule: {"repeated":{"minItems":"1"}}
-- rule: In/NotIn require at least one value, Gt/Lt exactly one, Exists/DoesNotExist none
-
-### spec.scheduling.nodeAffinity.preferred[].term.matchExpressions[].key
-
-`string` · required
-
-Node label key, e.g. "topology.kubernetes.io/zone".
-
-- rule: {"required":true}
-
-### spec.scheduling.nodeAffinity.preferred[].term.matchExpressions[].operator
-
-`string` · required
-
-Operator: "In"/"NotIn" (value set), "Exists"/"DoesNotExist" (key presence), or
-"Gt"/"Lt" (single integer value, as strings — the Kubernetes API convention).
-
-- rule: Operator must be one of "In", "NotIn", "Exists", "DoesNotExist", "Gt", or "Lt"
-- rule: {"required":true}
-
-### spec.scheduling.nodeAffinity.preferred[].term.matchExpressions[].values
-
-`[]string`
-
-Values for the operator: required non-empty for In/NotIn, exactly one integer
-string for Gt/Lt, and must be empty for Exists/DoesNotExist.
-
-### spec.scheduling.podAffinity
-
-`WorkloadPodAffinity`
-
-Attract pods toward nodes/zones already running matching pods (co-location with
-a cache, for example).
-
-### spec.scheduling.podAffinity.required
-
-`[]WorkloadPodAffinityTerm`
-
-Hard rules — unschedulable until satisfied. Use sparingly; they can deadlock rollouts.
-
-### spec.scheduling.podAffinity.required[].matchLabels
-
-`map<string, string>` · required
-
-Labels of the pods to match against — for self-anti-affinity, the workload's own
-selector labels (exported as the `selector_labels` output).
-
-- rule: {"map":{"minPairs":"1"}}
-
-### spec.scheduling.podAffinity.required[].topologyKey
-
-`string` · required
-
-Node label defining the domain: "kubernetes.io/hostname" separates by node,
-"topology.kubernetes.io/zone" by zone.
-
-- rule: {"required":true}
-
-### spec.scheduling.podAffinity.required[].namespaces
-
-`[]string`
-
-Namespaces whose pods are considered. Empty means the workload's own namespace.
-
-### spec.scheduling.podAffinity.preferred
-
-`[]WorkloadWeightedPodAffinityTerm`
-
-Weighted soft rules — the scheduler's tiebreakers.
-
-### spec.scheduling.podAffinity.preferred[].weight
-
-`int32`
-
-Preference weight, 1–100.
-
-- rule: {"int32":{"lte":100,"gte":1}}
-
-### spec.scheduling.podAffinity.preferred[].term
-
-`WorkloadPodAffinityTerm` · required
-
-- rule: {"required":true}
-
-### spec.scheduling.podAffinity.preferred[].term.matchLabels
-
-`map<string, string>` · required
-
-Labels of the pods to match against — for self-anti-affinity, the workload's own
-selector labels (exported as the `selector_labels` output).
-
-- rule: {"map":{"minPairs":"1"}}
-
-### spec.scheduling.podAffinity.preferred[].term.topologyKey
-
-`string` · required
-
-Node label defining the domain: "kubernetes.io/hostname" separates by node,
-"topology.kubernetes.io/zone" by zone.
-
-- rule: {"required":true}
-
-### spec.scheduling.podAffinity.preferred[].term.namespaces
-
-`[]string`
-
-Namespaces whose pods are considered. Empty means the workload's own namespace.
-
-### spec.scheduling.podAntiAffinity
-
-`WorkloadPodAffinity`
-
-Repel pods from nodes/zones already running matching pods — the classic
-high-availability pattern is anti-affinity on the workload's own labels across
-`kubernetes.io/hostname`.
-
-### spec.scheduling.podAntiAffinity.required
-
-`[]WorkloadPodAffinityTerm`
-
-Hard rules — unschedulable until satisfied. Use sparingly; they can deadlock rollouts.
-
-### spec.scheduling.podAntiAffinity.required[].matchLabels
-
-`map<string, string>` · required
-
-Labels of the pods to match against — for self-anti-affinity, the workload's own
-selector labels (exported as the `selector_labels` output).
-
-- rule: {"map":{"minPairs":"1"}}
-
-### spec.scheduling.podAntiAffinity.required[].topologyKey
-
-`string` · required
-
-Node label defining the domain: "kubernetes.io/hostname" separates by node,
-"topology.kubernetes.io/zone" by zone.
-
-- rule: {"required":true}
-
-### spec.scheduling.podAntiAffinity.required[].namespaces
-
-`[]string`
-
-Namespaces whose pods are considered. Empty means the workload's own namespace.
-
-### spec.scheduling.podAntiAffinity.preferred
-
-`[]WorkloadWeightedPodAffinityTerm`
-
-Weighted soft rules — the scheduler's tiebreakers.
-
-### spec.scheduling.podAntiAffinity.preferred[].weight
-
-`int32`
-
-Preference weight, 1–100.
-
-- rule: {"int32":{"lte":100,"gte":1}}
-
-### spec.scheduling.podAntiAffinity.preferred[].term
-
-`WorkloadPodAffinityTerm` · required
-
-- rule: {"required":true}
-
-### spec.scheduling.podAntiAffinity.preferred[].term.matchLabels
-
-`map<string, string>` · required
-
-Labels of the pods to match against — for self-anti-affinity, the workload's own
-selector labels (exported as the `selector_labels` output).
-
-- rule: {"map":{"minPairs":"1"}}
-
-### spec.scheduling.podAntiAffinity.preferred[].term.topologyKey
-
-`string` · required
-
-Node label defining the domain: "kubernetes.io/hostname" separates by node,
-"topology.kubernetes.io/zone" by zone.
-
-- rule: {"required":true}
-
-### spec.scheduling.podAntiAffinity.preferred[].term.namespaces
-
-`[]string`
-
-Namespaces whose pods are considered. Empty means the workload's own namespace.
-
-### spec.scheduling.topologySpreadConstraints
-
-`[]WorkloadTopologySpreadConstraint`
-
-Even distribution of replicas across topology domains (zones, hosts). Preferred
-over hostname anti-affinity for large replica counts because skew is bounded
-rather than binary.
-
-### spec.scheduling.topologySpreadConstraints[].maxSkew
-
-`int32`
-
-Maximum allowed difference in matching-pod counts between any two domains.
-1 is the strictest even spread.
-
-- rule: {"int32":{"gte":1}}
-
-### spec.scheduling.topologySpreadConstraints[].topologyKey
-
-`string` · required
-
-Node label defining the domains to spread across (e.g.
-"topology.kubernetes.io/zone").
-
-- rule: {"required":true}
-
-### spec.scheduling.topologySpreadConstraints[].whenUnsatisfiable
-
-`string` · required
-
-What happens when the constraint cannot be met: "DoNotSchedule" (hard — pod
-stays Pending) or "ScheduleAnyway" (soft — scheduler minimizes skew).
-
-- rule: whenUnsatisfiable must be either "DoNotSchedule" or "ScheduleAnyway"
-- rule: {"required":true}
-
-### spec.scheduling.topologySpreadConstraints[].matchLabels
-
-`map<string, string>`
-
-Labels selecting the pods counted per domain. Omit to have the module default to
-the workload's own selector labels — self-spreading, the overwhelmingly common
-intent.
-
-### spec.scheduling.schedulerName
-
-`string`
-
-Hand pods to a non-default scheduler installed in the cluster. Leave empty for
-the standard scheduler.
-
 ### spec.serviceAccount
 
 `KubernetesFlagdServiceAccount`
 
-flagd's ServiceAccount.
+The ServiceAccount the module creates for flagd when `pod.serviceAccount`
+names none. flagd runs as its own account, never `default`, because a
+`feature_flag` source reads FeatureFlag resources through a Role bound to
+it; with `pod.serviceAccount` set, that Role binds to the named account
+instead.
 
 ### spec.serviceAccount.annotations
 
@@ -1639,253 +1519,6 @@ flagd's ServiceAccount.
 
 Annotations on the ServiceAccount the module creates - the cloud
 workload-identity seam for the GCS, S3 and Azure Blob sources.
-
-### spec.serviceAccount.existingName
-
-`string`
-
-Run as an existing ServiceAccount instead of creating one (its
-annotations are then yours to manage). The module binds FeatureFlag
-reads to whichever account runs flagd.
-
-### spec.podAnnotations
-
-`map<string, string>`
-
-Annotations added to the flagd pods.
-
-### spec.podLabels
-
-`map<string, string>`
-
-Labels added to the flagd pods.
-
-### spec.podSecurityContext
-
-`WorkloadPodSecurityContext`
-
-Pod-level security context. The flagd image already runs as the
-non-root user 65532.
-
-### spec.podSecurityContext.runAsUser
-
-`int64` · optional (explicit presence)
-
-UID all container processes run as unless overridden per container.
-
-### spec.podSecurityContext.runAsGroup
-
-`int64` · optional (explicit presence)
-
-Primary GID all container processes run as unless overridden per container.
-
-### spec.podSecurityContext.runAsNonRoot
-
-`bool` · optional (explicit presence)
-
-Refuse to start any container whose effective user is root.
-
-### spec.podSecurityContext.fsGroup
-
-`int64` · optional (explicit presence)
-
-GID that owns mounted volumes and is added to every container's supplemental
-groups — the standard fix for "permission denied" on persistent volumes written
-by non-root apps.
-
-### spec.podSecurityContext.fsGroupChangePolicy
-
-`string`
-
-When volume ownership is re-chowned to fs_group: "Always" (default) or
-"OnRootMismatch" (skip the recursive chown when the root already matches —
-dramatically faster pod starts on large volumes).
-
-- rule: fsGroupChangePolicy must be either "Always" or "OnRootMismatch"
-
-### spec.podSecurityContext.supplementalGroups
-
-`[]int64`
-
-Additional group IDs applied to all container processes.
-
-### spec.podSecurityContext.sysctls
-
-`[]WorkloadSysctl`
-
-Kernel parameters set for the pod. Only safe sysctls (or those the cluster
-administrator has allow-listed on the kubelet) are admitted.
-
-### spec.podSecurityContext.sysctls[].name
-
-`string` · required
-
-Sysctl name, e.g. "net.core.somaxconn".
-
-- rule: {"required":true}
-
-### spec.podSecurityContext.sysctls[].value
-
-`string` · required
-
-Sysctl value, e.g. "1024".
-
-- rule: {"required":true}
-
-### spec.podSecurityContext.seccompProfile
-
-`WorkloadSeccompProfile`
-
-Pod-wide seccomp profile; containers may override with their own.
-
-- rule: localhost_profile is required when type is "Localhost" and must be empty otherwise
-
-### spec.podSecurityContext.seccompProfile.type
-
-`string` · required
-
-Profile type: "RuntimeDefault" (the container runtime's default filter — the
-recommended baseline), "Unconfined" (no filtering), or "Localhost" (a profile
-file installed on the node, named via localhost_profile).
-
-- rule: Seccomp profile type must be one of "RuntimeDefault", "Unconfined", or "Localhost"
-- rule: {"required":true}
-
-### spec.podSecurityContext.seccompProfile.localhostProfile
-
-`string`
-
-Path of the profile file relative to the node's seccomp profile root. Required
-when (and only meaningful when) type is "Localhost".
-
-### spec.containerSecurityContext
-
-`WorkloadContainerSecurityContext`
-
-Container-level security context for the flagd container.
-
-### spec.containerSecurityContext.privileged
-
-`bool`
-
-Runs the container with full host access — equivalent to root on the node.
-Required by some node-level agents (device managers, network plugins). Never
-combine with untrusted images.
-
-### spec.containerSecurityContext.runAsUser
-
-`int64` · optional (explicit presence)
-
-UID the container process runs as. Overrides the image's USER directive.
-
-### spec.containerSecurityContext.runAsGroup
-
-`int64` · optional (explicit presence)
-
-Primary GID the container process runs as.
-
-### spec.containerSecurityContext.runAsNonRoot
-
-`bool` · optional (explicit presence)
-
-Refuses to start the container if its effective user is root. The standard
-baseline hardening — it catches images that silently default to UID 0.
-
-### spec.containerSecurityContext.readOnlyRootFilesystem
-
-`bool` · optional (explicit presence)
-
-Mounts the container's root filesystem read-only. Pair with EmptyDir mounts for
-paths the app must write (e.g. /tmp).
-
-### spec.containerSecurityContext.allowPrivilegeEscalation
-
-`bool` · optional (explicit presence)
-
-Whether the process can gain more privileges than its parent (setuid binaries,
-file capabilities). The restricted Pod Security Standard requires this to be
-false. Always true when `privileged` is set, so leave it unset in that case.
-
-### spec.containerSecurityContext.capabilities
-
-`WorkloadCapabilities`
-
-Linux capabilities to add or drop. The restricted profile drops ALL and adds
-back only NET_BIND_SERVICE when needed. Capability names are uppercase without
-the CAP_ prefix (e.g. "NET_ADMIN", "SYS_TIME").
-
-### spec.containerSecurityContext.capabilities.add
-
-`[]string`
-
-Capabilities to add (e.g. "NET_BIND_SERVICE").
-
-### spec.containerSecurityContext.capabilities.drop
-
-`[]string`
-
-Capabilities to drop. Use ["ALL"] as the hardened baseline.
-
-### spec.containerSecurityContext.seccompProfile
-
-`WorkloadSeccompProfile`
-
-Seccomp syscall filter for the container. "RuntimeDefault" is the hardened
-baseline; "Localhost" selects a node-local profile file via `localhost_profile`.
-
-- rule: localhost_profile is required when type is "Localhost" and must be empty otherwise
-
-### spec.containerSecurityContext.seccompProfile.type
-
-`string` · required
-
-Profile type: "RuntimeDefault" (the container runtime's default filter — the
-recommended baseline), "Unconfined" (no filtering), or "Localhost" (a profile
-file installed on the node, named via localhost_profile).
-
-- rule: Seccomp profile type must be one of "RuntimeDefault", "Unconfined", or "Localhost"
-- rule: {"required":true}
-
-### spec.containerSecurityContext.seccompProfile.localhostProfile
-
-`string`
-
-Path of the profile file relative to the node's seccomp profile root. Required
-when (and only meaningful when) type is "Localhost".
-
-### spec.extraEnv
-
-`map<string, string>`
-
-Extra plain environment variables - e.g. AWS_REGION for an S3 source,
-or AZURE_STORAGE_ACCOUNT for an Azure Blob source (an Azure Blob source
-needs the account set here or flagd fails to start). Variables named
-FLAGD_* override flagd settings and are refused here (use the typed
-fields).
-
-- rule: FLAGD_* variables override flagd's own settings; use the typed fields instead.
-
-### spec.extraEnvFromSecret
-
-`map<string, KubernetesSecretKey>`
-
-Extra environment variables read from existing Secrets in flagd's
-namespace, keyed by variable name - e.g. AWS_ACCESS_KEY_ID and
-AWS_SECRET_ACCESS_KEY, or AZURE_STORAGE_KEY.
-
-- rule: FLAGD_* variables override flagd's own settings; use the typed fields instead.
-
-### spec.extraEnvFromSecret.*.name
-
-`string`
-
-The name of the Kubernetes Secret.
-
-### spec.extraEnvFromSecret.*.key
-
-`string`
-
-The key within the Kubernetes Secret.
 
 ### spec.metrics
 
@@ -1910,7 +1543,7 @@ serviceMonitorSelector.
 
 ## Validation Rules
 
-- `spec.extra_env.unique_names`: A variable may be declared in extra_env or extra_env_from_secret, not both.
+- `spec.service_account.annotations_only_when_created`: service_account.annotations apply to the account the module creates; with pod.serviceAccount set, annotate that account instead.
 
 ## Outputs
 
@@ -1933,6 +1566,28 @@ Fields that can point at another resource's outputs:
 | Field | Kind | Output |
 |---|---|---|
 | `spec.namespace` | KubernetesNamespace | `spec.name` |
+| `spec.container.volumeMounts[].clusterTrustBundle.name` | KubernetesAgentSubstrate | `status.outputs.api_trust_bundle_name` |
+| `spec.pod.serviceAccount` | KubernetesServiceAccount | `status.outputs.service_account_name` |
+| `spec.pod.imagePullSecrets` | KubernetesSecret | `spec.name` |
+| `spec.pod.secretDelivery.externalSecret.store.secretStore.name` | KubernetesSecretStore | `status.outputs.store_name` |
+| `spec.pod.secretDelivery.externalSecret.store.clusterSecretStore.name` | KubernetesClusterSecretStore | `status.outputs.store_name` |
+| `spec.pod.initContainers[].volumeMounts[].clusterTrustBundle.name` | KubernetesAgentSubstrate | `status.outputs.api_trust_bundle_name` |
+| `spec.pod.volumes[].secret.secretName` | KubernetesSecret | `status.outputs.secret_name` |
+| `spec.pod.volumes[].iscsi.secretRef.name` | KubernetesSecret | `status.outputs.secret_name` |
+| `spec.pod.volumes[].persistentVolumeClaim.claimName` | KubernetesPersistentVolumeClaim | `status.outputs.pvc_name` |
+| `spec.pod.volumes[].rbd.secretRef.name` | KubernetesSecret | `status.outputs.secret_name` |
+| `spec.pod.volumes[].flexVolume.secretRef.name` | KubernetesSecret | `status.outputs.secret_name` |
+| `spec.pod.volumes[].cinder.secretRef.name` | KubernetesSecret | `status.outputs.secret_name` |
+| `spec.pod.volumes[].cephfs.secretRef.name` | KubernetesSecret | `status.outputs.secret_name` |
+| `spec.pod.volumes[].azureFile.secretName` | KubernetesSecret | `status.outputs.secret_name` |
+| `spec.pod.volumes[].configMap.name` | KubernetesConfigMap | `status.outputs.configmap_name` |
+| `spec.pod.volumes[].projected.sources[].secret.name` | KubernetesSecret | `status.outputs.secret_name` |
+| `spec.pod.volumes[].projected.sources[].configMap.name` | KubernetesConfigMap | `status.outputs.configmap_name` |
+| `spec.pod.volumes[].scaleIO.secretRef.name` | KubernetesSecret | `status.outputs.secret_name` |
+| `spec.pod.volumes[].storageos.secretRef.name` | KubernetesSecret | `status.outputs.secret_name` |
+| `spec.pod.volumes[].csi.nodePublishSecretRef.name` | KubernetesSecret | `status.outputs.secret_name` |
+| `spec.pod.volumes[].ephemeral.volumeClaimTemplate.spec.storageClassName` | KubernetesStorageClass | `status.outputs.storage_class_name` |
+| `spec.pod.priorityClassName` | KubernetesPriorityClass | `status.outputs.priority_class_name` |
 | `spec.sources[].configMap.configMapName` | KubernetesFlagdFlagFile | `status.outputs.config_map_name` |
 | `spec.sources[].configMap.key` | KubernetesFlagdFlagFile | `status.outputs.key` |
 

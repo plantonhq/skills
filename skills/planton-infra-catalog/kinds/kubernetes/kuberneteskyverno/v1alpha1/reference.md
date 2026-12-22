@@ -167,21 +167,10 @@ spec:
 | `spec.features.omitEventTypes` | `[]string` |  |  |  |
 | `spec.admissionController` | `KubernetesKyvernoAdmissionController` |  |  |  |
 | `spec.admissionController.replicas` | `int32` |  | `1` |  |
-| `spec.admissionController.resources` | `ContainerResources` |  |  |  |
-| `spec.admissionController.resources.limits` | `CpuMemory` |  |  |  |
-| `spec.admissionController.resources.limits.cpu` | `string` |  |  |  |
-| `spec.admissionController.resources.limits.memory` | `string` |  |  |  |
-| `spec.admissionController.resources.requests` | `CpuMemory` |  |  |  |
-| `spec.admissionController.resources.requests.cpu` | `string` |  |  |  |
-| `spec.admissionController.resources.requests.memory` | `string` |  |  |  |
+| `spec.admissionController.resources` | [`KubernetesCoreV1ApiResourceRequirements`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md) |  |  |  |
 | `spec.admissionController.scheduling` | `KubernetesKyvernoScheduling` |  |  |  |
 | `spec.admissionController.scheduling.nodeSelector` | `map<string, string>` |  |  |  |
-| `spec.admissionController.scheduling.tolerations` | `[]WorkloadToleration` |  |  |  |
-| `spec.admissionController.scheduling.tolerations[].key` | `string` |  |  |  |
-| `spec.admissionController.scheduling.tolerations[].operator` | `string` |  |  |  |
-| `spec.admissionController.scheduling.tolerations[].value` | `string` |  |  |  |
-| `spec.admissionController.scheduling.tolerations[].effect` | `string` |  |  |  |
-| `spec.admissionController.scheduling.tolerations[].tolerationSeconds` | `int64` |  |  |  |
+| `spec.admissionController.scheduling.tolerations` | [`[]KubernetesCoreV1ApiToleration`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiToleration.md) |  |  |  |
 | `spec.admissionController.autoscaling` | `KubernetesKyvernoHpa` |  |  |  |
 | `spec.admissionController.autoscaling.minReplicas` | `int32` |  | `1` |  |
 | `spec.admissionController.autoscaling.maxReplicas` | `int32` | yes |  |  |
@@ -189,57 +178,24 @@ spec:
 | `spec.backgroundController` | `KubernetesKyvernoOptionalController` |  |  |  |
 | `spec.backgroundController.enabled` | `bool` |  | `true` |  |
 | `spec.backgroundController.replicas` | `int32` |  | `1` |  |
-| `spec.backgroundController.resources` | `ContainerResources` |  |  |  |
-| `spec.backgroundController.resources.limits` | `CpuMemory` |  |  |  |
-| `spec.backgroundController.resources.limits.cpu` | `string` |  |  |  |
-| `spec.backgroundController.resources.limits.memory` | `string` |  |  |  |
-| `spec.backgroundController.resources.requests` | `CpuMemory` |  |  |  |
-| `spec.backgroundController.resources.requests.cpu` | `string` |  |  |  |
-| `spec.backgroundController.resources.requests.memory` | `string` |  |  |  |
+| `spec.backgroundController.resources` | [`KubernetesCoreV1ApiResourceRequirements`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md) |  |  |  |
 | `spec.backgroundController.scheduling` | `KubernetesKyvernoScheduling` |  |  |  |
 | `spec.backgroundController.scheduling.nodeSelector` | `map<string, string>` |  |  |  |
-| `spec.backgroundController.scheduling.tolerations` | `[]WorkloadToleration` |  |  |  |
-| `spec.backgroundController.scheduling.tolerations[].key` | `string` |  |  |  |
-| `spec.backgroundController.scheduling.tolerations[].operator` | `string` |  |  |  |
-| `spec.backgroundController.scheduling.tolerations[].value` | `string` |  |  |  |
-| `spec.backgroundController.scheduling.tolerations[].effect` | `string` |  |  |  |
-| `spec.backgroundController.scheduling.tolerations[].tolerationSeconds` | `int64` |  |  |  |
+| `spec.backgroundController.scheduling.tolerations` | [`[]KubernetesCoreV1ApiToleration`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiToleration.md) |  |  |  |
 | `spec.cleanupController` | `KubernetesKyvernoOptionalController` |  |  |  |
 | `spec.cleanupController.enabled` | `bool` |  | `true` |  |
 | `spec.cleanupController.replicas` | `int32` |  | `1` |  |
-| `spec.cleanupController.resources` | `ContainerResources` |  |  |  |
-| `spec.cleanupController.resources.limits` | `CpuMemory` |  |  |  |
-| `spec.cleanupController.resources.limits.cpu` | `string` |  |  |  |
-| `spec.cleanupController.resources.limits.memory` | `string` |  |  |  |
-| `spec.cleanupController.resources.requests` | `CpuMemory` |  |  |  |
-| `spec.cleanupController.resources.requests.cpu` | `string` |  |  |  |
-| `spec.cleanupController.resources.requests.memory` | `string` |  |  |  |
+| `spec.cleanupController.resources` | [`KubernetesCoreV1ApiResourceRequirements`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md) |  |  |  |
 | `spec.cleanupController.scheduling` | `KubernetesKyvernoScheduling` |  |  |  |
 | `spec.cleanupController.scheduling.nodeSelector` | `map<string, string>` |  |  |  |
-| `spec.cleanupController.scheduling.tolerations` | `[]WorkloadToleration` |  |  |  |
-| `spec.cleanupController.scheduling.tolerations[].key` | `string` |  |  |  |
-| `spec.cleanupController.scheduling.tolerations[].operator` | `string` |  |  |  |
-| `spec.cleanupController.scheduling.tolerations[].value` | `string` |  |  |  |
-| `spec.cleanupController.scheduling.tolerations[].effect` | `string` |  |  |  |
-| `spec.cleanupController.scheduling.tolerations[].tolerationSeconds` | `int64` |  |  |  |
+| `spec.cleanupController.scheduling.tolerations` | [`[]KubernetesCoreV1ApiToleration`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiToleration.md) |  |  |  |
 | `spec.reportsController` | `KubernetesKyvernoOptionalController` |  |  |  |
 | `spec.reportsController.enabled` | `bool` |  | `true` |  |
 | `spec.reportsController.replicas` | `int32` |  | `1` |  |
-| `spec.reportsController.resources` | `ContainerResources` |  |  |  |
-| `spec.reportsController.resources.limits` | `CpuMemory` |  |  |  |
-| `spec.reportsController.resources.limits.cpu` | `string` |  |  |  |
-| `spec.reportsController.resources.limits.memory` | `string` |  |  |  |
-| `spec.reportsController.resources.requests` | `CpuMemory` |  |  |  |
-| `spec.reportsController.resources.requests.cpu` | `string` |  |  |  |
-| `spec.reportsController.resources.requests.memory` | `string` |  |  |  |
+| `spec.reportsController.resources` | [`KubernetesCoreV1ApiResourceRequirements`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md) |  |  |  |
 | `spec.reportsController.scheduling` | `KubernetesKyvernoScheduling` |  |  |  |
 | `spec.reportsController.scheduling.nodeSelector` | `map<string, string>` |  |  |  |
-| `spec.reportsController.scheduling.tolerations` | `[]WorkloadToleration` |  |  |  |
-| `spec.reportsController.scheduling.tolerations[].key` | `string` |  |  |  |
-| `spec.reportsController.scheduling.tolerations[].operator` | `string` |  |  |  |
-| `spec.reportsController.scheduling.tolerations[].value` | `string` |  |  |  |
-| `spec.reportsController.scheduling.tolerations[].effect` | `string` |  |  |  |
-| `spec.reportsController.scheduling.tolerations[].tolerationSeconds` | `int64` |  |  |  |
+| `spec.reportsController.scheduling.tolerations` | [`[]KubernetesCoreV1ApiToleration`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiToleration.md) |  |  |  |
 | `spec.certificates` | `KubernetesKyvernoCertificates` |  |  |  |
 | `spec.certificates.certManager` | `KubernetesKyvernoCertManagerCertificates` |  |  |  |
 | `spec.certificates.certManager.issuerName` | `string \| valueFrom` |  |  | KubernetesClusterIssuer (`metadata.name`) |
@@ -265,7 +221,7 @@ misbehaving policy cannot lock Kyverno itself out.
 
 - references: KubernetesNamespace (`spec.name`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: KubernetesNamespace, name: <that resource's name>, fieldPath: spec.name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: KubernetesNamespace, name: <that resource's name>, fieldPath: spec.name}}
 
 ### spec.createNamespace
 
@@ -544,40 +500,12 @@ high-availability matters to you, not functionally.
 
 ### spec.admissionController.resources
 
-`ContainerResources`
+[`KubernetesCoreV1ApiResourceRequirements`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md)
 
-CPU and memory for the controller container. Empty = the chart
-defaults.
+Resources for the controller container (cpu, memory, and any other
+resource Kubernetes takes). Empty = the chart defaults.
 
-### spec.admissionController.resources.limits
-
-`CpuMemory`
-
-The resource limits for the container.
-Specify the maximum amount of CPU and memory that the container can use.
-
-### spec.admissionController.resources.limits.cpu
-
-`string`
-
-### spec.admissionController.resources.limits.memory
-
-`string`
-
-### spec.admissionController.resources.requests
-
-`CpuMemory`
-
-The resource requests for the container.
-Specify the minimum amount of CPU and memory that the container is guaranteed.
-
-### spec.admissionController.resources.requests.cpu
-
-`string`
-
-### spec.admissionController.resources.requests.memory
-
-`string`
+Its fields are described once, on the [KubernetesCoreV1ApiResourceRequirements](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md) page.
 
 ### spec.admissionController.scheduling
 
@@ -594,46 +522,13 @@ Node selector for the controller pods.
 
 ### spec.admissionController.scheduling.tolerations
 
-`[]WorkloadToleration`
+[`[]KubernetesCoreV1ApiToleration`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiToleration.md)
 
 Tolerations for the controller pods.
 
-### spec.admissionController.scheduling.tolerations[].key
+Its fields are described once, on the [[]KubernetesCoreV1ApiToleration](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiToleration.md) page.
 
-`string`
-
-Taint key to tolerate. Empty key with operator "Exists" tolerates every taint.
-
-### spec.admissionController.scheduling.tolerations[].operator
-
-`string`
-
-How key/value match: "Equal" (default — value must match too) or "Exists"
-(key presence alone matches).
-
-- rule: Toleration operator must be either "Equal" or "Exists"
-
-### spec.admissionController.scheduling.tolerations[].value
-
-`string`
-
-Taint value to match when operator is "Equal".
-
-### spec.admissionController.scheduling.tolerations[].effect
-
-`string`
-
-Which taint effect is tolerated: "NoSchedule", "PreferNoSchedule", or
-"NoExecute". Empty tolerates all effects for the key.
-
-- rule: Toleration effect must be one of "NoSchedule", "PreferNoSchedule", or "NoExecute"
-
-### spec.admissionController.scheduling.tolerations[].tolerationSeconds
-
-`int64` · optional (explicit presence)
-
-For "NoExecute" taints only: how many seconds already-running pods stay bound
-after the taint appears. Unset means tolerate forever.
+- rule: A toleration with operator Exists matches any value, so it takes no value
 
 ### spec.admissionController.autoscaling
 
@@ -701,40 +596,12 @@ rejects 0 — disable with `enabled: false` instead).
 
 ### spec.backgroundController.resources
 
-`ContainerResources`
+[`KubernetesCoreV1ApiResourceRequirements`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md)
 
-CPU and memory for the controller container. Empty = the chart
-defaults.
+Resources for the controller container (cpu, memory, and any other
+resource Kubernetes takes). Empty = the chart defaults.
 
-### spec.backgroundController.resources.limits
-
-`CpuMemory`
-
-The resource limits for the container.
-Specify the maximum amount of CPU and memory that the container can use.
-
-### spec.backgroundController.resources.limits.cpu
-
-`string`
-
-### spec.backgroundController.resources.limits.memory
-
-`string`
-
-### spec.backgroundController.resources.requests
-
-`CpuMemory`
-
-The resource requests for the container.
-Specify the minimum amount of CPU and memory that the container is guaranteed.
-
-### spec.backgroundController.resources.requests.cpu
-
-`string`
-
-### spec.backgroundController.resources.requests.memory
-
-`string`
+Its fields are described once, on the [KubernetesCoreV1ApiResourceRequirements](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md) page.
 
 ### spec.backgroundController.scheduling
 
@@ -751,46 +618,13 @@ Node selector for the controller pods.
 
 ### spec.backgroundController.scheduling.tolerations
 
-`[]WorkloadToleration`
+[`[]KubernetesCoreV1ApiToleration`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiToleration.md)
 
 Tolerations for the controller pods.
 
-### spec.backgroundController.scheduling.tolerations[].key
+Its fields are described once, on the [[]KubernetesCoreV1ApiToleration](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiToleration.md) page.
 
-`string`
-
-Taint key to tolerate. Empty key with operator "Exists" tolerates every taint.
-
-### spec.backgroundController.scheduling.tolerations[].operator
-
-`string`
-
-How key/value match: "Equal" (default — value must match too) or "Exists"
-(key presence alone matches).
-
-- rule: Toleration operator must be either "Equal" or "Exists"
-
-### spec.backgroundController.scheduling.tolerations[].value
-
-`string`
-
-Taint value to match when operator is "Equal".
-
-### spec.backgroundController.scheduling.tolerations[].effect
-
-`string`
-
-Which taint effect is tolerated: "NoSchedule", "PreferNoSchedule", or
-"NoExecute". Empty tolerates all effects for the key.
-
-- rule: Toleration effect must be one of "NoSchedule", "PreferNoSchedule", or "NoExecute"
-
-### spec.backgroundController.scheduling.tolerations[].tolerationSeconds
-
-`int64` · optional (explicit presence)
-
-For "NoExecute" taints only: how many seconds already-running pods stay bound
-after the taint appears. Unset means tolerate forever.
+- rule: A toleration with operator Exists matches any value, so it takes no value
 
 ### spec.cleanupController
 
@@ -824,40 +658,12 @@ rejects 0 — disable with `enabled: false` instead).
 
 ### spec.cleanupController.resources
 
-`ContainerResources`
+[`KubernetesCoreV1ApiResourceRequirements`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md)
 
-CPU and memory for the controller container. Empty = the chart
-defaults.
+Resources for the controller container (cpu, memory, and any other
+resource Kubernetes takes). Empty = the chart defaults.
 
-### spec.cleanupController.resources.limits
-
-`CpuMemory`
-
-The resource limits for the container.
-Specify the maximum amount of CPU and memory that the container can use.
-
-### spec.cleanupController.resources.limits.cpu
-
-`string`
-
-### spec.cleanupController.resources.limits.memory
-
-`string`
-
-### spec.cleanupController.resources.requests
-
-`CpuMemory`
-
-The resource requests for the container.
-Specify the minimum amount of CPU and memory that the container is guaranteed.
-
-### spec.cleanupController.resources.requests.cpu
-
-`string`
-
-### spec.cleanupController.resources.requests.memory
-
-`string`
+Its fields are described once, on the [KubernetesCoreV1ApiResourceRequirements](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md) page.
 
 ### spec.cleanupController.scheduling
 
@@ -874,46 +680,13 @@ Node selector for the controller pods.
 
 ### spec.cleanupController.scheduling.tolerations
 
-`[]WorkloadToleration`
+[`[]KubernetesCoreV1ApiToleration`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiToleration.md)
 
 Tolerations for the controller pods.
 
-### spec.cleanupController.scheduling.tolerations[].key
+Its fields are described once, on the [[]KubernetesCoreV1ApiToleration](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiToleration.md) page.
 
-`string`
-
-Taint key to tolerate. Empty key with operator "Exists" tolerates every taint.
-
-### spec.cleanupController.scheduling.tolerations[].operator
-
-`string`
-
-How key/value match: "Equal" (default — value must match too) or "Exists"
-(key presence alone matches).
-
-- rule: Toleration operator must be either "Equal" or "Exists"
-
-### spec.cleanupController.scheduling.tolerations[].value
-
-`string`
-
-Taint value to match when operator is "Equal".
-
-### spec.cleanupController.scheduling.tolerations[].effect
-
-`string`
-
-Which taint effect is tolerated: "NoSchedule", "PreferNoSchedule", or
-"NoExecute". Empty tolerates all effects for the key.
-
-- rule: Toleration effect must be one of "NoSchedule", "PreferNoSchedule", or "NoExecute"
-
-### spec.cleanupController.scheduling.tolerations[].tolerationSeconds
-
-`int64` · optional (explicit presence)
-
-For "NoExecute" taints only: how many seconds already-running pods stay bound
-after the taint appears. Unset means tolerate forever.
+- rule: A toleration with operator Exists matches any value, so it takes no value
 
 ### spec.reportsController
 
@@ -947,40 +720,12 @@ rejects 0 — disable with `enabled: false` instead).
 
 ### spec.reportsController.resources
 
-`ContainerResources`
+[`KubernetesCoreV1ApiResourceRequirements`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md)
 
-CPU and memory for the controller container. Empty = the chart
-defaults.
+Resources for the controller container (cpu, memory, and any other
+resource Kubernetes takes). Empty = the chart defaults.
 
-### spec.reportsController.resources.limits
-
-`CpuMemory`
-
-The resource limits for the container.
-Specify the maximum amount of CPU and memory that the container can use.
-
-### spec.reportsController.resources.limits.cpu
-
-`string`
-
-### spec.reportsController.resources.limits.memory
-
-`string`
-
-### spec.reportsController.resources.requests
-
-`CpuMemory`
-
-The resource requests for the container.
-Specify the minimum amount of CPU and memory that the container is guaranteed.
-
-### spec.reportsController.resources.requests.cpu
-
-`string`
-
-### spec.reportsController.resources.requests.memory
-
-`string`
+Its fields are described once, on the [KubernetesCoreV1ApiResourceRequirements](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md) page.
 
 ### spec.reportsController.scheduling
 
@@ -997,46 +742,13 @@ Node selector for the controller pods.
 
 ### spec.reportsController.scheduling.tolerations
 
-`[]WorkloadToleration`
+[`[]KubernetesCoreV1ApiToleration`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiToleration.md)
 
 Tolerations for the controller pods.
 
-### spec.reportsController.scheduling.tolerations[].key
+Its fields are described once, on the [[]KubernetesCoreV1ApiToleration](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiToleration.md) page.
 
-`string`
-
-Taint key to tolerate. Empty key with operator "Exists" tolerates every taint.
-
-### spec.reportsController.scheduling.tolerations[].operator
-
-`string`
-
-How key/value match: "Equal" (default — value must match too) or "Exists"
-(key presence alone matches).
-
-- rule: Toleration operator must be either "Equal" or "Exists"
-
-### spec.reportsController.scheduling.tolerations[].value
-
-`string`
-
-Taint value to match when operator is "Equal".
-
-### spec.reportsController.scheduling.tolerations[].effect
-
-`string`
-
-Which taint effect is tolerated: "NoSchedule", "PreferNoSchedule", or
-"NoExecute". Empty tolerates all effects for the key.
-
-- rule: Toleration effect must be one of "NoSchedule", "PreferNoSchedule", or "NoExecute"
-
-### spec.reportsController.scheduling.tolerations[].tolerationSeconds
-
-`int64` · optional (explicit presence)
-
-For "NoExecute" taints only: how many seconds already-running pods stay bound
-after the taint appears. Unset means tolerate forever.
+- rule: A toleration with operator Exists matches any value, so it takes no value
 
 ### spec.certificates
 
@@ -1067,7 +779,7 @@ the chart creates by default. Accepts a literal issuer name or a
 reference to a KubernetesClusterIssuer resource.
 
 - references: KubernetesClusterIssuer (`metadata.name`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: KubernetesClusterIssuer, name: <that resource's name>, fieldPath: metadata.name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: KubernetesClusterIssuer, name: <that resource's name>, fieldPath: metadata.name}}
 
 ### spec.certificates.certManager.issuerKind
 

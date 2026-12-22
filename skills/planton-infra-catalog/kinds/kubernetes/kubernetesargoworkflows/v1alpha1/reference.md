@@ -152,13 +152,7 @@ spec:
 | `spec.chartVersion` | `string` |  | `1.0.23` |  |
 | `spec.controller` | `KubernetesArgoWorkflowsController` |  |  |  |
 | `spec.controller.replicas` | `int32` |  | `1` |  |
-| `spec.controller.resources` | `ContainerResources` |  |  |  |
-| `spec.controller.resources.limits` | `CpuMemory` |  |  |  |
-| `spec.controller.resources.limits.cpu` | `string` |  |  |  |
-| `spec.controller.resources.limits.memory` | `string` |  |  |  |
-| `spec.controller.resources.requests` | `CpuMemory` |  |  |  |
-| `spec.controller.resources.requests.cpu` | `string` |  |  |  |
-| `spec.controller.resources.requests.memory` | `string` |  |  |  |
+| `spec.controller.resources` | [`KubernetesCoreV1ApiResourceRequirements`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md) |  |  |  |
 | `spec.controller.workflowNamespaces` | `[]string` |  |  |  |
 | `spec.controller.instanceId` | `string` |  |  |  |
 | `spec.controller.parallelism` | `int32` |  |  |  |
@@ -166,13 +160,7 @@ spec:
 | `spec.server` | `KubernetesArgoWorkflowsServer` |  |  |  |
 | `spec.server.enabled` | `bool` |  | `true` |  |
 | `spec.server.replicas` | `int32` |  | `1` |  |
-| `spec.server.resources` | `ContainerResources` |  |  |  |
-| `spec.server.resources.limits` | `CpuMemory` |  |  |  |
-| `spec.server.resources.limits.cpu` | `string` |  |  |  |
-| `spec.server.resources.limits.memory` | `string` |  |  |  |
-| `spec.server.resources.requests` | `CpuMemory` |  |  |  |
-| `spec.server.resources.requests.cpu` | `string` |  |  |  |
-| `spec.server.resources.requests.memory` | `string` |  |  |  |
+| `spec.server.resources` | [`KubernetesCoreV1ApiResourceRequirements`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md) |  |  |  |
 | `spec.server.authModes` | `[]string` |  |  |  |
 | `spec.server.secure` | `bool` |  |  |  |
 | `spec.server.baseHref` | `string` |  |  |  |
@@ -222,12 +210,7 @@ spec:
 | `spec.image.pullSecretName` | `string` |  |  |  |
 | `spec.scheduling` | `KubernetesArgoWorkflowsScheduling` |  |  |  |
 | `spec.scheduling.nodeSelector` | `map<string, string>` |  |  |  |
-| `spec.scheduling.tolerations` | `[]WorkloadToleration` |  |  |  |
-| `spec.scheduling.tolerations[].key` | `string` |  |  |  |
-| `spec.scheduling.tolerations[].operator` | `string` |  |  |  |
-| `spec.scheduling.tolerations[].value` | `string` |  |  |  |
-| `spec.scheduling.tolerations[].effect` | `string` |  |  |  |
-| `spec.scheduling.tolerations[].tolerationSeconds` | `int64` |  |  |  |
+| `spec.scheduling.tolerations` | [`[]KubernetesCoreV1ApiToleration`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiToleration.md) |  |  |  |
 | `spec.scheduling.priorityClassName` | `string` |  |  |  |
 | `spec.helmValues` | `string` |  |  |  |
 
@@ -242,7 +225,7 @@ reference to a KubernetesNamespace resource.
 
 - references: KubernetesNamespace (`spec.name`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: KubernetesNamespace, name: <that resource's name>, fieldPath: spec.name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: KubernetesNamespace, name: <that resource's name>, fieldPath: spec.name}}
 
 ### spec.createNamespace
 
@@ -281,40 +264,12 @@ do not share the workload.
 
 ### spec.controller.resources
 
-`ContainerResources`
+[`KubernetesCoreV1ApiResourceRequirements`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md)
 
-CPU and memory for the controller container. Empty = no
+Resources for the controller container. Empty = no
 requests/limits (the chart default).
 
-### spec.controller.resources.limits
-
-`CpuMemory`
-
-The resource limits for the container.
-Specify the maximum amount of CPU and memory that the container can use.
-
-### spec.controller.resources.limits.cpu
-
-`string`
-
-### spec.controller.resources.limits.memory
-
-`string`
-
-### spec.controller.resources.requests
-
-`CpuMemory`
-
-The resource requests for the container.
-Specify the minimum amount of CPU and memory that the container is guaranteed.
-
-### spec.controller.resources.requests.cpu
-
-`string`
-
-### spec.controller.resources.requests.memory
-
-`string`
+Its fields are described once, on the [KubernetesCoreV1ApiResourceRequirements](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md) page.
 
 ### spec.controller.workflowNamespaces
 
@@ -382,40 +337,12 @@ Number of server replicas. Empty = 1.
 
 ### spec.server.resources
 
-`ContainerResources`
+[`KubernetesCoreV1ApiResourceRequirements`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md)
 
-CPU and memory for the server container. Empty = no requests/limits
+Resources for the server container. Empty = no requests/limits
 (the chart default).
 
-### spec.server.resources.limits
-
-`CpuMemory`
-
-The resource limits for the container.
-Specify the maximum amount of CPU and memory that the container can use.
-
-### spec.server.resources.limits.cpu
-
-`string`
-
-### spec.server.resources.limits.memory
-
-`string`
-
-### spec.server.resources.requests
-
-`CpuMemory`
-
-The resource requests for the container.
-Specify the minimum amount of CPU and memory that the container is guaranteed.
-
-### spec.server.resources.requests.cpu
-
-`string`
-
-### spec.server.resources.requests.memory
-
-`string`
+Its fields are described once, on the [KubernetesCoreV1ApiResourceRequirements](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md) page.
 
 ### spec.server.authModes
 
@@ -505,7 +432,7 @@ endpoint or a reference to a KubernetesSeaweedFs resource (its S3
 endpoint). Empty = "s3.amazonaws.com".
 
 - references: KubernetesSeaweedFs (`status.outputs.s3_endpoint`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: KubernetesSeaweedFs, name: <that resource's name>, fieldPath: status.outputs.s3_endpoint}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: KubernetesSeaweedFs, name: <that resource's name>, fieldPath: status.outputs.s3_endpoint}}
 
 ### spec.artifactRepository.s3.region
 
@@ -550,7 +477,7 @@ it there).
 
 - references: KubernetesSeaweedFs (`status.outputs.s3_credentials_secret_name`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: KubernetesSeaweedFs, name: <that resource's name>, fieldPath: status.outputs.s3_credentials_secret_name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: KubernetesSeaweedFs, name: <that resource's name>, fieldPath: status.outputs.s3_credentials_secret_name}}
 
 ### spec.artifactRepository.s3.credentialsSecret.accessKeyIdKey
 
@@ -660,7 +587,7 @@ cross-namespace needs the FQDN).
 
 - references: KubernetesPostgres (`status.outputs.rw_service`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: KubernetesPostgres, name: <that resource's name>, fieldPath: status.outputs.rw_service}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: KubernetesPostgres, name: <that resource's name>, fieldPath: status.outputs.rw_service}}
 
 ### spec.archive.port
 
@@ -700,7 +627,7 @@ the install namespace (the controller reads it there).
 
 - references: KubernetesPostgres (`status.outputs.password_secret.name`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: KubernetesPostgres, name: <that resource's name>, fieldPath: status.outputs.password_secret.name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: KubernetesPostgres, name: <that resource's name>, fieldPath: status.outputs.password_secret.name}}
 
 ### spec.archive.credentialsSecret.usernameKey
 
@@ -864,46 +791,13 @@ schedule per their own Workflow specs).
 
 ### spec.scheduling.tolerations
 
-`[]WorkloadToleration`
+[`[]KubernetesCoreV1ApiToleration`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiToleration.md)
 
 Tolerations for the controller and server pods.
 
-### spec.scheduling.tolerations[].key
+Its fields are described once, on the [[]KubernetesCoreV1ApiToleration](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiToleration.md) page.
 
-`string`
-
-Taint key to tolerate. Empty key with operator "Exists" tolerates every taint.
-
-### spec.scheduling.tolerations[].operator
-
-`string`
-
-How key/value match: "Equal" (default — value must match too) or "Exists"
-(key presence alone matches).
-
-- rule: Toleration operator must be either "Equal" or "Exists"
-
-### spec.scheduling.tolerations[].value
-
-`string`
-
-Taint value to match when operator is "Equal".
-
-### spec.scheduling.tolerations[].effect
-
-`string`
-
-Which taint effect is tolerated: "NoSchedule", "PreferNoSchedule", or
-"NoExecute". Empty tolerates all effects for the key.
-
-- rule: Toleration effect must be one of "NoSchedule", "PreferNoSchedule", or "NoExecute"
-
-### spec.scheduling.tolerations[].tolerationSeconds
-
-`int64` · optional (explicit presence)
-
-For "NoExecute" taints only: how many seconds already-running pods stay bound
-after the taint appears. Unset means tolerate forever.
+- rule: A toleration with operator Exists matches any value, so it takes no value
 
 ### spec.scheduling.priorityClassName
 

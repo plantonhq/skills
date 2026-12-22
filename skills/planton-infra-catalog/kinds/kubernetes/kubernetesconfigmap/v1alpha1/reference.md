@@ -69,7 +69,7 @@ and the ConfigMap in one run. When omitted, the ConfigMap lands in the cluster's
 `default` namespace — the same behavior as kubectl without a namespace flag.
 
 - references: KubernetesNamespace (`spec.name`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: KubernetesNamespace, name: <that resource's name>, fieldPath: spec.name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: KubernetesNamespace, name: <that resource's name>, fieldPath: spec.name}}
 
 ### spec.labels
 
@@ -166,11 +166,76 @@ Fields on other kinds that can point at this resource:
 | KubernetesAgentSandboxTemplate | `spec.podTemplate.spec.ephemeralContainers[].envFrom[].configMapRef.name` | `status.outputs.configmap_name` |
 | KubernetesAgentSandboxTemplate | `spec.podTemplate.spec.ephemeralContainers[].env[].valueFrom.configMapKeyRef.name` | `status.outputs.configmap_name` |
 | KubernetesBackendTlsPolicy | `spec.validation.caCertificateRefs[].name` | `status.outputs.configmap_name` |
+| KubernetesCronJob | `spec.jobTemplate.pod.volumes[].configMap.name` | `status.outputs.configmap_name` |
+| KubernetesCronJob | `spec.jobTemplate.pod.volumes[].projected.sources[].configMap.name` | `status.outputs.configmap_name` |
+| KubernetesDaemonSet | `spec.pod.volumes[].configMap.name` | `status.outputs.configmap_name` |
+| KubernetesDaemonSet | `spec.pod.volumes[].projected.sources[].configMap.name` | `status.outputs.configmap_name` |
+| KubernetesDeployment | `spec.pod.volumes[].configMap.name` | `status.outputs.configmap_name` |
+| KubernetesDeployment | `spec.pod.volumes[].projected.sources[].configMap.name` | `status.outputs.configmap_name` |
+| KubernetesFlagd | `spec.pod.volumes[].configMap.name` | `status.outputs.configmap_name` |
+| KubernetesFlagd | `spec.pod.volumes[].projected.sources[].configMap.name` | `status.outputs.configmap_name` |
 | KubernetesGateway | `spec.tls.frontend.default.validation.caCertificateRefs[].name` | `status.outputs.configmap_name` |
 | KubernetesGateway | `spec.tls.frontend.perPort[].tls.validation.caCertificateRefs[].name` | `status.outputs.configmap_name` |
 | KubernetesGhaRunnerScaleSet | `spec.githubServerTls.configMapName` | `status.outputs.configmap_name` |
+| KubernetesJob | `spec.pod.volumes[].configMap.name` | `status.outputs.configmap_name` |
+| KubernetesJob | `spec.pod.volumes[].projected.sources[].configMap.name` | `status.outputs.configmap_name` |
 | KubernetesKafkaConnector | `spec.listOffsets.toConfigMap` | `status.outputs.configmap_name` |
 | KubernetesKafkaConnector | `spec.alterOffsets.fromConfigMap` | `status.outputs.configmap_name` |
+| KubernetesMongodb | `spec.replsets[].hookScript.configMapRef.name` | `status.outputs.configmap_name` |
+| KubernetesMongodb | `spec.replsets[].sidecars[].envFrom[].configMapRef.name` | `status.outputs.configmap_name` |
+| KubernetesMongodb | `spec.replsets[].sidecars[].env[].valueFrom.configMapKeyRef.name` | `status.outputs.configmap_name` |
+| KubernetesMongodb | `spec.replsets[].sidecarVolumes[].configMap.name` | `status.outputs.configmap_name` |
+| KubernetesMongodb | `spec.replsets[].sidecarVolumes[].projected.sources[].configMap.name` | `status.outputs.configmap_name` |
+| KubernetesMongodb | `spec.replsets[].arbiter.hookScript.configMapRef.name` | `status.outputs.configmap_name` |
+| KubernetesMongodb | `spec.replsets[].arbiter.sidecars[].envFrom[].configMapRef.name` | `status.outputs.configmap_name` |
+| KubernetesMongodb | `spec.replsets[].arbiter.sidecars[].env[].valueFrom.configMapKeyRef.name` | `status.outputs.configmap_name` |
+| KubernetesMongodb | `spec.replsets[].arbiter.sidecarVolumes[].configMap.name` | `status.outputs.configmap_name` |
+| KubernetesMongodb | `spec.replsets[].arbiter.sidecarVolumes[].projected.sources[].configMap.name` | `status.outputs.configmap_name` |
+| KubernetesMongodb | `spec.replsets[].nonvoting.hookScript.configMapRef.name` | `status.outputs.configmap_name` |
+| KubernetesMongodb | `spec.replsets[].nonvoting.sidecars[].envFrom[].configMapRef.name` | `status.outputs.configmap_name` |
+| KubernetesMongodb | `spec.replsets[].nonvoting.sidecars[].env[].valueFrom.configMapKeyRef.name` | `status.outputs.configmap_name` |
+| KubernetesMongodb | `spec.replsets[].nonvoting.sidecarVolumes[].configMap.name` | `status.outputs.configmap_name` |
+| KubernetesMongodb | `spec.replsets[].nonvoting.sidecarVolumes[].projected.sources[].configMap.name` | `status.outputs.configmap_name` |
+| KubernetesMongodb | `spec.replsets[].hidden.hookScript.configMapRef.name` | `status.outputs.configmap_name` |
+| KubernetesMongodb | `spec.replsets[].hidden.sidecars[].envFrom[].configMapRef.name` | `status.outputs.configmap_name` |
+| KubernetesMongodb | `spec.replsets[].hidden.sidecars[].env[].valueFrom.configMapKeyRef.name` | `status.outputs.configmap_name` |
+| KubernetesMongodb | `spec.replsets[].hidden.sidecarVolumes[].configMap.name` | `status.outputs.configmap_name` |
+| KubernetesMongodb | `spec.replsets[].hidden.sidecarVolumes[].projected.sources[].configMap.name` | `status.outputs.configmap_name` |
+| KubernetesMongodb | `spec.replsets[].env[].valueFrom.configMapKeyRef.name` | `status.outputs.configmap_name` |
+| KubernetesMongodb | `spec.replsets[].envFrom[].configMapRef.name` | `status.outputs.configmap_name` |
+| KubernetesMongodb | `spec.backup.hookScript.configMapRef.name` | `status.outputs.configmap_name` |
+| KubernetesMongodb | `spec.sharding.configsvrReplSet.hookScript.configMapRef.name` | `status.outputs.configmap_name` |
+| KubernetesMongodb | `spec.sharding.configsvrReplSet.sidecars[].envFrom[].configMapRef.name` | `status.outputs.configmap_name` |
+| KubernetesMongodb | `spec.sharding.configsvrReplSet.sidecars[].env[].valueFrom.configMapKeyRef.name` | `status.outputs.configmap_name` |
+| KubernetesMongodb | `spec.sharding.configsvrReplSet.sidecarVolumes[].configMap.name` | `status.outputs.configmap_name` |
+| KubernetesMongodb | `spec.sharding.configsvrReplSet.sidecarVolumes[].projected.sources[].configMap.name` | `status.outputs.configmap_name` |
+| KubernetesMongodb | `spec.sharding.configsvrReplSet.arbiter.hookScript.configMapRef.name` | `status.outputs.configmap_name` |
+| KubernetesMongodb | `spec.sharding.configsvrReplSet.arbiter.sidecars[].envFrom[].configMapRef.name` | `status.outputs.configmap_name` |
+| KubernetesMongodb | `spec.sharding.configsvrReplSet.arbiter.sidecars[].env[].valueFrom.configMapKeyRef.name` | `status.outputs.configmap_name` |
+| KubernetesMongodb | `spec.sharding.configsvrReplSet.arbiter.sidecarVolumes[].configMap.name` | `status.outputs.configmap_name` |
+| KubernetesMongodb | `spec.sharding.configsvrReplSet.arbiter.sidecarVolumes[].projected.sources[].configMap.name` | `status.outputs.configmap_name` |
+| KubernetesMongodb | `spec.sharding.configsvrReplSet.nonvoting.hookScript.configMapRef.name` | `status.outputs.configmap_name` |
+| KubernetesMongodb | `spec.sharding.configsvrReplSet.nonvoting.sidecars[].envFrom[].configMapRef.name` | `status.outputs.configmap_name` |
+| KubernetesMongodb | `spec.sharding.configsvrReplSet.nonvoting.sidecars[].env[].valueFrom.configMapKeyRef.name` | `status.outputs.configmap_name` |
+| KubernetesMongodb | `spec.sharding.configsvrReplSet.nonvoting.sidecarVolumes[].configMap.name` | `status.outputs.configmap_name` |
+| KubernetesMongodb | `spec.sharding.configsvrReplSet.nonvoting.sidecarVolumes[].projected.sources[].configMap.name` | `status.outputs.configmap_name` |
+| KubernetesMongodb | `spec.sharding.configsvrReplSet.hidden.hookScript.configMapRef.name` | `status.outputs.configmap_name` |
+| KubernetesMongodb | `spec.sharding.configsvrReplSet.hidden.sidecars[].envFrom[].configMapRef.name` | `status.outputs.configmap_name` |
+| KubernetesMongodb | `spec.sharding.configsvrReplSet.hidden.sidecars[].env[].valueFrom.configMapKeyRef.name` | `status.outputs.configmap_name` |
+| KubernetesMongodb | `spec.sharding.configsvrReplSet.hidden.sidecarVolumes[].configMap.name` | `status.outputs.configmap_name` |
+| KubernetesMongodb | `spec.sharding.configsvrReplSet.hidden.sidecarVolumes[].projected.sources[].configMap.name` | `status.outputs.configmap_name` |
+| KubernetesMongodb | `spec.sharding.configsvrReplSet.env[].valueFrom.configMapKeyRef.name` | `status.outputs.configmap_name` |
+| KubernetesMongodb | `spec.sharding.configsvrReplSet.envFrom[].configMapRef.name` | `status.outputs.configmap_name` |
+| KubernetesMongodb | `spec.sharding.mongos.hookScript.configMapRef.name` | `status.outputs.configmap_name` |
+| KubernetesMongodb | `spec.sharding.mongos.sidecars[].envFrom[].configMapRef.name` | `status.outputs.configmap_name` |
+| KubernetesMongodb | `spec.sharding.mongos.sidecars[].env[].valueFrom.configMapKeyRef.name` | `status.outputs.configmap_name` |
+| KubernetesMongodb | `spec.sharding.mongos.sidecarVolumes[].configMap.name` | `status.outputs.configmap_name` |
+| KubernetesMongodb | `spec.sharding.mongos.sidecarVolumes[].projected.sources[].configMap.name` | `status.outputs.configmap_name` |
+| KubernetesMongodb | `spec.sharding.mongos.env[].valueFrom.configMapKeyRef.name` | `status.outputs.configmap_name` |
+| KubernetesMongodb | `spec.sharding.mongos.envFrom[].configMapRef.name` | `status.outputs.configmap_name` |
+| KubernetesMongodb | `spec.logcollector.env[].valueFrom.configMapKeyRef.name` | `status.outputs.configmap_name` |
+| KubernetesMongodb | `spec.logcollector.envFrom[].configMapRef.name` | `status.outputs.configmap_name` |
+| KubernetesMongodbClusterSync | `spec.env[].valueFrom.configMapKeyRef.name` | `status.outputs.configmap_name` |
 | KubernetesPodMonitor | `spec.podMetricsEndpoints[].tlsConfig.ca.configMap.name` | `status.outputs.configmap_name` |
 | KubernetesPodMonitor | `spec.podMetricsEndpoints[].tlsConfig.cert.configMap.name` | `status.outputs.configmap_name` |
 | KubernetesPodMonitor | `spec.podMetricsEndpoints[].oauth2.clientId.configMap.name` | `status.outputs.configmap_name` |
@@ -181,6 +246,8 @@ Fields on other kinds that can point at this resource:
 | KubernetesServiceMonitor | `spec.endpoints[].oauth2.clientId.configMap.name` | `status.outputs.configmap_name` |
 | KubernetesServiceMonitor | `spec.endpoints[].oauth2.tlsConfig.ca.configMap.name` | `status.outputs.configmap_name` |
 | KubernetesServiceMonitor | `spec.endpoints[].oauth2.tlsConfig.cert.configMap.name` | `status.outputs.configmap_name` |
+| KubernetesStatefulSet | `spec.pod.volumes[].configMap.name` | `status.outputs.configmap_name` |
+| KubernetesStatefulSet | `spec.pod.volumes[].projected.sources[].configMap.name` | `status.outputs.configmap_name` |
 
 ## See Also
 

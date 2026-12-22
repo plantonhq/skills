@@ -176,13 +176,7 @@ spec:
 | `spec.server` | `KubernetesSignozServer` |  |  |  |
 | `spec.server.diskSize` | `string` |  | `1Gi` |  |
 | `spec.server.storageClass` | `string \| valueFrom` |  |  | KubernetesStorageClass (`status.outputs.storage_class_name`) |
-| `spec.server.resources` | `ContainerResources` |  |  |  |
-| `spec.server.resources.limits` | `CpuMemory` |  |  |  |
-| `spec.server.resources.limits.cpu` | `string` |  |  |  |
-| `spec.server.resources.limits.memory` | `string` |  |  |  |
-| `spec.server.resources.requests` | `CpuMemory` |  |  |  |
-| `spec.server.resources.requests.cpu` | `string` |  |  |  |
-| `spec.server.resources.requests.memory` | `string` |  |  |  |
+| `spec.server.resources` | [`KubernetesCoreV1ApiResourceRequirements`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md) |  |  |  |
 | `spec.server.externalUrl` | `string` |  |  |  |
 | `spec.server.smtp` | `KubernetesSignozSmtp` |  |  |  |
 | `spec.server.smtp.address` | `string` | yes |  |  |
@@ -195,13 +189,7 @@ spec:
 | `spec.server.env` | `map<string, string>` |  |  |  |
 | `spec.otelCollector` | `KubernetesSignozOtelCollector` |  |  |  |
 | `spec.otelCollector.replicas` | `int32` |  | `1` |  |
-| `spec.otelCollector.resources` | `ContainerResources` |  |  |  |
-| `spec.otelCollector.resources.limits` | `CpuMemory` |  |  |  |
-| `spec.otelCollector.resources.limits.cpu` | `string` |  |  |  |
-| `spec.otelCollector.resources.limits.memory` | `string` |  |  |  |
-| `spec.otelCollector.resources.requests` | `CpuMemory` |  |  |  |
-| `spec.otelCollector.resources.requests.cpu` | `string` |  |  |  |
-| `spec.otelCollector.resources.requests.memory` | `string` |  |  |  |
+| `spec.otelCollector.resources` | [`KubernetesCoreV1ApiResourceRequirements`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md) |  |  |  |
 | `spec.otelCollector.autoscaling` | `KubernetesSignozOtelCollectorAutoscaling` |  |  |  |
 | `spec.otelCollector.autoscaling.enabled` | `bool` |  |  |  |
 | `spec.otelCollector.autoscaling.minReplicas` | `int32` |  | `1` |  |
@@ -217,12 +205,7 @@ spec:
 | `spec.imagePullSecrets` | `[]string` |  |  |  |
 | `spec.scheduling` | `KubernetesSignozScheduling` |  |  |  |
 | `spec.scheduling.nodeSelector` | `map<string, string>` |  |  |  |
-| `spec.scheduling.tolerations` | `[]WorkloadToleration` |  |  |  |
-| `spec.scheduling.tolerations[].key` | `string` |  |  |  |
-| `spec.scheduling.tolerations[].operator` | `string` |  |  |  |
-| `spec.scheduling.tolerations[].value` | `string` |  |  |  |
-| `spec.scheduling.tolerations[].effect` | `string` |  |  |  |
-| `spec.scheduling.tolerations[].tolerationSeconds` | `int64` |  |  |  |
+| `spec.scheduling.tolerations` | [`[]KubernetesCoreV1ApiToleration`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiToleration.md) |  |  |  |
 | `spec.scheduling.priorityClassName` | `string` |  |  |  |
 | `spec.helmValues` | `string` |  |  |  |
 
@@ -237,7 +220,7 @@ reference to a KubernetesNamespace resource.
 
 - references: KubernetesNamespace (`spec.name`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: KubernetesNamespace, name: <that resource's name>, fieldPath: spec.name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: KubernetesNamespace, name: <that resource's name>, fieldPath: spec.name}}
 
 ### spec.createNamespace
 
@@ -283,7 +266,7 @@ here.
 
 - references: KubernetesClickHouse (`status.outputs.service_name`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: KubernetesClickHouse, name: <that resource's name>, fieldPath: status.outputs.service_name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: KubernetesClickHouse, name: <that resource's name>, fieldPath: status.outputs.service_name}}
 
 ### spec.clickhouse.clusterName
 
@@ -296,7 +279,7 @@ KubernetesClickHouse resource (its cluster name). Empty =
 actually named that).
 
 - references: KubernetesClickHouse (`status.outputs.cluster_name`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: KubernetesClickHouse, name: <that resource's name>, fieldPath: status.outputs.cluster_name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: KubernetesClickHouse, name: <that resource's name>, fieldPath: status.outputs.cluster_name}}
 
 ### spec.clickhouse.tcpPort
 
@@ -360,7 +343,7 @@ namespace when they live apart.
 
 - references: KubernetesClickHouse (`status.outputs.auth_secret_name`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: KubernetesClickHouse, name: <that resource's name>, fieldPath: status.outputs.auth_secret_name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: KubernetesClickHouse, name: <that resource's name>, fieldPath: status.outputs.auth_secret_name}}
 
 ### spec.clickhouse.passwordSecret.secretKey
 
@@ -409,44 +392,17 @@ Storage class for the state volume. Empty = the cluster's default
 class.
 
 - references: KubernetesStorageClass (`status.outputs.storage_class_name`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: KubernetesStorageClass, name: <that resource's name>, fieldPath: status.outputs.storage_class_name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: KubernetesStorageClass, name: <that resource's name>, fieldPath: status.outputs.storage_class_name}}
 
 ### spec.server.resources
 
-`ContainerResources`
+[`KubernetesCoreV1ApiResourceRequirements`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md)
 
-CPU and memory for the server container. Empty = the chart's
+Resources for the server container: cpu, memory, or any other
+resource Kubernetes takes. Empty = the chart's
 defaults (requests only).
 
-### spec.server.resources.limits
-
-`CpuMemory`
-
-The resource limits for the container.
-Specify the maximum amount of CPU and memory that the container can use.
-
-### spec.server.resources.limits.cpu
-
-`string`
-
-### spec.server.resources.limits.memory
-
-`string`
-
-### spec.server.resources.requests
-
-`CpuMemory`
-
-The resource requests for the container.
-Specify the minimum amount of CPU and memory that the container is guaranteed.
-
-### spec.server.resources.requests.cpu
-
-`string`
-
-### spec.server.resources.requests.memory
-
-`string`
+Its fields are described once, on the [KubernetesCoreV1ApiResourceRequirements](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md) page.
 
 ### spec.server.externalUrl
 
@@ -553,41 +509,14 @@ as ingest volume grows — the collector is stateless.
 
 ### spec.otelCollector.resources
 
-`ContainerResources`
+[`KubernetesCoreV1ApiResourceRequirements`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md)
 
-CPU and memory for each collector container. Empty = the chart's
+Resources for each collector container: cpu, memory, or any other
+resource Kubernetes takes. Empty = the chart's
 defaults. The collector's memory limiter derives from the limit —
 set limits in production.
 
-### spec.otelCollector.resources.limits
-
-`CpuMemory`
-
-The resource limits for the container.
-Specify the maximum amount of CPU and memory that the container can use.
-
-### spec.otelCollector.resources.limits.cpu
-
-`string`
-
-### spec.otelCollector.resources.limits.memory
-
-`string`
-
-### spec.otelCollector.resources.requests
-
-`CpuMemory`
-
-The resource requests for the container.
-Specify the minimum amount of CPU and memory that the container is guaranteed.
-
-### spec.otelCollector.resources.requests.cpu
-
-`string`
-
-### spec.otelCollector.resources.requests.memory
-
-`string`
+Its fields are described once, on the [KubernetesCoreV1ApiResourceRequirements](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md) page.
 
 ### spec.otelCollector.autoscaling
 
@@ -717,46 +646,13 @@ Node selector for the pods.
 
 ### spec.scheduling.tolerations
 
-`[]WorkloadToleration`
+[`[]KubernetesCoreV1ApiToleration`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiToleration.md)
 
 Tolerations for the pods.
 
-### spec.scheduling.tolerations[].key
+Its fields are described once, on the [[]KubernetesCoreV1ApiToleration](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiToleration.md) page.
 
-`string`
-
-Taint key to tolerate. Empty key with operator "Exists" tolerates every taint.
-
-### spec.scheduling.tolerations[].operator
-
-`string`
-
-How key/value match: "Equal" (default — value must match too) or "Exists"
-(key presence alone matches).
-
-- rule: Toleration operator must be either "Equal" or "Exists"
-
-### spec.scheduling.tolerations[].value
-
-`string`
-
-Taint value to match when operator is "Equal".
-
-### spec.scheduling.tolerations[].effect
-
-`string`
-
-Which taint effect is tolerated: "NoSchedule", "PreferNoSchedule", or
-"NoExecute". Empty tolerates all effects for the key.
-
-- rule: Toleration effect must be one of "NoSchedule", "PreferNoSchedule", or "NoExecute"
-
-### spec.scheduling.tolerations[].tolerationSeconds
-
-`int64` · optional (explicit presence)
-
-For "NoExecute" taints only: how many seconds already-running pods stay bound
-after the taint appears. Unset means tolerate forever.
+- rule: A toleration with operator Exists matches any value, so it takes no value
 
 ### spec.scheduling.priorityClassName
 

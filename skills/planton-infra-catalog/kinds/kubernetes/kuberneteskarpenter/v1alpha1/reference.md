@@ -132,13 +132,7 @@ spec:
 | `spec.aws.vmMemoryOverheadPercent` | `string` |  | `0.075` |  |
 | `spec.controller` | `KubernetesKarpenterController` |  |  |  |
 | `spec.controller.replicas` | `int32` |  | `2` |  |
-| `spec.controller.resources` | `ContainerResources` |  |  |  |
-| `spec.controller.resources.limits` | `CpuMemory` |  |  |  |
-| `spec.controller.resources.limits.cpu` | `string` |  |  |  |
-| `spec.controller.resources.limits.memory` | `string` |  |  |  |
-| `spec.controller.resources.requests` | `CpuMemory` |  |  |  |
-| `spec.controller.resources.requests.cpu` | `string` |  |  |  |
-| `spec.controller.resources.requests.memory` | `string` |  |  |  |
+| `spec.controller.resources` | [`KubernetesCoreV1ApiResourceRequirements`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md) |  |  |  |
 | `spec.controller.logLevel` | `string` |  | `info` |  |
 | `spec.batching` | `KubernetesKarpenterBatching` |  |  |  |
 | `spec.batching.maxDuration` | `string` |  | `10s` |  |
@@ -156,12 +150,7 @@ spec:
 | `spec.controllerScheduling` | `KubernetesKarpenterControllerScheduling` |  |  |  |
 | `spec.controllerScheduling.priorityClassName` | `string` |  | `system-cluster-critical` |  |
 | `spec.controllerScheduling.nodeSelector` | `map<string, string>` |  |  |  |
-| `spec.controllerScheduling.tolerations` | `[]WorkloadToleration` |  |  |  |
-| `spec.controllerScheduling.tolerations[].key` | `string` |  |  |  |
-| `spec.controllerScheduling.tolerations[].operator` | `string` |  |  |  |
-| `spec.controllerScheduling.tolerations[].value` | `string` |  |  |  |
-| `spec.controllerScheduling.tolerations[].effect` | `string` |  |  |  |
-| `spec.controllerScheduling.tolerations[].tolerationSeconds` | `int64` |  |  |  |
+| `spec.controllerScheduling.tolerations` | [`[]KubernetesCoreV1ApiToleration`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiToleration.md) |  |  |  |
 | `spec.controllerScheduling.hostNetwork` | `bool` |  |  |  |
 | `spec.prometheus` | `KubernetesKarpenterPrometheus` |  |  |  |
 | `spec.prometheus.serviceMonitor` | `bool` |  |  |  |
@@ -189,7 +178,7 @@ EC2NodeClasses, or NodeClaims).
 
 - references: KubernetesNamespace (`spec.name`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: KubernetesNamespace, name: <that resource's name>, fieldPath: spec.name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: KubernetesNamespace, name: <that resource's name>, fieldPath: spec.name}}
 
 ### spec.createNamespace
 
@@ -320,7 +309,7 @@ Identity — the association is configured on the AWS side and needs no
 annotation here.
 
 - references: AwsIamRole (`status.outputs.role_arn`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsIamRole, name: <that resource's name>, fieldPath: status.outputs.role_arn}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsIamRole, name: <that resource's name>, fieldPath: status.outputs.role_arn}}
 
 ### spec.aws.interruptionQueue
 
@@ -391,41 +380,15 @@ standby, spread across zones by the chart's topology constraints).
 
 ### spec.controller.resources
 
-`ContainerResources`
+[`KubernetesCoreV1ApiResourceRequirements`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md)
 
-Container resources. Empty = no requests/limits (upstream leaves the
-choice to the operator; 1 CPU / 1Gi is the commonly documented
-starting point for large clusters).
+Container resource requests and limits: cpu, memory, or any resource
+Kubernetes takes (e.g. ephemeral-storage). Empty = no
+requests/limits (upstream leaves the choice to the operator;
+1 CPU / 1Gi is the commonly documented starting point for large
+clusters).
 
-### spec.controller.resources.limits
-
-`CpuMemory`
-
-The resource limits for the container.
-Specify the maximum amount of CPU and memory that the container can use.
-
-### spec.controller.resources.limits.cpu
-
-`string`
-
-### spec.controller.resources.limits.memory
-
-`string`
-
-### spec.controller.resources.requests
-
-`CpuMemory`
-
-The resource requests for the container.
-Specify the minimum amount of CPU and memory that the container is guaranteed.
-
-### spec.controller.resources.requests.cpu
-
-`string`
-
-### spec.controller.resources.requests.memory
-
-`string`
+Its fields are described once, on the [KubernetesCoreV1ApiResourceRequirements](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md) page.
 
 ### spec.controller.logLevel
 
@@ -576,47 +539,14 @@ capacity it does NOT manage).
 
 ### spec.controllerScheduling.tolerations
 
-`[]WorkloadToleration`
+[`[]KubernetesCoreV1ApiToleration`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiToleration.md)
 
 Tolerations for the controller pods. Chart default tolerates
 CriticalAddonsOnly.
 
-### spec.controllerScheduling.tolerations[].key
+Its fields are described once, on the [[]KubernetesCoreV1ApiToleration](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiToleration.md) page.
 
-`string`
-
-Taint key to tolerate. Empty key with operator "Exists" tolerates every taint.
-
-### spec.controllerScheduling.tolerations[].operator
-
-`string`
-
-How key/value match: "Equal" (default — value must match too) or "Exists"
-(key presence alone matches).
-
-- rule: Toleration operator must be either "Equal" or "Exists"
-
-### spec.controllerScheduling.tolerations[].value
-
-`string`
-
-Taint value to match when operator is "Equal".
-
-### spec.controllerScheduling.tolerations[].effect
-
-`string`
-
-Which taint effect is tolerated: "NoSchedule", "PreferNoSchedule", or
-"NoExecute". Empty tolerates all effects for the key.
-
-- rule: Toleration effect must be one of "NoSchedule", "PreferNoSchedule", or "NoExecute"
-
-### spec.controllerScheduling.tolerations[].tolerationSeconds
-
-`int64` · optional (explicit presence)
-
-For "NoExecute" taints only: how many seconds already-running pods stay bound
-after the taint appears. Unset means tolerate forever.
+- rule: A toleration with operator Exists matches any value, so it takes no value
 
 ### spec.controllerScheduling.hostNetwork
 

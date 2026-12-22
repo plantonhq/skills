@@ -298,23 +298,11 @@ spec:
 | `spec.database.postgresql.recoverFrom.objectStore.r2.credentials.secretAccessKey` | `string \| valueFrom` (sensitive) | yes |  | CloudflareAccountApiToken (`status.outputs.r2_secret_access_key`) |
 | `spec.database.postgresql.recoverFrom.serverName` | `string` | yes |  |  |
 | `spec.database.postgresql.recoverFrom.targetTime` | `string` |  |  |  |
-| `spec.database.postgresql.resources` | `ContainerResources` |  |  |  |
-| `spec.database.postgresql.resources.limits` | `CpuMemory` |  |  |  |
-| `spec.database.postgresql.resources.limits.cpu` | `string` |  |  |  |
-| `spec.database.postgresql.resources.limits.memory` | `string` |  |  |  |
-| `spec.database.postgresql.resources.requests` | `CpuMemory` |  |  |  |
-| `spec.database.postgresql.resources.requests.cpu` | `string` |  |  |  |
-| `spec.database.postgresql.resources.requests.memory` | `string` |  |  |  |
+| `spec.database.postgresql.resources` | [`KubernetesCoreV1ApiResourceRequirements`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md) |  |  |  |
 | `spec.database.redis` | `KubernetesPlantonPlatformRedis` |  |  |  |
 | `spec.database.redis.storageSize` | `string` |  |  |  |
 | `spec.database.redis.storageClassName` | `string` |  |  |  |
-| `spec.database.redis.resources` | `ContainerResources` |  |  |  |
-| `spec.database.redis.resources.limits` | `CpuMemory` |  |  |  |
-| `spec.database.redis.resources.limits.cpu` | `string` |  |  |  |
-| `spec.database.redis.resources.limits.memory` | `string` |  |  |  |
-| `spec.database.redis.resources.requests` | `CpuMemory` |  |  |  |
-| `spec.database.redis.resources.requests.cpu` | `string` |  |  |  |
-| `spec.database.redis.resources.requests.memory` | `string` |  |  |  |
+| `spec.database.redis.resources` | [`KubernetesCoreV1ApiResourceRequirements`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md) |  |  |  |
 | `spec.database.redis.maxMemory` | `string` |  |  |  |
 | `spec.ingress` | `KubernetesPlantonPlatformIngress` |  |  |  |
 | `spec.ingress.enabled` | `bool` |  |  |  |
@@ -333,23 +321,11 @@ spec:
 | `spec.ingress.reachability` | `string` |  | `auto` |  |
 | `spec.gateway` | `KubernetesPlantonPlatformGateway` |  |  |  |
 | `spec.gateway.localPort` | `int32` |  | `8080` |  |
-| `spec.gateway.resources` | `ContainerResources` |  |  |  |
-| `spec.gateway.resources.limits` | `CpuMemory` |  |  |  |
-| `spec.gateway.resources.limits.cpu` | `string` |  |  |  |
-| `spec.gateway.resources.limits.memory` | `string` |  |  |  |
-| `spec.gateway.resources.requests` | `CpuMemory` |  |  |  |
-| `spec.gateway.resources.requests.cpu` | `string` |  |  |  |
-| `spec.gateway.resources.requests.memory` | `string` |  |  |  |
+| `spec.gateway.resources` | [`KubernetesCoreV1ApiResourceRequirements`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md) |  |  |  |
 | `spec.identity` | `KubernetesPlantonPlatformIdentity` |  |  |  |
 | `spec.identity.realm` | `string` |  | `planton` |  |
 | `spec.identity.adminEmail` | `string` |  |  |  |
-| `spec.identity.resources` | `ContainerResources` |  |  |  |
-| `spec.identity.resources.limits` | `CpuMemory` |  |  |  |
-| `spec.identity.resources.limits.cpu` | `string` |  |  |  |
-| `spec.identity.resources.limits.memory` | `string` |  |  |  |
-| `spec.identity.resources.requests` | `CpuMemory` |  |  |  |
-| `spec.identity.resources.requests.cpu` | `string` |  |  |  |
-| `spec.identity.resources.requests.memory` | `string` |  |  |  |
+| `spec.identity.resources` | [`KubernetesCoreV1ApiResourceRequirements`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md) |  |  |  |
 | `spec.bootstrap` | `KubernetesPlantonPlatformBootstrap` |  |  |  |
 | `spec.bootstrap.organization` | `KubernetesPlantonPlatformBootstrapOrg` |  |  |  |
 | `spec.bootstrap.organization.slug` | `string` |  | `default` |  |
@@ -371,23 +347,12 @@ spec:
 | `spec.runner.image` | `KubernetesPlantonPlatformImage` |  |  |  |
 | `spec.runner.image.repository` | `string` |  |  |  |
 | `spec.runner.image.tag` | `string` |  |  |  |
-| `spec.runner.resources` | `ContainerResources` |  |  |  |
-| `spec.runner.resources.limits` | `CpuMemory` |  |  |  |
-| `spec.runner.resources.limits.cpu` | `string` |  |  |  |
-| `spec.runner.resources.limits.memory` | `string` |  |  |  |
-| `spec.runner.resources.requests` | `CpuMemory` |  |  |  |
-| `spec.runner.resources.requests.cpu` | `string` |  |  |  |
-| `spec.runner.resources.requests.memory` | `string` |  |  |  |
+| `spec.runner.resources` | [`KubernetesCoreV1ApiResourceRequirements`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md) |  |  |  |
 | `spec.build` | `KubernetesPlantonPlatformBuild` |  |  |  |
 | `spec.build.enabled` | `bool` |  | `true` |  |
 | `spec.build.scheduling` | `KubernetesPlantonPlatformBuildScheduling` |  |  |  |
 | `spec.build.scheduling.nodeSelector` | `map<string, string>` |  |  |  |
-| `spec.build.scheduling.tolerations` | `[]WorkloadToleration` |  |  |  |
-| `spec.build.scheduling.tolerations[].key` | `string` |  |  |  |
-| `spec.build.scheduling.tolerations[].operator` | `string` |  |  |  |
-| `spec.build.scheduling.tolerations[].value` | `string` |  |  |  |
-| `spec.build.scheduling.tolerations[].effect` | `string` |  |  |  |
-| `spec.build.scheduling.tolerations[].tolerationSeconds` | `int64` |  |  |  |
+| `spec.build.scheduling.tolerations` | [`[]KubernetesCoreV1ApiToleration`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiToleration.md) |  |  |  |
 | `spec.build.allowPrivilegedSteps` | `bool` |  |  |  |
 | `spec.build.largestSize` | `string` |  |  |  |
 | `spec.vault` | `KubernetesPlantonPlatformVault` |  |  |  |
@@ -417,25 +382,13 @@ spec:
 | `spec.vault.autoUnseal.transit.token` | `string` (sensitive) |  |  |  |
 | `spec.vault.initSecretName` | `string` |  |  |  |
 | `spec.vault.serviceAccountAnnotations` | `map<string, string>` |  |  |  |
-| `spec.vault.resources` | `ContainerResources` |  |  |  |
-| `spec.vault.resources.limits` | `CpuMemory` |  |  |  |
-| `spec.vault.resources.limits.cpu` | `string` |  |  |  |
-| `spec.vault.resources.limits.memory` | `string` |  |  |  |
-| `spec.vault.resources.requests` | `CpuMemory` |  |  |  |
-| `spec.vault.resources.requests.cpu` | `string` |  |  |  |
-| `spec.vault.resources.requests.memory` | `string` |  |  |  |
+| `spec.vault.resources` | [`KubernetesCoreV1ApiResourceRequirements`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md) |  |  |  |
 | `spec.components` | `KubernetesPlantonPlatformComponents` |  |  |  |
 | `spec.components.graph` | `KubernetesPlantonPlatformGraph` |  |  |  |
 | `spec.components.graph.enabled` | `bool` |  |  |  |
 | `spec.components.graph.storageSize` | `string` |  |  |  |
 | `spec.components.graph.storageClassName` | `string` |  |  |  |
-| `spec.components.graph.resources` | `ContainerResources` |  |  |  |
-| `spec.components.graph.resources.limits` | `CpuMemory` |  |  |  |
-| `spec.components.graph.resources.limits.cpu` | `string` |  |  |  |
-| `spec.components.graph.resources.limits.memory` | `string` |  |  |  |
-| `spec.components.graph.resources.requests` | `CpuMemory` |  |  |  |
-| `spec.components.graph.resources.requests.cpu` | `string` |  |  |  |
-| `spec.components.graph.resources.requests.memory` | `string` |  |  |  |
+| `spec.components.graph.resources` | [`KubernetesCoreV1ApiResourceRequirements`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md) |  |  |  |
 | `spec.prerequisites` | `KubernetesPlantonPlatformPrerequisites` |  |  |  |
 | `spec.prerequisites.postgresOperator` | `string` |  | `auto` |  |
 | `spec.prerequisites.tektonPipelines` | `string` |  | `auto` |  |
@@ -448,13 +401,7 @@ spec:
 | `spec.controlPlane.externalConfigSecretName` | `string` |  |  |  |
 | `spec.controlPlane.serviceAccountAnnotations` | `map<string, string>` |  |  |  |
 | `spec.controlPlane.iacModulesVersion` | `string` |  |  |  |
-| `spec.controlPlane.resources` | `ContainerResources` |  |  |  |
-| `spec.controlPlane.resources.limits` | `CpuMemory` |  |  |  |
-| `spec.controlPlane.resources.limits.cpu` | `string` |  |  |  |
-| `spec.controlPlane.resources.limits.memory` | `string` |  |  |  |
-| `spec.controlPlane.resources.requests` | `CpuMemory` |  |  |  |
-| `spec.controlPlane.resources.requests.cpu` | `string` |  |  |  |
-| `spec.controlPlane.resources.requests.memory` | `string` |  |  |  |
+| `spec.controlPlane.resources` | [`KubernetesCoreV1ApiResourceRequirements`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md) |  |  |  |
 | `spec.controlPlane.secretsKeySecretName` | `string` |  |  |  |
 | `spec.console` | `KubernetesPlantonPlatformConsole` |  |  |  |
 | `spec.console.image` | `KubernetesPlantonPlatformImage` |  |  |  |
@@ -462,13 +409,7 @@ spec:
 | `spec.console.image.tag` | `string` |  |  |  |
 | `spec.console.replicas` | `int32` |  | `1` |  |
 | `spec.console.externalConfigSecretName` | `string` |  |  |  |
-| `spec.console.resources` | `ContainerResources` |  |  |  |
-| `spec.console.resources.limits` | `CpuMemory` |  |  |  |
-| `spec.console.resources.limits.cpu` | `string` |  |  |  |
-| `spec.console.resources.limits.memory` | `string` |  |  |  |
-| `spec.console.resources.requests` | `CpuMemory` |  |  |  |
-| `spec.console.resources.requests.cpu` | `string` |  |  |  |
-| `spec.console.resources.requests.memory` | `string` |  |  |  |
+| `spec.console.resources` | [`KubernetesCoreV1ApiResourceRequirements`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md) |  |  |  |
 | `spec.remoteRunners` | `KubernetesPlantonPlatformRemoteRunners` |  |  |  |
 | `spec.remoteRunners.enabled` | `bool` |  | `false` |  |
 | `spec.email` | `KubernetesPlantonPlatformEmail` |  |  |  |
@@ -499,45 +440,15 @@ spec:
 | `spec.imageRegistry` | `string` |  |  |  |
 | `spec.temporal` | `KubernetesPlantonPlatformTemporal` |  |  |  |
 | `spec.temporal.frontend` | `KubernetesPlantonPlatformTemporalService` |  |  |  |
-| `spec.temporal.frontend.resources` | `ContainerResources` |  |  |  |
-| `spec.temporal.frontend.resources.limits` | `CpuMemory` |  |  |  |
-| `spec.temporal.frontend.resources.limits.cpu` | `string` |  |  |  |
-| `spec.temporal.frontend.resources.limits.memory` | `string` |  |  |  |
-| `spec.temporal.frontend.resources.requests` | `CpuMemory` |  |  |  |
-| `spec.temporal.frontend.resources.requests.cpu` | `string` |  |  |  |
-| `spec.temporal.frontend.resources.requests.memory` | `string` |  |  |  |
+| `spec.temporal.frontend.resources` | [`KubernetesCoreV1ApiResourceRequirements`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md) |  |  |  |
 | `spec.temporal.history` | `KubernetesPlantonPlatformTemporalService` |  |  |  |
-| `spec.temporal.history.resources` | `ContainerResources` |  |  |  |
-| `spec.temporal.history.resources.limits` | `CpuMemory` |  |  |  |
-| `spec.temporal.history.resources.limits.cpu` | `string` |  |  |  |
-| `spec.temporal.history.resources.limits.memory` | `string` |  |  |  |
-| `spec.temporal.history.resources.requests` | `CpuMemory` |  |  |  |
-| `spec.temporal.history.resources.requests.cpu` | `string` |  |  |  |
-| `spec.temporal.history.resources.requests.memory` | `string` |  |  |  |
+| `spec.temporal.history.resources` | [`KubernetesCoreV1ApiResourceRequirements`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md) |  |  |  |
 | `spec.temporal.matching` | `KubernetesPlantonPlatformTemporalService` |  |  |  |
-| `spec.temporal.matching.resources` | `ContainerResources` |  |  |  |
-| `spec.temporal.matching.resources.limits` | `CpuMemory` |  |  |  |
-| `spec.temporal.matching.resources.limits.cpu` | `string` |  |  |  |
-| `spec.temporal.matching.resources.limits.memory` | `string` |  |  |  |
-| `spec.temporal.matching.resources.requests` | `CpuMemory` |  |  |  |
-| `spec.temporal.matching.resources.requests.cpu` | `string` |  |  |  |
-| `spec.temporal.matching.resources.requests.memory` | `string` |  |  |  |
+| `spec.temporal.matching.resources` | [`KubernetesCoreV1ApiResourceRequirements`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md) |  |  |  |
 | `spec.temporal.worker` | `KubernetesPlantonPlatformTemporalService` |  |  |  |
-| `spec.temporal.worker.resources` | `ContainerResources` |  |  |  |
-| `spec.temporal.worker.resources.limits` | `CpuMemory` |  |  |  |
-| `spec.temporal.worker.resources.limits.cpu` | `string` |  |  |  |
-| `spec.temporal.worker.resources.limits.memory` | `string` |  |  |  |
-| `spec.temporal.worker.resources.requests` | `CpuMemory` |  |  |  |
-| `spec.temporal.worker.resources.requests.cpu` | `string` |  |  |  |
-| `spec.temporal.worker.resources.requests.memory` | `string` |  |  |  |
+| `spec.temporal.worker.resources` | [`KubernetesCoreV1ApiResourceRequirements`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md) |  |  |  |
 | `spec.openfga` | `KubernetesPlantonPlatformOpenFga` |  |  |  |
-| `spec.openfga.resources` | `ContainerResources` |  |  |  |
-| `spec.openfga.resources.limits` | `CpuMemory` |  |  |  |
-| `spec.openfga.resources.limits.cpu` | `string` |  |  |  |
-| `spec.openfga.resources.limits.memory` | `string` |  |  |  |
-| `spec.openfga.resources.requests` | `CpuMemory` |  |  |  |
-| `spec.openfga.resources.requests.cpu` | `string` |  |  |  |
-| `spec.openfga.resources.requests.memory` | `string` |  |  |  |
+| `spec.openfga.resources` | [`KubernetesCoreV1ApiResourceRequirements`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md) |  |  |  |
 | `spec.github` | `KubernetesPlantonPlatformGithub` |  |  |  |
 | `spec.github.hosts` | `[]KubernetesPlantonPlatformGithubHost` |  |  |  |
 | `spec.github.hosts[].host` | `string` | yes |  |  |
@@ -570,7 +481,7 @@ this resource's metadata.name.
 
 - references: KubernetesNamespace (`spec.name`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: KubernetesNamespace, name: <that resource's name>, fieldPath: spec.name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: KubernetesNamespace, name: <that resource's name>, fieldPath: spec.name}}
 
 ### spec.createNamespace
 
@@ -921,7 +832,7 @@ follows the bucket; a literal names an account outside the catalog.
 - references: CloudflareR2Bucket (`status.outputs.account_id`)
 - rule: account_id is the 32-hex-character Cloudflare account id
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: CloudflareR2Bucket, name: <that resource's name>, fieldPath: status.outputs.account_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: CloudflareR2Bucket, name: <that resource's name>, fieldPath: status.outputs.account_id}}
 
 ### spec.database.postgresql.backup.objectStore.r2.jurisdiction
 
@@ -935,7 +846,7 @@ resource's `jurisdiction` output it cannot drift.
 
 - references: CloudflareR2Bucket (`status.outputs.jurisdiction`)
 - rule: jurisdiction must be one of "default", "eu", "fedramp", "us" (or empty for default)
-- rule: write as {value: <literal>} or {valueFrom: {kind: CloudflareR2Bucket, name: <that resource's name>, fieldPath: status.outputs.jurisdiction}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: CloudflareR2Bucket, name: <that resource's name>, fieldPath: status.outputs.jurisdiction}}
 
 ### spec.database.postgresql.backup.objectStore.r2.credentials
 
@@ -956,7 +867,7 @@ resource's `r2_access_key_id` output.
 
 - references: CloudflareAccountApiToken (`status.outputs.r2_access_key_id`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: CloudflareAccountApiToken, name: <that resource's name>, fieldPath: status.outputs.r2_access_key_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: CloudflareAccountApiToken, name: <that resource's name>, fieldPath: status.outputs.r2_access_key_id}}
 
 ### spec.database.postgresql.backup.objectStore.r2.credentials.secretAccessKey
 
@@ -969,7 +880,7 @@ Secret this arm materializes follows the reference on the next apply.
 
 - references: CloudflareAccountApiToken (`status.outputs.r2_secret_access_key`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: CloudflareAccountApiToken, name: <that resource's name>, fieldPath: status.outputs.r2_secret_access_key}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: CloudflareAccountApiToken, name: <that resource's name>, fieldPath: status.outputs.r2_secret_access_key}}
 
 ### spec.database.postgresql.backup.retentionPolicy
 
@@ -1228,7 +1139,7 @@ follows the bucket; a literal names an account outside the catalog.
 - references: CloudflareR2Bucket (`status.outputs.account_id`)
 - rule: account_id is the 32-hex-character Cloudflare account id
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: CloudflareR2Bucket, name: <that resource's name>, fieldPath: status.outputs.account_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: CloudflareR2Bucket, name: <that resource's name>, fieldPath: status.outputs.account_id}}
 
 ### spec.database.postgresql.recoverFrom.objectStore.r2.jurisdiction
 
@@ -1242,7 +1153,7 @@ resource's `jurisdiction` output it cannot drift.
 
 - references: CloudflareR2Bucket (`status.outputs.jurisdiction`)
 - rule: jurisdiction must be one of "default", "eu", "fedramp", "us" (or empty for default)
-- rule: write as {value: <literal>} or {valueFrom: {kind: CloudflareR2Bucket, name: <that resource's name>, fieldPath: status.outputs.jurisdiction}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: CloudflareR2Bucket, name: <that resource's name>, fieldPath: status.outputs.jurisdiction}}
 
 ### spec.database.postgresql.recoverFrom.objectStore.r2.credentials
 
@@ -1263,7 +1174,7 @@ resource's `r2_access_key_id` output.
 
 - references: CloudflareAccountApiToken (`status.outputs.r2_access_key_id`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: CloudflareAccountApiToken, name: <that resource's name>, fieldPath: status.outputs.r2_access_key_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: CloudflareAccountApiToken, name: <that resource's name>, fieldPath: status.outputs.r2_access_key_id}}
 
 ### spec.database.postgresql.recoverFrom.objectStore.r2.credentials.secretAccessKey
 
@@ -1276,7 +1187,7 @@ Secret this arm materializes follows the reference on the next apply.
 
 - references: CloudflareAccountApiToken (`status.outputs.r2_secret_access_key`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: CloudflareAccountApiToken, name: <that resource's name>, fieldPath: status.outputs.r2_secret_access_key}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: CloudflareAccountApiToken, name: <that resource's name>, fieldPath: status.outputs.r2_secret_access_key}}
 
 ### spec.database.postgresql.recoverFrom.serverName
 
@@ -1302,9 +1213,10 @@ every WAL segment the source shipped.
 
 ### spec.database.postgresql.resources
 
-`ContainerResources`
+[`KubernetesCoreV1ApiResourceRequirements`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md)
 
-The platform database (each instance)'s CPU and memory. Unset, it runs the operator's measured
+The platform database (each instance)'s resources: cpu, memory, or any other
+resource Kubernetes takes (ephemeral-storage, nvidia.com/gpu). Unset, it runs the operator's measured
 default: 250m CPU and 512Mi memory requested, a 2Gi memory limit, no
 CPU limit (a limit throttles cold starts, so the operator never sets one;
 set one if your cluster's policy requires it).
@@ -1320,35 +1232,7 @@ Changing it rolls the component's pods. Requires a planton-operator chart
 >= 0.23.0: an older operator's definition drops the field without a word,
 which the status's sizing then shows as the default.
 
-### spec.database.postgresql.resources.limits
-
-`CpuMemory`
-
-The resource limits for the container.
-Specify the maximum amount of CPU and memory that the container can use.
-
-### spec.database.postgresql.resources.limits.cpu
-
-`string`
-
-### spec.database.postgresql.resources.limits.memory
-
-`string`
-
-### spec.database.postgresql.resources.requests
-
-`CpuMemory`
-
-The resource requests for the container.
-Specify the minimum amount of CPU and memory that the container is guaranteed.
-
-### spec.database.postgresql.resources.requests.cpu
-
-`string`
-
-### spec.database.postgresql.resources.requests.memory
-
-`string`
+Its fields are described once, on the [KubernetesCoreV1ApiResourceRequirements](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md) page.
 
 ### spec.database.redis
 
@@ -1374,9 +1258,10 @@ StorageClass override for the cache volume.
 
 ### spec.database.redis.resources
 
-`ContainerResources`
+[`KubernetesCoreV1ApiResourceRequirements`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md)
 
-The redis-protocol store (Valkey)'s CPU and memory. Unset, it runs the operator's measured
+The redis-protocol store (Valkey)'s resources: cpu, memory, or any other
+resource Kubernetes takes (ephemeral-storage, nvidia.com/gpu). Unset, it runs the operator's measured
 default: 100m CPU and 256Mi memory requested, a 1Gi memory limit, no
 CPU limit (a limit throttles cold starts, so the operator never sets one;
 set one if your cluster's policy requires it).
@@ -1391,35 +1276,7 @@ Changing it rolls the component's pods. Requires a planton-operator chart
 >= 0.23.0: an older operator's definition drops the field without a word,
 which the status's sizing then shows as the default.
 
-### spec.database.redis.resources.limits
-
-`CpuMemory`
-
-The resource limits for the container.
-Specify the maximum amount of CPU and memory that the container can use.
-
-### spec.database.redis.resources.limits.cpu
-
-`string`
-
-### spec.database.redis.resources.limits.memory
-
-`string`
-
-### spec.database.redis.resources.requests
-
-`CpuMemory`
-
-The resource requests for the container.
-Specify the minimum amount of CPU and memory that the container is guaranteed.
-
-### spec.database.redis.resources.requests.cpu
-
-`string`
-
-### spec.database.redis.resources.requests.memory
-
-`string`
+Its fields are described once, on the [KubernetesCoreV1ApiResourceRequirements](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md) page.
 
 ### spec.database.redis.maxMemory
 
@@ -1548,7 +1405,7 @@ Gateway, `value:` for one created outside Planton.
 
 - references: KubernetesGateway (`status.outputs.gateway_name`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: KubernetesGateway, name: <that resource's name>, fieldPath: status.outputs.gateway_name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: KubernetesGateway, name: <that resource's name>, fieldPath: status.outputs.gateway_name}}
 
 ### spec.ingress.gatewayRef.namespace
 
@@ -1562,7 +1419,7 @@ one resource wires both; a Gateway created outside Planton takes the
 literal namespace with `value:`.
 
 - references: KubernetesGateway (`status.outputs.namespace`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: KubernetesGateway, name: <that resource's name>, fieldPath: status.outputs.namespace}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: KubernetesGateway, name: <that resource's name>, fieldPath: status.outputs.namespace}}
 
 ### spec.ingress.gatewayRef.sectionName
 
@@ -1617,9 +1474,10 @@ need distinct ports.
 
 ### spec.gateway.resources
 
-`ContainerResources`
+[`KubernetesCoreV1ApiResourceRequirements`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md)
 
-The front-door gateway's CPU and memory. Unset, it runs the operator's measured
+The front-door gateway's resources: cpu, memory, or any other
+resource Kubernetes takes (ephemeral-storage, nvidia.com/gpu). Unset, it runs the operator's measured
 default: 50m CPU and 64Mi memory requested, a 256Mi memory limit, no
 CPU limit (a limit throttles cold starts, so the operator never sets one;
 set one if your cluster's policy requires it).
@@ -1632,35 +1490,7 @@ Changing it rolls the component's pods. Requires a planton-operator chart
 >= 0.23.0: an older operator's definition drops the field without a word,
 which the status's sizing then shows as the default.
 
-### spec.gateway.resources.limits
-
-`CpuMemory`
-
-The resource limits for the container.
-Specify the maximum amount of CPU and memory that the container can use.
-
-### spec.gateway.resources.limits.cpu
-
-`string`
-
-### spec.gateway.resources.limits.memory
-
-`string`
-
-### spec.gateway.resources.requests
-
-`CpuMemory`
-
-The resource requests for the container.
-Specify the minimum amount of CPU and memory that the container is guaranteed.
-
-### spec.gateway.resources.requests.cpu
-
-`string`
-
-### spec.gateway.resources.requests.memory
-
-`string`
+Its fields are described once, on the [KubernetesCoreV1ApiResourceRequirements](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md) page.
 
 ### spec.identity
 
@@ -1693,9 +1523,10 @@ the setup-code flow — the first console visitor becomes the admin.
 
 ### spec.identity.resources
 
-`ContainerResources`
+[`KubernetesCoreV1ApiResourceRequirements`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md)
 
-The identity server's CPU and memory. Unset, it runs the operator's measured
+The identity server's resources: cpu, memory, or any other
+resource Kubernetes takes (ephemeral-storage, nvidia.com/gpu). Unset, it runs the operator's measured
 default: 250m CPU and 512Mi memory requested, a 1536Mi memory limit, no
 CPU limit (a limit throttles cold starts, so the operator never sets one;
 set one if your cluster's policy requires it).
@@ -1710,35 +1541,7 @@ Changing it rolls the component's pods. Requires a planton-operator chart
 >= 0.23.0: an older operator's definition drops the field without a word,
 which the status's sizing then shows as the default.
 
-### spec.identity.resources.limits
-
-`CpuMemory`
-
-The resource limits for the container.
-Specify the maximum amount of CPU and memory that the container can use.
-
-### spec.identity.resources.limits.cpu
-
-`string`
-
-### spec.identity.resources.limits.memory
-
-`string`
-
-### spec.identity.resources.requests
-
-`CpuMemory`
-
-The resource requests for the container.
-Specify the minimum amount of CPU and memory that the container is guaranteed.
-
-### spec.identity.resources.requests.cpu
-
-`string`
-
-### spec.identity.resources.requests.memory
-
-`string`
+Its fields are described once, on the [KubernetesCoreV1ApiResourceRequirements](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md) page.
 
 ### spec.bootstrap
 
@@ -1906,9 +1709,10 @@ Image tag. Empty = spec.version.
 
 ### spec.runner.resources
 
-`ContainerResources`
+[`KubernetesCoreV1ApiResourceRequirements`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md)
 
-The in-cluster runner's CPU and memory. Unset, it runs the operator's measured
+The in-cluster runner's resources: cpu, memory, or any other
+resource Kubernetes takes (ephemeral-storage, nvidia.com/gpu). Unset, it runs the operator's measured
 default: 100m CPU and 2Gi memory requested, a 2Gi memory limit, no
 CPU limit (a limit throttles cold starts, so the operator never sets one;
 set one if your cluster's policy requires it).
@@ -1927,35 +1731,7 @@ Changing it rolls the component's pods. Requires a planton-operator chart
 >= 0.23.0: an older operator's definition drops the field without a word,
 which the status's sizing then shows as the default.
 
-### spec.runner.resources.limits
-
-`CpuMemory`
-
-The resource limits for the container.
-Specify the maximum amount of CPU and memory that the container can use.
-
-### spec.runner.resources.limits.cpu
-
-`string`
-
-### spec.runner.resources.limits.memory
-
-`string`
-
-### spec.runner.resources.requests
-
-`CpuMemory`
-
-The resource requests for the container.
-Specify the minimum amount of CPU and memory that the container is guaranteed.
-
-### spec.runner.resources.requests.cpu
-
-`string`
-
-### spec.runner.resources.requests.memory
-
-`string`
+Its fields are described once, on the [KubernetesCoreV1ApiResourceRequirements](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md) page.
 
 ### spec.build
 
@@ -2004,47 +1780,14 @@ Every listed label must match the node (e.g.
 
 ### spec.build.scheduling.tolerations
 
-`[]WorkloadToleration`
+[`[]KubernetesCoreV1ApiToleration`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiToleration.md)
 
 Tolerations that let build pods onto tainted nodes. A toleration only
 permits; pair it with `node_selector` so builds go nowhere else.
 
-### spec.build.scheduling.tolerations[].key
+Its fields are described once, on the [[]KubernetesCoreV1ApiToleration](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiToleration.md) page.
 
-`string`
-
-Taint key to tolerate. Empty key with operator "Exists" tolerates every taint.
-
-### spec.build.scheduling.tolerations[].operator
-
-`string`
-
-How key/value match: "Equal" (default — value must match too) or "Exists"
-(key presence alone matches).
-
-- rule: Toleration operator must be either "Equal" or "Exists"
-
-### spec.build.scheduling.tolerations[].value
-
-`string`
-
-Taint value to match when operator is "Equal".
-
-### spec.build.scheduling.tolerations[].effect
-
-`string`
-
-Which taint effect is tolerated: "NoSchedule", "PreferNoSchedule", or
-"NoExecute". Empty tolerates all effects for the key.
-
-- rule: Toleration effect must be one of "NoSchedule", "PreferNoSchedule", or "NoExecute"
-
-### spec.build.scheduling.tolerations[].tolerationSeconds
-
-`int64` · optional (explicit presence)
-
-For "NoExecute" taints only: how many seconds already-running pods stay bound
-after the taint appears. Unset means tolerate forever.
+- rule: A toleration with operator Exists matches any value, so it takes no value
 
 ### spec.build.allowPrivilegedSteps
 
@@ -2187,7 +1930,7 @@ runs in the cluster, not the project.
 
 - references: GcpProject (`status.outputs.project_id`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpProject, name: <that resource's name>, fieldPath: status.outputs.project_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpProject, name: <that resource's name>, fieldPath: status.outputs.project_id}}
 
 ### spec.vault.autoUnseal.gcpKms.region
 
@@ -2208,7 +1951,7 @@ access, never placement.
 
 - references: GcpKmsKeyRing (`status.outputs.key_ring_name`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpKmsKeyRing, name: <that resource's name>, fieldPath: status.outputs.key_ring_name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpKmsKeyRing, name: <that resource's name>, fieldPath: status.outputs.key_ring_name}}
 
 ### spec.vault.autoUnseal.gcpKms.cryptoKey
 
@@ -2227,7 +1970,7 @@ GcpKmsKeyIamMember resources, one per role, scoped to the key.
 
 - references: GcpKmsKey (`status.outputs.key_name`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpKmsKey, name: <that resource's name>, fieldPath: status.outputs.key_name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpKmsKey, name: <that resource's name>, fieldPath: status.outputs.key_name}}
 
 ### spec.vault.autoUnseal.gcpKms.workloadIdentityServiceAccount
 
@@ -2242,7 +1985,7 @@ GcpGkeWorkloadIdentityBinding for `<platform>-openbao` in the
 platform's namespace.
 
 - references: GcpServiceAccount (`status.outputs.email`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpServiceAccount, name: <that resource's name>, fieldPath: status.outputs.email}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpServiceAccount, name: <that resource's name>, fieldPath: status.outputs.email}}
 
 ### spec.vault.autoUnseal.azureKeyVault
 
@@ -2372,9 +2115,10 @@ backup's identities: this one only reaches the seal key.
 
 ### spec.vault.resources
 
-`ContainerResources`
+[`KubernetesCoreV1ApiResourceRequirements`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md)
 
-The vault (OpenBAO)'s CPU and memory. Unset, it runs the operator's measured
+The vault (OpenBAO)'s resources: cpu, memory, or any other
+resource Kubernetes takes (ephemeral-storage, nvidia.com/gpu). Unset, it runs the operator's measured
 default: 50m CPU and 128Mi memory requested, a 512Mi memory limit, no
 CPU limit (a limit throttles cold starts, so the operator never sets one;
 set one if your cluster's policy requires it).
@@ -2389,35 +2133,7 @@ Changing it rolls the component's pods. Requires a planton-operator chart
 >= 0.23.0: an older operator's definition drops the field without a word,
 which the status's sizing then shows as the default.
 
-### spec.vault.resources.limits
-
-`CpuMemory`
-
-The resource limits for the container.
-Specify the maximum amount of CPU and memory that the container can use.
-
-### spec.vault.resources.limits.cpu
-
-`string`
-
-### spec.vault.resources.limits.memory
-
-`string`
-
-### spec.vault.resources.requests
-
-`CpuMemory`
-
-The resource requests for the container.
-Specify the minimum amount of CPU and memory that the container is guaranteed.
-
-### spec.vault.resources.requests.cpu
-
-`string`
-
-### spec.vault.resources.requests.memory
-
-`string`
+Its fields are described once, on the [KubernetesCoreV1ApiResourceRequirements](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md) page.
 
 ### spec.components
 
@@ -2456,9 +2172,10 @@ StorageClass override for the graph volume.
 
 ### spec.components.graph.resources
 
-`ContainerResources`
+[`KubernetesCoreV1ApiResourceRequirements`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md)
 
-The graph database (Neo4j)'s CPU and memory. Unset, it runs the operator's measured
+The graph database (Neo4j)'s resources: cpu, memory, or any other
+resource Kubernetes takes (ephemeral-storage, nvidia.com/gpu). Unset, it runs the operator's measured
 default: 1000m CPU and 2Gi memory requested, a 2Gi memory limit, no
 CPU limit (a limit throttles cold starts, so the operator never sets one;
 set one if your cluster's policy requires it).
@@ -2473,35 +2190,7 @@ Changing it rolls the component's pods. Requires a planton-operator chart
 >= 0.23.0: an older operator's definition drops the field without a word,
 which the status's sizing then shows as the default.
 
-### spec.components.graph.resources.limits
-
-`CpuMemory`
-
-The resource limits for the container.
-Specify the maximum amount of CPU and memory that the container can use.
-
-### spec.components.graph.resources.limits.cpu
-
-`string`
-
-### spec.components.graph.resources.limits.memory
-
-`string`
-
-### spec.components.graph.resources.requests
-
-`CpuMemory`
-
-The resource requests for the container.
-Specify the minimum amount of CPU and memory that the container is guaranteed.
-
-### spec.components.graph.resources.requests.cpu
-
-`string`
-
-### spec.components.graph.resources.requests.memory
-
-`string`
+Its fields are described once, on the [KubernetesCoreV1ApiResourceRequirements](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md) page.
 
 ### spec.prerequisites
 
@@ -2619,9 +2308,10 @@ controls nothing else (not the platform version, not the charts).
 
 ### spec.controlPlane.resources
 
-`ContainerResources`
+[`KubernetesCoreV1ApiResourceRequirements`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md)
 
-The control plane's CPU and memory. Unset, it runs the operator's measured
+The control plane's resources: cpu, memory, or any other
+resource Kubernetes takes (ephemeral-storage, nvidia.com/gpu). Unset, it runs the operator's measured
 default: 250m CPU and 1Gi memory requested, a 6Gi memory limit (the
 heaviest parallel-deploy wave measured, 4.52Gi, plus 25%), no CPU limit (a
 limit throttles cold starts, so the operator never sets one; set one if
@@ -2637,35 +2327,7 @@ Changing it rolls the component's pods. Requires a planton-operator chart
 >= 0.23.0: an older operator's definition drops the field without a word,
 which the status's sizing then shows as the default.
 
-### spec.controlPlane.resources.limits
-
-`CpuMemory`
-
-The resource limits for the container.
-Specify the maximum amount of CPU and memory that the container can use.
-
-### spec.controlPlane.resources.limits.cpu
-
-`string`
-
-### spec.controlPlane.resources.limits.memory
-
-`string`
-
-### spec.controlPlane.resources.requests
-
-`CpuMemory`
-
-The resource requests for the container.
-Specify the minimum amount of CPU and memory that the container is guaranteed.
-
-### spec.controlPlane.resources.requests.cpu
-
-`string`
-
-### spec.controlPlane.resources.requests.memory
-
-`string`
+Its fields are described once, on the [KubernetesCoreV1ApiResourceRequirements](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md) page.
 
 ### spec.controlPlane.secretsKeySecretName
 
@@ -2724,9 +2386,10 @@ injected into the console as environment variables.
 
 ### spec.console.resources
 
-`ContainerResources`
+[`KubernetesCoreV1ApiResourceRequirements`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md)
 
-The web console's CPU and memory. Unset, it runs the operator's measured
+The web console's resources: cpu, memory, or any other
+resource Kubernetes takes (ephemeral-storage, nvidia.com/gpu). Unset, it runs the operator's measured
 default: 250m CPU and 512Mi memory requested, a 2Gi memory limit, no
 CPU limit (a limit throttles cold starts, so the operator never sets one;
 set one if your cluster's policy requires it).
@@ -2739,35 +2402,7 @@ Changing it rolls the component's pods. Requires a planton-operator chart
 >= 0.23.0: an older operator's definition drops the field without a word,
 which the status's sizing then shows as the default.
 
-### spec.console.resources.limits
-
-`CpuMemory`
-
-The resource limits for the container.
-Specify the maximum amount of CPU and memory that the container can use.
-
-### spec.console.resources.limits.cpu
-
-`string`
-
-### spec.console.resources.limits.memory
-
-`string`
-
-### spec.console.resources.requests
-
-`CpuMemory`
-
-The resource requests for the container.
-Specify the minimum amount of CPU and memory that the container is guaranteed.
-
-### spec.console.resources.requests.cpu
-
-`string`
-
-### spec.console.resources.requests.memory
-
-`string`
+Its fields are described once, on the [KubernetesCoreV1ApiResourceRequirements](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md) page.
 
 ### spec.remoteRunners
 
@@ -3077,44 +2712,17 @@ The gateway clients and workers connect to.
 
 ### spec.temporal.frontend.resources
 
-`ContainerResources`
+[`KubernetesCoreV1ApiResourceRequirements`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md)
 
-The service's CPU and memory; its default is on the service's field in
+The service's resources (cpu, memory, or any other resource Kubernetes
+takes); its default is on the service's field in
 KubernetesPlantonPlatformTemporal. Every quantity is merged on its own
 with that default: a quantity set here wins, one left unset keeps the
 default. A request above its limit is refused before anything changes.
 Changing it rolls the service's pods. Requires a planton-operator chart
 >= 0.23.0.
 
-### spec.temporal.frontend.resources.limits
-
-`CpuMemory`
-
-The resource limits for the container.
-Specify the maximum amount of CPU and memory that the container can use.
-
-### spec.temporal.frontend.resources.limits.cpu
-
-`string`
-
-### spec.temporal.frontend.resources.limits.memory
-
-`string`
-
-### spec.temporal.frontend.resources.requests
-
-`CpuMemory`
-
-The resource requests for the container.
-Specify the minimum amount of CPU and memory that the container is guaranteed.
-
-### spec.temporal.frontend.resources.requests.cpu
-
-`string`
-
-### spec.temporal.frontend.resources.requests.memory
-
-`string`
+Its fields are described once, on the [KubernetesCoreV1ApiResourceRequirements](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md) page.
 
 ### spec.temporal.history
 
@@ -3124,44 +2732,17 @@ Owns workflow state and its caches: the service that grows.
 
 ### spec.temporal.history.resources
 
-`ContainerResources`
+[`KubernetesCoreV1ApiResourceRequirements`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md)
 
-The service's CPU and memory; its default is on the service's field in
+The service's resources (cpu, memory, or any other resource Kubernetes
+takes); its default is on the service's field in
 KubernetesPlantonPlatformTemporal. Every quantity is merged on its own
 with that default: a quantity set here wins, one left unset keeps the
 default. A request above its limit is refused before anything changes.
 Changing it rolls the service's pods. Requires a planton-operator chart
 >= 0.23.0.
 
-### spec.temporal.history.resources.limits
-
-`CpuMemory`
-
-The resource limits for the container.
-Specify the maximum amount of CPU and memory that the container can use.
-
-### spec.temporal.history.resources.limits.cpu
-
-`string`
-
-### spec.temporal.history.resources.limits.memory
-
-`string`
-
-### spec.temporal.history.resources.requests
-
-`CpuMemory`
-
-The resource requests for the container.
-Specify the minimum amount of CPU and memory that the container is guaranteed.
-
-### spec.temporal.history.resources.requests.cpu
-
-`string`
-
-### spec.temporal.history.resources.requests.memory
-
-`string`
+Its fields are described once, on the [KubernetesCoreV1ApiResourceRequirements](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md) page.
 
 ### spec.temporal.matching
 
@@ -3171,44 +2752,17 @@ Manages task queues and dispatches work.
 
 ### spec.temporal.matching.resources
 
-`ContainerResources`
+[`KubernetesCoreV1ApiResourceRequirements`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md)
 
-The service's CPU and memory; its default is on the service's field in
+The service's resources (cpu, memory, or any other resource Kubernetes
+takes); its default is on the service's field in
 KubernetesPlantonPlatformTemporal. Every quantity is merged on its own
 with that default: a quantity set here wins, one left unset keeps the
 default. A request above its limit is refused before anything changes.
 Changing it rolls the service's pods. Requires a planton-operator chart
 >= 0.23.0.
 
-### spec.temporal.matching.resources.limits
-
-`CpuMemory`
-
-The resource limits for the container.
-Specify the maximum amount of CPU and memory that the container can use.
-
-### spec.temporal.matching.resources.limits.cpu
-
-`string`
-
-### spec.temporal.matching.resources.limits.memory
-
-`string`
-
-### spec.temporal.matching.resources.requests
-
-`CpuMemory`
-
-The resource requests for the container.
-Specify the minimum amount of CPU and memory that the container is guaranteed.
-
-### spec.temporal.matching.resources.requests.cpu
-
-`string`
-
-### spec.temporal.matching.resources.requests.memory
-
-`string`
+Its fields are described once, on the [KubernetesCoreV1ApiResourceRequirements](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md) page.
 
 ### spec.temporal.worker
 
@@ -3218,44 +2772,17 @@ Runs Temporal's own system workflows.
 
 ### spec.temporal.worker.resources
 
-`ContainerResources`
+[`KubernetesCoreV1ApiResourceRequirements`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md)
 
-The service's CPU and memory; its default is on the service's field in
+The service's resources (cpu, memory, or any other resource Kubernetes
+takes); its default is on the service's field in
 KubernetesPlantonPlatformTemporal. Every quantity is merged on its own
 with that default: a quantity set here wins, one left unset keeps the
 default. A request above its limit is refused before anything changes.
 Changing it rolls the service's pods. Requires a planton-operator chart
 >= 0.23.0.
 
-### spec.temporal.worker.resources.limits
-
-`CpuMemory`
-
-The resource limits for the container.
-Specify the maximum amount of CPU and memory that the container can use.
-
-### spec.temporal.worker.resources.limits.cpu
-
-`string`
-
-### spec.temporal.worker.resources.limits.memory
-
-`string`
-
-### spec.temporal.worker.resources.requests
-
-`CpuMemory`
-
-The resource requests for the container.
-Specify the minimum amount of CPU and memory that the container is guaranteed.
-
-### spec.temporal.worker.resources.requests.cpu
-
-`string`
-
-### spec.temporal.worker.resources.requests.memory
-
-`string`
+Its fields are described once, on the [KubernetesCoreV1ApiResourceRequirements](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md) page.
 
 ### spec.openfga
 
@@ -3266,9 +2793,10 @@ planton-operator chart >= 0.23.0.
 
 ### spec.openfga.resources
 
-`ContainerResources`
+[`KubernetesCoreV1ApiResourceRequirements`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md)
 
-The authorization engine (OpenFGA)'s CPU and memory. Unset, it runs the operator's measured
+The authorization engine (OpenFGA)'s resources: cpu, memory, or any other
+resource Kubernetes takes (ephemeral-storage, nvidia.com/gpu). Unset, it runs the operator's measured
 default: 50m CPU and 64Mi memory requested, a 256Mi memory limit, no
 CPU limit (a limit throttles cold starts, so the operator never sets one;
 set one if your cluster's policy requires it).
@@ -3281,35 +2809,7 @@ Changing it rolls the component's pods. Requires a planton-operator chart
 >= 0.23.0: an older operator's definition drops the field without a word,
 which the status's sizing then shows as the default.
 
-### spec.openfga.resources.limits
-
-`CpuMemory`
-
-The resource limits for the container.
-Specify the maximum amount of CPU and memory that the container can use.
-
-### spec.openfga.resources.limits.cpu
-
-`string`
-
-### spec.openfga.resources.limits.memory
-
-`string`
-
-### spec.openfga.resources.requests
-
-`CpuMemory`
-
-The resource requests for the container.
-Specify the minimum amount of CPU and memory that the container is guaranteed.
-
-### spec.openfga.resources.requests.cpu
-
-`string`
-
-### spec.openfga.resources.requests.memory
-
-`string`
+Its fields are described once, on the [KubernetesCoreV1ApiResourceRequirements](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md) page.
 
 ### spec.github
 
@@ -3494,7 +2994,7 @@ separate enabled flag to disagree with it.
 
 - references: KubernetesOtelCollector (`status.outputs.otlp_http_endpoint`), KubernetesTempo (`status.outputs.otlp_http_endpoint`), KubernetesSignoz (`status.outputs.otlp_http_endpoint`)
 - rule: otlp_http_endpoint is the trace store's OTLP/HTTP base address, such as http://cluster-traces-collector.observability.svc.cluster.local:4318: http:// or https://, no trailing slash, and no /v1/ signal path (the platform adds /v1/traces itself)
-- rule: write as {value: <literal>} or {valueFrom: {kind: KubernetesOtelCollector, name: <that resource's name>, fieldPath: status.outputs.otlp_http_endpoint}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: KubernetesOtelCollector, name: <that resource's name>, fieldPath: status.outputs.otlp_http_endpoint}}
 
 ## Validation Rules
 

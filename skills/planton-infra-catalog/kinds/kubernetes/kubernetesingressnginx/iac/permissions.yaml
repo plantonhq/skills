@@ -11,6 +11,29 @@ spec:
   kubernetes:
     rules:
       - api_groups:
+          - apps
+        resources:
+          - replicasets
+        verbs:
+          - list
+        cluster_scoped: false
+        provenance: derived
+        notes: Helm's readiness wait -- helm_release.ingress_nginx installs with wait on, and Helm finds each Deployment's newest ReplicaSet by listing them in the release namespace before it counts the release ready. A live run found this gap in other Helm kinds as the first list the wait makes.
+      - api_groups:
+          - ""
+        resources:
+          - secrets
+        verbs:
+          - get
+          - list
+          - create
+          - update
+          - patch
+          - delete
+        cluster_scoped: false
+        provenance: derived
+        notes: Helm's release record -- helm_release.ingress_nginx stores each revision as a Secret (sh.helm.release.v1.*) in the release namespace, and Helm lists them before every install, upgrade and uninstall. A live run found this gap in another Helm kind's manifest, as the first list Helm makes.
+      - api_groups:
           - ""
         resources:
           - namespaces
@@ -84,9 +107,11 @@ spec:
           - update
           - patch
           - delete
+          - escalate
+          - bind
         cluster_scoped: true
         provenance: derived
-        notes: "Covers the chart's cluster-scoped RBAC for the controller ServiceAccount -- cluster-wide watch of Ingresses, Services, Endpoints, Secrets (TLS), and IngressClasses. Kubernetes escalation prevention requires the runner to already hold the permissions those ClusterRoles grant, or the escalate verb."
+        notes: "Covers the chart's cluster-scoped RBAC for the controller ServiceAccount -- cluster-wide watch of Ingresses, Services, Endpoints, Secrets (TLS), and IngressClasses. Kubernetes escalation prevention requires the runner to already hold the permissions those ClusterRoles grant, or the escalate verb. A live run was refused clusterroles escalate, so escalate and bind are granted."
       - api_groups:
           - rbac.authorization.k8s.io
         resources:
@@ -100,9 +125,11 @@ spec:
           - update
           - patch
           - delete
+          - escalate
+          - bind
         cluster_scoped: false
         provenance: derived
-        notes: Covers the chart's namespaced RBAC -- the controller's election/lease Role and the admission-webhook certgen Job's Role. The same escalation-prevention caveat as the cluster-scoped rule applies.
+        notes: Covers the chart's namespaced RBAC -- the controller's election/lease Role and the admission-webhook certgen Job's Role. The same escalation-prevention caveat as the cluster-scoped rule applies. escalate and bind -- the chart's roles grant more than the installer holds, and Kubernetes lets a principal create such a grant only with these verbs.
       - api_groups:
           - admissionregistration.k8s.io
         resources:

@@ -130,13 +130,7 @@ spec:
 | `spec.containerMode.kubernetesWorkVolume.size` | `string` | yes |  |  |
 | `spec.runner` | `KubernetesGhaRunnerScaleSetRunner` |  |  |  |
 | `spec.runner.image` | `string` |  |  |  |
-| `spec.runner.resources` | `ContainerResources` |  |  |  |
-| `spec.runner.resources.limits` | `CpuMemory` |  |  |  |
-| `spec.runner.resources.limits.cpu` | `string` |  |  |  |
-| `spec.runner.resources.limits.memory` | `string` |  |  |  |
-| `spec.runner.resources.requests` | `CpuMemory` |  |  |  |
-| `spec.runner.resources.requests.cpu` | `string` |  |  |  |
-| `spec.runner.resources.requests.memory` | `string` |  |  |  |
+| `spec.runner.resources` | [`KubernetesCoreV1ApiResourceRequirements`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md) |  |  |  |
 | `spec.proxy` | `KubernetesGhaRunnerScaleSetProxy` |  |  |  |
 | `spec.proxy.http` | `KubernetesGhaRunnerScaleSetProxyServer` |  |  |  |
 | `spec.proxy.http.url` | `string` | yes |  |  |
@@ -165,7 +159,7 @@ reference to a KubernetesNamespace resource.
 
 - references: KubernetesNamespace (`spec.name`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: KubernetesNamespace, name: <that resource's name>, fieldPath: spec.name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: KubernetesNamespace, name: <that resource's name>, fieldPath: spec.name}}
 
 ### spec.createNamespace
 
@@ -349,7 +343,7 @@ dynamic provisioning.
 
 - references: KubernetesStorageClass (`status.outputs.storage_class_name`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: KubernetesStorageClass, name: <that resource's name>, fieldPath: status.outputs.storage_class_name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: KubernetesStorageClass, name: <that resource's name>, fieldPath: status.outputs.storage_class_name}}
 
 ### spec.containerMode.kubernetesWorkVolume.size
 
@@ -375,41 +369,15 @@ pin a tag on production fleets; "latest" changes under you).
 
 ### spec.runner.resources
 
-`ContainerResources`
+[`KubernetesCoreV1ApiResourceRequirements`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md)
 
-CPU and memory for the runner container — sized for the JOBS the
-fleet runs, not for the runner agent (builds inherit these
-limits). Empty = no requests/limits.
+Resource requests and limits for the runner container (cpu,
+memory, or any resource Kubernetes takes, e.g. ephemeral-storage
+or nvidia.com/gpu) — sized for the JOBS the fleet runs, not for
+the runner agent (builds inherit these limits). Empty = no
+requests/limits.
 
-### spec.runner.resources.limits
-
-`CpuMemory`
-
-The resource limits for the container.
-Specify the maximum amount of CPU and memory that the container can use.
-
-### spec.runner.resources.limits.cpu
-
-`string`
-
-### spec.runner.resources.limits.memory
-
-`string`
-
-### spec.runner.resources.requests
-
-`CpuMemory`
-
-The resource requests for the container.
-Specify the minimum amount of CPU and memory that the container is guaranteed.
-
-### spec.runner.resources.requests.cpu
-
-`string`
-
-### spec.runner.resources.requests.memory
-
-`string`
+Its fields are described once, on the [KubernetesCoreV1ApiResourceRequirements](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md) page.
 
 ### spec.proxy
 
@@ -482,7 +450,7 @@ reference to a KubernetesConfigMap resource.
 
 - references: KubernetesConfigMap (`status.outputs.configmap_name`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: KubernetesConfigMap, name: <that resource's name>, fieldPath: status.outputs.configmap_name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: KubernetesConfigMap, name: <that resource's name>, fieldPath: status.outputs.configmap_name}}
 
 ### spec.githubServerTls.key
 

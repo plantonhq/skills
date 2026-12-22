@@ -111,7 +111,7 @@ If omitted, the provider's default project is used — set it explicitly in
 multi-project layouts so the identity's home project is unambiguous.
 
 - references: GcpProject (`status.outputs.project_id`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpProject, name: <that resource's name>, fieldPath: status.outputs.project_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpProject, name: <that resource's name>, fieldPath: status.outputs.project_id}}
 
 ### spec.displayName
 
@@ -387,7 +387,6 @@ Fields on other kinds that can point at this resource:
 | KubernetesExternalSecretsOperator | `spec.workloadIdentity.gke.serviceAccountEmail` | `status.outputs.email` |
 | KubernetesGkeComputeClass | `spec.nodePoolConfig.serviceAccount` | `status.outputs.email` |
 | KubernetesLangfuse | `spec.serviceAccount.workloadIdentity.gke.serviceAccountEmail` | `status.outputs.email` |
-| KubernetesMongodb | `spec.backup.storages[].gcs.credentials.serviceAccountKey` | `status.outputs.key_base64` |
 | KubernetesOpenBao | `spec.autoUnseal.gcpKms.workloadIdentityServiceAccount` | `status.outputs.email` |
 | KubernetesOpenBao | `spec.backup.objectStore.gcs.serviceAccountKey` | `status.outputs.key_base64` |
 | KubernetesOpenBao | `spec.backup.workloadIdentity.gke.serviceAccountEmail` | `status.outputs.email` |

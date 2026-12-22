@@ -192,9 +192,7 @@ spec:
 | `spec.redis.sentinel.masterName` | `string` | yes |  |  |
 | `spec.redis.sentinel.nodes` | `[]string` | yes |  |  |
 | `spec.redis.sentinel.username` | `string` |  |  |  |
-| `spec.redis.sentinel.passwordSecret` | `KubernetesSecretKey` |  |  |  |
-| `spec.redis.sentinel.passwordSecret.name` | `string` |  |  |  |
-| `spec.redis.sentinel.passwordSecret.key` | `string` |  |  |  |
+| `spec.redis.sentinel.passwordSecret` | [`KubernetesSecretKey`](../../../_docs/types/dev.planton.kubernetes.KubernetesSecretKey.md) |  |  |  |
 | `spec.redis.sentinel.tlsEnabled` | `bool` |  |  |  |
 | `spec.redis.username` | `string \| valueFrom` |  |  | KubernetesValkey (`status.outputs.username`) |
 | `spec.redis.passwordSecret` | `KubernetesLangfuseRedisPasswordSecret` |  |  |  |
@@ -657,13 +655,7 @@ spec:
 | `spec.web.image.pullPolicy` | `string` |  |  |  |
 | `spec.web.image.pullSecretNames` | `[]string` |  |  |  |
 | `spec.web.replicas` | `int32` |  | `1` |  |
-| `spec.web.resources` | `ContainerResources` |  |  |  |
-| `spec.web.resources.limits` | `CpuMemory` |  |  |  |
-| `spec.web.resources.limits.cpu` | `string` |  |  |  |
-| `spec.web.resources.limits.memory` | `string` |  |  |  |
-| `spec.web.resources.requests` | `CpuMemory` |  |  |  |
-| `spec.web.resources.requests.cpu` | `string` |  |  |  |
-| `spec.web.resources.requests.memory` | `string` |  |  |  |
+| `spec.web.resources` | [`KubernetesCoreV1ApiResourceRequirements`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md) |  |  |  |
 | `spec.web.autoscaling` | `KubernetesLangfuseAutoscaling` |  |  |  |
 | `spec.web.autoscaling.hpa` | `KubernetesLangfuseHpa` |  |  |  |
 | `spec.web.autoscaling.hpa.minReplicas` | `int32` |  | `1` |  |
@@ -681,12 +673,8 @@ spec:
 | `spec.web.autoscaling.keda.containerName` | `string` |  |  |  |
 | `spec.web.autoscaling.vpa` | `KubernetesLangfuseVpa` |  |  |  |
 | `spec.web.autoscaling.vpa.controlledResources` | `[]string` |  |  |  |
-| `spec.web.autoscaling.vpa.maxAllowed` | `CpuMemory` |  |  |  |
-| `spec.web.autoscaling.vpa.maxAllowed.cpu` | `string` |  |  |  |
-| `spec.web.autoscaling.vpa.maxAllowed.memory` | `string` |  |  |  |
-| `spec.web.autoscaling.vpa.minAllowed` | `CpuMemory` |  |  |  |
-| `spec.web.autoscaling.vpa.minAllowed.cpu` | `string` |  |  |  |
-| `spec.web.autoscaling.vpa.minAllowed.memory` | `string` |  |  |  |
+| `spec.web.autoscaling.vpa.maxAllowed` | `map<string, string>` |  |  |  |
+| `spec.web.autoscaling.vpa.minAllowed` | `map<string, string>` |  |  |  |
 | `spec.web.autoscaling.vpa.updateMode` | `string` |  | `Auto` |  |
 | `spec.web.pdb` | `KubernetesLangfusePdb` |  |  |  |
 | `spec.web.pdb.enabled` | `bool` |  | `true` |  |
@@ -713,52 +701,9 @@ spec:
 | `spec.web.service.labels` | `map<string, string>` |  |  |  |
 | `spec.web.scheduling` | `KubernetesLangfuseScheduling` |  |  |  |
 | `spec.web.scheduling.nodeSelector` | `map<string, string>` |  |  |  |
-| `spec.web.scheduling.tolerations` | `[]WorkloadToleration` |  |  |  |
-| `spec.web.scheduling.tolerations[].key` | `string` |  |  |  |
-| `spec.web.scheduling.tolerations[].operator` | `string` |  |  |  |
-| `spec.web.scheduling.tolerations[].value` | `string` |  |  |  |
-| `spec.web.scheduling.tolerations[].effect` | `string` |  |  |  |
-| `spec.web.scheduling.tolerations[].tolerationSeconds` | `int64` |  |  |  |
-| `spec.web.scheduling.nodeAffinity` | `WorkloadNodeAffinity` |  |  |  |
-| `spec.web.scheduling.nodeAffinity.required` | `[]WorkloadNodeSelectorTerm` |  |  |  |
-| `spec.web.scheduling.nodeAffinity.required[].matchExpressions` | `[]WorkloadNodeSelectorRequirement` | yes |  |  |
-| `spec.web.scheduling.nodeAffinity.required[].matchExpressions[].key` | `string` | yes |  |  |
-| `spec.web.scheduling.nodeAffinity.required[].matchExpressions[].operator` | `string` | yes |  |  |
-| `spec.web.scheduling.nodeAffinity.required[].matchExpressions[].values` | `[]string` |  |  |  |
-| `spec.web.scheduling.nodeAffinity.preferred` | `[]WorkloadPreferredNodeSelectorTerm` |  |  |  |
-| `spec.web.scheduling.nodeAffinity.preferred[].weight` | `int32` |  |  |  |
-| `spec.web.scheduling.nodeAffinity.preferred[].term` | `WorkloadNodeSelectorTerm` | yes |  |  |
-| `spec.web.scheduling.nodeAffinity.preferred[].term.matchExpressions` | `[]WorkloadNodeSelectorRequirement` | yes |  |  |
-| `spec.web.scheduling.nodeAffinity.preferred[].term.matchExpressions[].key` | `string` | yes |  |  |
-| `spec.web.scheduling.nodeAffinity.preferred[].term.matchExpressions[].operator` | `string` | yes |  |  |
-| `spec.web.scheduling.nodeAffinity.preferred[].term.matchExpressions[].values` | `[]string` |  |  |  |
-| `spec.web.scheduling.podAffinity` | `WorkloadPodAffinity` |  |  |  |
-| `spec.web.scheduling.podAffinity.required` | `[]WorkloadPodAffinityTerm` |  |  |  |
-| `spec.web.scheduling.podAffinity.required[].matchLabels` | `map<string, string>` | yes |  |  |
-| `spec.web.scheduling.podAffinity.required[].topologyKey` | `string` | yes |  |  |
-| `spec.web.scheduling.podAffinity.required[].namespaces` | `[]string` |  |  |  |
-| `spec.web.scheduling.podAffinity.preferred` | `[]WorkloadWeightedPodAffinityTerm` |  |  |  |
-| `spec.web.scheduling.podAffinity.preferred[].weight` | `int32` |  |  |  |
-| `spec.web.scheduling.podAffinity.preferred[].term` | `WorkloadPodAffinityTerm` | yes |  |  |
-| `spec.web.scheduling.podAffinity.preferred[].term.matchLabels` | `map<string, string>` | yes |  |  |
-| `spec.web.scheduling.podAffinity.preferred[].term.topologyKey` | `string` | yes |  |  |
-| `spec.web.scheduling.podAffinity.preferred[].term.namespaces` | `[]string` |  |  |  |
-| `spec.web.scheduling.podAntiAffinity` | `WorkloadPodAffinity` |  |  |  |
-| `spec.web.scheduling.podAntiAffinity.required` | `[]WorkloadPodAffinityTerm` |  |  |  |
-| `spec.web.scheduling.podAntiAffinity.required[].matchLabels` | `map<string, string>` | yes |  |  |
-| `spec.web.scheduling.podAntiAffinity.required[].topologyKey` | `string` | yes |  |  |
-| `spec.web.scheduling.podAntiAffinity.required[].namespaces` | `[]string` |  |  |  |
-| `spec.web.scheduling.podAntiAffinity.preferred` | `[]WorkloadWeightedPodAffinityTerm` |  |  |  |
-| `spec.web.scheduling.podAntiAffinity.preferred[].weight` | `int32` |  |  |  |
-| `spec.web.scheduling.podAntiAffinity.preferred[].term` | `WorkloadPodAffinityTerm` | yes |  |  |
-| `spec.web.scheduling.podAntiAffinity.preferred[].term.matchLabels` | `map<string, string>` | yes |  |  |
-| `spec.web.scheduling.podAntiAffinity.preferred[].term.topologyKey` | `string` | yes |  |  |
-| `spec.web.scheduling.podAntiAffinity.preferred[].term.namespaces` | `[]string` |  |  |  |
-| `spec.web.scheduling.topologySpreadConstraints` | `[]WorkloadTopologySpreadConstraint` |  |  |  |
-| `spec.web.scheduling.topologySpreadConstraints[].maxSkew` | `int32` |  |  |  |
-| `spec.web.scheduling.topologySpreadConstraints[].topologyKey` | `string` | yes |  |  |
-| `spec.web.scheduling.topologySpreadConstraints[].whenUnsatisfiable` | `string` | yes |  |  |
-| `spec.web.scheduling.topologySpreadConstraints[].matchLabels` | `map<string, string>` |  |  |  |
+| `spec.web.scheduling.tolerations` | [`[]KubernetesCoreV1ApiToleration`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiToleration.md) |  |  |  |
+| `spec.web.scheduling.affinity` | [`KubernetesCoreV1ApiAffinity`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiAffinity.md) |  |  |  |
+| `spec.web.scheduling.topologySpreadConstraints` | [`[]KubernetesCoreV1ApiTopologySpreadConstraint`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiTopologySpreadConstraint.md) |  |  |  |
 | `spec.web.scheduling.priorityClassName` | `string` |  |  |  |
 | `spec.web.workload` | `KubernetesLangfuseWorkloadShape` |  |  |  |
 | `spec.web.workload.podAnnotations` | `map<string, string>` |  |  |  |
@@ -770,13 +715,9 @@ spec:
 | `spec.web.workload.strategy.maxSurge` | `string` |  |  |  |
 | `spec.web.workload.strategy.maxUnavailable` | `string` |  |  |  |
 | `spec.web.workload.revisionHistoryLimit` | `int32` |  |  |  |
-| `spec.web.workload.hostAliases` | `[]WorkloadHostAlias` |  |  |  |
-| `spec.web.workload.hostAliases[].ip` | `string` | yes |  |  |
-| `spec.web.workload.hostAliases[].hostnames` | `[]string` | yes |  |  |
+| `spec.web.workload.hostAliases` | [`[]KubernetesCoreV1ApiHostAlias`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiHostAlias.md) |  |  |  |
 | `spec.web.extraEnv` | `map<string, string>` (no secrets: use `extraEnvFromSecret`) |  |  |  |
-| `spec.web.extraEnvFromSecret` | `map<string, KubernetesSecretKey>` |  |  |  |
-| `spec.web.extraEnvFromSecret.*.name` | `string` |  |  |  |
-| `spec.web.extraEnvFromSecret.*.key` | `string` |  |  |  |
+| `spec.web.extraEnvFromSecret` | [`map<string, KubernetesSecretKey>`](../../../_docs/types/dev.planton.kubernetes.KubernetesSecretKey.md) |  |  |  |
 | `spec.worker` | `KubernetesLangfuseWorker` |  |  |  |
 | `spec.worker.image` | `KubernetesLangfuseImage` |  |  |  |
 | `spec.worker.image.repository` | `string` |  |  |  |
@@ -784,13 +725,7 @@ spec:
 | `spec.worker.image.pullPolicy` | `string` |  |  |  |
 | `spec.worker.image.pullSecretNames` | `[]string` |  |  |  |
 | `spec.worker.replicas` | `int32` |  | `1` |  |
-| `spec.worker.resources` | `ContainerResources` |  |  |  |
-| `spec.worker.resources.limits` | `CpuMemory` |  |  |  |
-| `spec.worker.resources.limits.cpu` | `string` |  |  |  |
-| `spec.worker.resources.limits.memory` | `string` |  |  |  |
-| `spec.worker.resources.requests` | `CpuMemory` |  |  |  |
-| `spec.worker.resources.requests.cpu` | `string` |  |  |  |
-| `spec.worker.resources.requests.memory` | `string` |  |  |  |
+| `spec.worker.resources` | [`KubernetesCoreV1ApiResourceRequirements`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md) |  |  |  |
 | `spec.worker.autoscaling` | `KubernetesLangfuseAutoscaling` |  |  |  |
 | `spec.worker.autoscaling.hpa` | `KubernetesLangfuseHpa` |  |  |  |
 | `spec.worker.autoscaling.hpa.minReplicas` | `int32` |  | `1` |  |
@@ -808,12 +743,8 @@ spec:
 | `spec.worker.autoscaling.keda.containerName` | `string` |  |  |  |
 | `spec.worker.autoscaling.vpa` | `KubernetesLangfuseVpa` |  |  |  |
 | `spec.worker.autoscaling.vpa.controlledResources` | `[]string` |  |  |  |
-| `spec.worker.autoscaling.vpa.maxAllowed` | `CpuMemory` |  |  |  |
-| `spec.worker.autoscaling.vpa.maxAllowed.cpu` | `string` |  |  |  |
-| `spec.worker.autoscaling.vpa.maxAllowed.memory` | `string` |  |  |  |
-| `spec.worker.autoscaling.vpa.minAllowed` | `CpuMemory` |  |  |  |
-| `spec.worker.autoscaling.vpa.minAllowed.cpu` | `string` |  |  |  |
-| `spec.worker.autoscaling.vpa.minAllowed.memory` | `string` |  |  |  |
+| `spec.worker.autoscaling.vpa.maxAllowed` | `map<string, string>` |  |  |  |
+| `spec.worker.autoscaling.vpa.minAllowed` | `map<string, string>` |  |  |  |
 | `spec.worker.autoscaling.vpa.updateMode` | `string` |  | `Auto` |  |
 | `spec.worker.pdb` | `KubernetesLangfusePdb` |  |  |  |
 | `spec.worker.pdb.enabled` | `bool` |  | `true` |  |
@@ -829,52 +760,9 @@ spec:
 | `spec.worker.queueConsumptionStuckThresholdMinutes` | `int32` |  |  |  |
 | `spec.worker.scheduling` | `KubernetesLangfuseScheduling` |  |  |  |
 | `spec.worker.scheduling.nodeSelector` | `map<string, string>` |  |  |  |
-| `spec.worker.scheduling.tolerations` | `[]WorkloadToleration` |  |  |  |
-| `spec.worker.scheduling.tolerations[].key` | `string` |  |  |  |
-| `spec.worker.scheduling.tolerations[].operator` | `string` |  |  |  |
-| `spec.worker.scheduling.tolerations[].value` | `string` |  |  |  |
-| `spec.worker.scheduling.tolerations[].effect` | `string` |  |  |  |
-| `spec.worker.scheduling.tolerations[].tolerationSeconds` | `int64` |  |  |  |
-| `spec.worker.scheduling.nodeAffinity` | `WorkloadNodeAffinity` |  |  |  |
-| `spec.worker.scheduling.nodeAffinity.required` | `[]WorkloadNodeSelectorTerm` |  |  |  |
-| `spec.worker.scheduling.nodeAffinity.required[].matchExpressions` | `[]WorkloadNodeSelectorRequirement` | yes |  |  |
-| `spec.worker.scheduling.nodeAffinity.required[].matchExpressions[].key` | `string` | yes |  |  |
-| `spec.worker.scheduling.nodeAffinity.required[].matchExpressions[].operator` | `string` | yes |  |  |
-| `spec.worker.scheduling.nodeAffinity.required[].matchExpressions[].values` | `[]string` |  |  |  |
-| `spec.worker.scheduling.nodeAffinity.preferred` | `[]WorkloadPreferredNodeSelectorTerm` |  |  |  |
-| `spec.worker.scheduling.nodeAffinity.preferred[].weight` | `int32` |  |  |  |
-| `spec.worker.scheduling.nodeAffinity.preferred[].term` | `WorkloadNodeSelectorTerm` | yes |  |  |
-| `spec.worker.scheduling.nodeAffinity.preferred[].term.matchExpressions` | `[]WorkloadNodeSelectorRequirement` | yes |  |  |
-| `spec.worker.scheduling.nodeAffinity.preferred[].term.matchExpressions[].key` | `string` | yes |  |  |
-| `spec.worker.scheduling.nodeAffinity.preferred[].term.matchExpressions[].operator` | `string` | yes |  |  |
-| `spec.worker.scheduling.nodeAffinity.preferred[].term.matchExpressions[].values` | `[]string` |  |  |  |
-| `spec.worker.scheduling.podAffinity` | `WorkloadPodAffinity` |  |  |  |
-| `spec.worker.scheduling.podAffinity.required` | `[]WorkloadPodAffinityTerm` |  |  |  |
-| `spec.worker.scheduling.podAffinity.required[].matchLabels` | `map<string, string>` | yes |  |  |
-| `spec.worker.scheduling.podAffinity.required[].topologyKey` | `string` | yes |  |  |
-| `spec.worker.scheduling.podAffinity.required[].namespaces` | `[]string` |  |  |  |
-| `spec.worker.scheduling.podAffinity.preferred` | `[]WorkloadWeightedPodAffinityTerm` |  |  |  |
-| `spec.worker.scheduling.podAffinity.preferred[].weight` | `int32` |  |  |  |
-| `spec.worker.scheduling.podAffinity.preferred[].term` | `WorkloadPodAffinityTerm` | yes |  |  |
-| `spec.worker.scheduling.podAffinity.preferred[].term.matchLabels` | `map<string, string>` | yes |  |  |
-| `spec.worker.scheduling.podAffinity.preferred[].term.topologyKey` | `string` | yes |  |  |
-| `spec.worker.scheduling.podAffinity.preferred[].term.namespaces` | `[]string` |  |  |  |
-| `spec.worker.scheduling.podAntiAffinity` | `WorkloadPodAffinity` |  |  |  |
-| `spec.worker.scheduling.podAntiAffinity.required` | `[]WorkloadPodAffinityTerm` |  |  |  |
-| `spec.worker.scheduling.podAntiAffinity.required[].matchLabels` | `map<string, string>` | yes |  |  |
-| `spec.worker.scheduling.podAntiAffinity.required[].topologyKey` | `string` | yes |  |  |
-| `spec.worker.scheduling.podAntiAffinity.required[].namespaces` | `[]string` |  |  |  |
-| `spec.worker.scheduling.podAntiAffinity.preferred` | `[]WorkloadWeightedPodAffinityTerm` |  |  |  |
-| `spec.worker.scheduling.podAntiAffinity.preferred[].weight` | `int32` |  |  |  |
-| `spec.worker.scheduling.podAntiAffinity.preferred[].term` | `WorkloadPodAffinityTerm` | yes |  |  |
-| `spec.worker.scheduling.podAntiAffinity.preferred[].term.matchLabels` | `map<string, string>` | yes |  |  |
-| `spec.worker.scheduling.podAntiAffinity.preferred[].term.topologyKey` | `string` | yes |  |  |
-| `spec.worker.scheduling.podAntiAffinity.preferred[].term.namespaces` | `[]string` |  |  |  |
-| `spec.worker.scheduling.topologySpreadConstraints` | `[]WorkloadTopologySpreadConstraint` |  |  |  |
-| `spec.worker.scheduling.topologySpreadConstraints[].maxSkew` | `int32` |  |  |  |
-| `spec.worker.scheduling.topologySpreadConstraints[].topologyKey` | `string` | yes |  |  |
-| `spec.worker.scheduling.topologySpreadConstraints[].whenUnsatisfiable` | `string` | yes |  |  |
-| `spec.worker.scheduling.topologySpreadConstraints[].matchLabels` | `map<string, string>` |  |  |  |
+| `spec.worker.scheduling.tolerations` | [`[]KubernetesCoreV1ApiToleration`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiToleration.md) |  |  |  |
+| `spec.worker.scheduling.affinity` | [`KubernetesCoreV1ApiAffinity`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiAffinity.md) |  |  |  |
+| `spec.worker.scheduling.topologySpreadConstraints` | [`[]KubernetesCoreV1ApiTopologySpreadConstraint`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiTopologySpreadConstraint.md) |  |  |  |
 | `spec.worker.scheduling.priorityClassName` | `string` |  |  |  |
 | `spec.worker.workload` | `KubernetesLangfuseWorkloadShape` |  |  |  |
 | `spec.worker.workload.podAnnotations` | `map<string, string>` |  |  |  |
@@ -886,108 +774,20 @@ spec:
 | `spec.worker.workload.strategy.maxSurge` | `string` |  |  |  |
 | `spec.worker.workload.strategy.maxUnavailable` | `string` |  |  |  |
 | `spec.worker.workload.revisionHistoryLimit` | `int32` |  |  |  |
-| `spec.worker.workload.hostAliases` | `[]WorkloadHostAlias` |  |  |  |
-| `spec.worker.workload.hostAliases[].ip` | `string` | yes |  |  |
-| `spec.worker.workload.hostAliases[].hostnames` | `[]string` | yes |  |  |
+| `spec.worker.workload.hostAliases` | [`[]KubernetesCoreV1ApiHostAlias`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiHostAlias.md) |  |  |  |
 | `spec.worker.extraEnv` | `map<string, string>` (no secrets: use `extraEnvFromSecret`) |  |  |  |
-| `spec.worker.extraEnvFromSecret` | `map<string, KubernetesSecretKey>` |  |  |  |
-| `spec.worker.extraEnvFromSecret.*.name` | `string` |  |  |  |
-| `spec.worker.extraEnvFromSecret.*.key` | `string` |  |  |  |
+| `spec.worker.extraEnvFromSecret` | [`map<string, KubernetesSecretKey>`](../../../_docs/types/dev.planton.kubernetes.KubernetesSecretKey.md) |  |  |  |
 | `spec.serviceAccount` | `KubernetesLangfuseServiceAccount` |  |  |  |
 | `spec.serviceAccount.existingName` | `string` |  |  |  |
 | `spec.serviceAccount.annotations` | `map<string, string>` |  |  |  |
-| `spec.serviceAccount.workloadIdentity` | `KubernetesWorkloadIdentity` |  |  |  |
-| `spec.serviceAccount.workloadIdentity.gke` | `KubernetesWorkloadIdentityGke` |  |  |  |
-| `spec.serviceAccount.workloadIdentity.gke.serviceAccountEmail` | `string \| valueFrom` | yes |  | GcpServiceAccount (`status.outputs.email`) |
-| `spec.serviceAccount.workloadIdentity.eks` | `KubernetesWorkloadIdentityEksIrsa` |  |  |  |
-| `spec.serviceAccount.workloadIdentity.eks.roleArn` | `string \| valueFrom` | yes |  | AwsIamRole (`status.outputs.role_arn`) |
-| `spec.serviceAccount.workloadIdentity.aks` | `KubernetesWorkloadIdentityAks` |  |  |  |
-| `spec.serviceAccount.workloadIdentity.aks.clientId` | `string \| valueFrom` | yes |  | AzureUserAssignedIdentity (`status.outputs.client_id`) |
-| `spec.serviceAccount.workloadIdentity.aks.tenantId` | `string` |  |  |  |
+| `spec.serviceAccount.workloadIdentity` | [`KubernetesWorkloadIdentity`](../../../_docs/types/dev.planton.kubernetes.KubernetesWorkloadIdentity.md) |  |  |  |
 | `spec.serviceAccount.automountToken` | `bool` |  | `true` |  |
-| `spec.podSecurityContext` | `WorkloadPodSecurityContext` |  |  |  |
-| `spec.podSecurityContext.runAsUser` | `int64` |  |  |  |
-| `spec.podSecurityContext.runAsGroup` | `int64` |  |  |  |
-| `spec.podSecurityContext.runAsNonRoot` | `bool` |  |  |  |
-| `spec.podSecurityContext.fsGroup` | `int64` |  |  |  |
-| `spec.podSecurityContext.fsGroupChangePolicy` | `string` |  |  |  |
-| `spec.podSecurityContext.supplementalGroups` | `[]int64` |  |  |  |
-| `spec.podSecurityContext.sysctls` | `[]WorkloadSysctl` |  |  |  |
-| `spec.podSecurityContext.sysctls[].name` | `string` | yes |  |  |
-| `spec.podSecurityContext.sysctls[].value` | `string` | yes |  |  |
-| `spec.podSecurityContext.seccompProfile` | `WorkloadSeccompProfile` |  |  |  |
-| `spec.podSecurityContext.seccompProfile.type` | `string` | yes |  |  |
-| `spec.podSecurityContext.seccompProfile.localhostProfile` | `string` |  |  |  |
-| `spec.containerSecurityContext` | `WorkloadContainerSecurityContext` |  |  |  |
-| `spec.containerSecurityContext.privileged` | `bool` |  |  |  |
-| `spec.containerSecurityContext.runAsUser` | `int64` |  |  |  |
-| `spec.containerSecurityContext.runAsGroup` | `int64` |  |  |  |
-| `spec.containerSecurityContext.runAsNonRoot` | `bool` |  |  |  |
-| `spec.containerSecurityContext.readOnlyRootFilesystem` | `bool` |  |  |  |
-| `spec.containerSecurityContext.allowPrivilegeEscalation` | `bool` |  |  |  |
-| `spec.containerSecurityContext.capabilities` | `WorkloadCapabilities` |  |  |  |
-| `spec.containerSecurityContext.capabilities.add` | `[]string` |  |  |  |
-| `spec.containerSecurityContext.capabilities.drop` | `[]string` |  |  |  |
-| `spec.containerSecurityContext.seccompProfile` | `WorkloadSeccompProfile` |  |  |  |
-| `spec.containerSecurityContext.seccompProfile.type` | `string` | yes |  |  |
-| `spec.containerSecurityContext.seccompProfile.localhostProfile` | `string` |  |  |  |
-| `spec.dnsConfig` | `WorkloadPodDnsConfig` |  |  |  |
-| `spec.dnsConfig.nameservers` | `[]string` |  |  |  |
-| `spec.dnsConfig.searches` | `[]string` |  |  |  |
-| `spec.dnsConfig.options` | `[]WorkloadPodDnsConfigOption` |  |  |  |
-| `spec.dnsConfig.options[].name` | `string` | yes |  |  |
-| `spec.dnsConfig.options[].value` | `string` |  |  |  |
-| `spec.extraVolumes` | `[]VolumeMount` |  |  |  |
-| `spec.extraVolumes[].name` | `string` | yes |  |  |
-| `spec.extraVolumes[].mountPath` | `string` | yes |  |  |
-| `spec.extraVolumes[].readOnly` | `bool` |  |  |  |
-| `spec.extraVolumes[].subPath` | `string` |  |  |  |
-| `spec.extraVolumes[].configMap` | `ConfigMapVolumeSource` |  |  |  |
-| `spec.extraVolumes[].configMap.name` | `string` | yes |  |  |
-| `spec.extraVolumes[].configMap.key` | `string` |  |  |  |
-| `spec.extraVolumes[].configMap.path` | `string` |  |  |  |
-| `spec.extraVolumes[].configMap.defaultMode` | `int32` |  |  |  |
-| `spec.extraVolumes[].secret` | `SecretVolumeSource` |  |  |  |
-| `spec.extraVolumes[].secret.name` | `string` | yes |  |  |
-| `spec.extraVolumes[].secret.key` | `string` |  |  |  |
-| `spec.extraVolumes[].secret.path` | `string` |  |  |  |
-| `spec.extraVolumes[].secret.defaultMode` | `int32` |  |  |  |
-| `spec.extraVolumes[].hostPath` | `HostPathVolumeSource` |  |  |  |
-| `spec.extraVolumes[].hostPath.path` | `string` | yes |  |  |
-| `spec.extraVolumes[].hostPath.type` | `string` |  |  |  |
-| `spec.extraVolumes[].emptyDir` | `EmptyDirVolumeSource` |  |  |  |
-| `spec.extraVolumes[].emptyDir.medium` | `string` |  |  |  |
-| `spec.extraVolumes[].emptyDir.sizeLimit` | `string` |  |  |  |
-| `spec.extraVolumes[].pvc` | `PvcVolumeSource` |  |  |  |
-| `spec.extraVolumes[].pvc.claimName` | `string` | yes |  |  |
-| `spec.extraVolumes[].pvc.readOnly` | `bool` |  |  |  |
-| `spec.extraVolumes[].serviceAccountToken` | `ServiceAccountTokenVolumeSource` |  |  |  |
-| `spec.extraVolumes[].serviceAccountToken.audience` | `string` | yes |  |  |
-| `spec.extraVolumes[].serviceAccountToken.expirationSeconds` | `int64` |  |  |  |
-| `spec.extraVolumes[].serviceAccountToken.path` | `string` |  |  |  |
-| `spec.extraVolumes[].clusterTrustBundle` | `ClusterTrustBundleVolumeSource` |  |  |  |
-| `spec.extraVolumes[].clusterTrustBundle.name` | `string \| valueFrom` |  |  | KubernetesAgentSubstrate (`status.outputs.api_trust_bundle_name`) |
-| `spec.extraVolumes[].clusterTrustBundle.signerName` | `string` |  |  |  |
-| `spec.extraVolumes[].clusterTrustBundle.labelSelector` | `KubernetesCoreV1ApiLabelSelector` |  |  |  |
-| `spec.extraVolumes[].clusterTrustBundle.labelSelector.matchLabels` | `map<string, string>` |  |  |  |
-| `spec.extraVolumes[].clusterTrustBundle.labelSelector.matchExpressions` | `[]KubernetesCoreV1ApiLabelSelectorRequirement` |  |  |  |
-| `spec.extraVolumes[].clusterTrustBundle.labelSelector.matchExpressions[].key` | `string` | yes |  |  |
-| `spec.extraVolumes[].clusterTrustBundle.labelSelector.matchExpressions[].operator` | `string` | yes |  |  |
-| `spec.extraVolumes[].clusterTrustBundle.labelSelector.matchExpressions[].values` | `[]string` |  |  |  |
-| `spec.extraVolumes[].clusterTrustBundle.optional` | `bool` |  |  |  |
-| `spec.extraVolumes[].clusterTrustBundle.path` | `string` |  |  |  |
-| `spec.extraVolumes[].podCertificate` | `PodCertificateVolumeSource` |  |  |  |
-| `spec.extraVolumes[].podCertificate.signerName` | `string` | yes |  |  |
-| `spec.extraVolumes[].podCertificate.keyType` | `string` |  |  |  |
-| `spec.extraVolumes[].podCertificate.maxExpirationSeconds` | `int32` |  |  |  |
-| `spec.extraVolumes[].podCertificate.credentialBundlePath` | `string` |  |  |  |
-| `spec.extraVolumes[].podCertificate.keyPath` | `string` |  |  |  |
-| `spec.extraVolumes[].podCertificate.certificateChainPath` | `string` |  |  |  |
-| `spec.extraVolumes[].podCertificate.userAnnotations` | `map<string, string>` |  |  |  |
+| `spec.podSecurityContext` | [`KubernetesCoreV1ApiPodSecurityContext`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiPodSecurityContext.md) |  |  |  |
+| `spec.containerSecurityContext` | [`KubernetesCoreV1ApiSecurityContext`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiSecurityContext.md) |  |  |  |
+| `spec.dnsConfig` | [`KubernetesCoreV1ApiPodDNSConfig`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiPodDNSConfig.md) |  |  |  |
+| `spec.extraVolumes` | [`[]VolumeMount`](../../../_docs/types/dev.planton.kubernetes.VolumeMount.md) |  |  |  |
 | `spec.extraEnv` | `map<string, string>` (no secrets: use `extraEnvFromSecret`) |  |  |  |
-| `spec.extraEnvFromSecret` | `map<string, KubernetesSecretKey>` |  |  |  |
-| `spec.extraEnvFromSecret.*.name` | `string` |  |  |  |
-| `spec.extraEnvFromSecret.*.key` | `string` |  |  |  |
+| `spec.extraEnvFromSecret` | [`map<string, KubernetesSecretKey>`](../../../_docs/types/dev.planton.kubernetes.KubernetesSecretKey.md) |  |  |  |
 | `spec.helmValues` | `string` |  |  |  |
 
 ## Field Details
@@ -1002,7 +802,7 @@ references by name must live in this namespace.
 
 - references: KubernetesNamespace (`spec.name`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: KubernetesNamespace, name: <that resource's name>, fieldPath: spec.name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: KubernetesNamespace, name: <that resource's name>, fieldPath: spec.name}}
 
 ### spec.createNamespace
 
@@ -1058,7 +858,7 @@ Azure Database for PostgreSQL).
 
 - references: KubernetesPostgres (`status.outputs.rw_service`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: KubernetesPostgres, name: <that resource's name>, fieldPath: status.outputs.rw_service}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: KubernetesPostgres, name: <that resource's name>, fieldPath: status.outputs.rw_service}}
 
 ### spec.postgres.port
 
@@ -1106,7 +906,7 @@ application credential Secret (`<name>-app`).
 
 - references: KubernetesPostgres (`status.outputs.password_secret.name`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: KubernetesPostgres, name: <that resource's name>, fieldPath: status.outputs.password_secret.name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: KubernetesPostgres, name: <that resource's name>, fieldPath: status.outputs.password_secret.name}}
 
 ### spec.postgres.passwordSecret.secretKey
 
@@ -1171,7 +971,7 @@ literal host name (no scheme - `secure` selects TLS).
 - references: KubernetesClickHouse (`status.outputs.service_name`)
 - rule: clickhouse.host is a bare host name; set secure: true for TLS instead of an https:// prefix.
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: KubernetesClickHouse, name: <that resource's name>, fieldPath: status.outputs.service_name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: KubernetesClickHouse, name: <that resource's name>, fieldPath: status.outputs.service_name}}
 
 ### spec.clickhouse.httpPort
 
@@ -1235,7 +1035,7 @@ resource's auth Secret (`<name>-clickhouse-auth`, one key per user).
 
 - references: KubernetesClickHouse (`status.outputs.auth_secret_name`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: KubernetesClickHouse, name: <that resource's name>, fieldPath: status.outputs.auth_secret_name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: KubernetesClickHouse, name: <that resource's name>, fieldPath: status.outputs.auth_secret_name}}
 
 ### spec.clickhouse.passwordSecret.secretKey
 
@@ -1273,7 +1073,7 @@ KubernetesClickHouse resource's logical cluster name; empty =
 "default". Langfuse renders its migrations for any name.
 
 - references: KubernetesClickHouse (`status.outputs.cluster_name`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: KubernetesClickHouse, name: <that resource's name>, fieldPath: status.outputs.cluster_name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: KubernetesClickHouse, name: <that resource's name>, fieldPath: status.outputs.cluster_name}}
 
 ### spec.clickhouse.readOnlyUrl
 
@@ -1354,7 +1154,7 @@ any reachable Redis-protocol host works as a literal.
 
 - references: KubernetesValkey (`status.outputs.service`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: KubernetesValkey, name: <that resource's name>, fieldPath: status.outputs.service}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: KubernetesValkey, name: <that resource's name>, fieldPath: status.outputs.service}}
 
 ### spec.redis.standalone.port
 
@@ -1429,22 +1229,12 @@ Username the Sentinels require, when they authenticate.
 
 ### spec.redis.sentinel.passwordSecret
 
-`KubernetesSecretKey`
+[`KubernetesSecretKey`](../../../_docs/types/dev.planton.kubernetes.KubernetesSecretKey.md)
 
 The Secret holding the Sentinels' password, in Langfuse's namespace.
 Unset = auth-less Sentinels.
 
-### spec.redis.sentinel.passwordSecret.name
-
-`string`
-
-The name of the Kubernetes Secret.
-
-### spec.redis.sentinel.passwordSecret.key
-
-`string`
-
-The key within the Kubernetes Secret.
+Its fields are described once, on the [KubernetesSecretKey](../../../_docs/types/dev.planton.kubernetes.KubernetesSecretKey.md) page.
 
 ### spec.redis.sentinel.tlsEnabled
 
@@ -1461,7 +1251,7 @@ ACL username, when the store uses named users. Defaults compose a
 KubernetesValkey resource's ACL user. Empty = password-only AUTH.
 
 - references: KubernetesValkey (`status.outputs.username`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: KubernetesValkey, name: <that resource's name>, fieldPath: status.outputs.username}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: KubernetesValkey, name: <that resource's name>, fieldPath: status.outputs.username}}
 
 ### spec.redis.passwordSecret
 
@@ -1479,7 +1269,7 @@ auth Secret.
 
 - references: KubernetesValkey (`status.outputs.password_secret.name`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: KubernetesValkey, name: <that resource's name>, fieldPath: status.outputs.password_secret.name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: KubernetesValkey, name: <that resource's name>, fieldPath: status.outputs.password_secret.name}}
 
 ### spec.redis.passwordSecret.secretKey
 
@@ -1491,7 +1281,7 @@ user's name).
 
 - references: KubernetesValkey (`status.outputs.password_secret.key`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: KubernetesValkey, name: <that resource's name>, fieldPath: status.outputs.password_secret.key}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: KubernetesValkey, name: <that resource's name>, fieldPath: status.outputs.password_secret.key}}
 
 ### spec.redis.tls
 
@@ -1549,7 +1339,7 @@ naturally.
 
 - references: KubernetesCertificate (`status.outputs.secret_name`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: KubernetesCertificate, name: <that resource's name>, fieldPath: status.outputs.secret_name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: KubernetesCertificate, name: <that resource's name>, fieldPath: status.outputs.secret_name}}
 
 ### spec.redis.tls.clientCertificate.key
 
@@ -1573,7 +1363,7 @@ naturally.
 
 - references: KubernetesCertificate (`status.outputs.secret_name`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: KubernetesCertificate, name: <that resource's name>, fieldPath: status.outputs.secret_name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: KubernetesCertificate, name: <that resource's name>, fieldPath: status.outputs.secret_name}}
 
 ### spec.redis.tls.clientKey.key
 
@@ -1683,7 +1473,7 @@ compose a KubernetesSeaweedFs resource's S3 endpoint.
 
 - references: KubernetesSeaweedFs (`status.outputs.s3_endpoint`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: KubernetesSeaweedFs, name: <that resource's name>, fieldPath: status.outputs.s3_endpoint}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: KubernetesSeaweedFs, name: <that resource's name>, fieldPath: status.outputs.s3_endpoint}}
 
 ### spec.blobStorage.target.s3Compatible.bucket
 
@@ -1727,7 +1517,7 @@ Name of the Secret.
 
 - references: KubernetesSeaweedFs (`status.outputs.s3_credentials_secret_name`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: KubernetesSeaweedFs, name: <that resource's name>, fieldPath: status.outputs.s3_credentials_secret_name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: KubernetesSeaweedFs, name: <that resource's name>, fieldPath: status.outputs.s3_credentials_secret_name}}
 
 ### spec.blobStorage.target.s3Compatible.credentialsSecret.accessKeyIdKey
 
@@ -1781,7 +1571,7 @@ Bucket name. Defaults compose an AwsS3Bucket resource.
 
 - references: AwsS3Bucket (`status.outputs.bucket_id`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsS3Bucket, name: <that resource's name>, fieldPath: status.outputs.bucket_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsS3Bucket, name: <that resource's name>, fieldPath: status.outputs.bucket_id}}
 
 ### spec.blobStorage.target.s3.region
 
@@ -1792,7 +1582,7 @@ region.
 
 - references: AwsS3Bucket (`status.outputs.region`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsS3Bucket, name: <that resource's name>, fieldPath: status.outputs.region}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsS3Bucket, name: <that resource's name>, fieldPath: status.outputs.region}}
 
 ### spec.blobStorage.target.s3.endpoint
 
@@ -1841,7 +1631,7 @@ endpoint.
 
 - references: CloudflareR2Bucket (`status.outputs.s3_endpoint`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: CloudflareR2Bucket, name: <that resource's name>, fieldPath: status.outputs.s3_endpoint}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: CloudflareR2Bucket, name: <that resource's name>, fieldPath: status.outputs.s3_endpoint}}
 
 ### spec.blobStorage.target.r2.bucket
 
@@ -1851,7 +1641,7 @@ Bucket name. Defaults compose a CloudflareR2Bucket resource.
 
 - references: CloudflareR2Bucket (`status.outputs.bucket_name`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: CloudflareR2Bucket, name: <that resource's name>, fieldPath: status.outputs.bucket_name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: CloudflareR2Bucket, name: <that resource's name>, fieldPath: status.outputs.bucket_name}}
 
 ### spec.blobStorage.target.r2.credentials
 
@@ -1872,7 +1662,7 @@ reference for a token minted in the dashboard.
 
 - references: CloudflareAccountApiToken (`status.outputs.r2_access_key_id`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: CloudflareAccountApiToken, name: <that resource's name>, fieldPath: status.outputs.r2_access_key_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: CloudflareAccountApiToken, name: <that resource's name>, fieldPath: status.outputs.r2_access_key_id}}
 
 ### spec.blobStorage.target.r2.credentials.secretAccessKey
 
@@ -1883,7 +1673,7 @@ Reference-only.
 
 - references: CloudflareAccountApiToken (`status.outputs.r2_secret_access_key`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: CloudflareAccountApiToken, name: <that resource's name>, fieldPath: status.outputs.r2_secret_access_key}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: CloudflareAccountApiToken, name: <that resource's name>, fieldPath: status.outputs.r2_secret_access_key}}
 
 ### spec.blobStorage.target.gcs
 
@@ -1901,7 +1691,7 @@ Bucket name. Defaults compose a GcpGcsBucket resource.
 
 - references: GcpGcsBucket (`status.outputs.bucket_name`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpGcsBucket, name: <that resource's name>, fieldPath: status.outputs.bucket_name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpGcsBucket, name: <that resource's name>, fieldPath: status.outputs.bucket_name}}
 
 ### spec.blobStorage.target.gcs.credentialsJson
 
@@ -1930,7 +1720,7 @@ never placement.
 
 - references: AzureStorageAccount (`status.outputs.storage_account_name`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureStorageAccount, name: <that resource's name>, fieldPath: status.outputs.storage_account_name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureStorageAccount, name: <that resource's name>, fieldPath: status.outputs.storage_account_name}}
 
 ### spec.blobStorage.target.azureBlob.container
 
@@ -1940,7 +1730,7 @@ Container name. Defaults compose an AzureStorageContainer resource.
 
 - references: AzureStorageContainer (`status.outputs.container_name`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureStorageContainer, name: <that resource's name>, fieldPath: status.outputs.container_name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureStorageContainer, name: <that resource's name>, fieldPath: status.outputs.container_name}}
 
 ### spec.blobStorage.target.azureBlob.accountKey
 
@@ -1961,7 +1751,7 @@ containment_exempt: an address Langfuse calls - access, never
 placement.
 
 - references: AzureStorageAccount (`status.outputs.primary_blob_endpoint`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureStorageAccount, name: <that resource's name>, fieldPath: status.outputs.primary_blob_endpoint}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureStorageAccount, name: <that resource's name>, fieldPath: status.outputs.primary_blob_endpoint}}
 
 ### spec.blobStorage.eventUpload
 
@@ -2010,7 +1800,7 @@ KMS key for `aws_kms`. Defaults compose an AwsKmsKey resource's ARN;
 empty = the bucket's default AWS-managed key.
 
 - references: AwsKmsKey (`status.outputs.key_arn`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsKmsKey, name: <that resource's name>, fieldPath: status.outputs.key_arn}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsKmsKey, name: <that resource's name>, fieldPath: status.outputs.key_arn}}
 
 ### spec.blobStorage.mediaUpload
 
@@ -2042,7 +1832,7 @@ compose a KubernetesSeaweedFs resource's S3 endpoint.
 
 - references: KubernetesSeaweedFs (`status.outputs.s3_endpoint`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: KubernetesSeaweedFs, name: <that resource's name>, fieldPath: status.outputs.s3_endpoint}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: KubernetesSeaweedFs, name: <that resource's name>, fieldPath: status.outputs.s3_endpoint}}
 
 ### spec.blobStorage.mediaUpload.target.s3Compatible.bucket
 
@@ -2086,7 +1876,7 @@ Name of the Secret.
 
 - references: KubernetesSeaweedFs (`status.outputs.s3_credentials_secret_name`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: KubernetesSeaweedFs, name: <that resource's name>, fieldPath: status.outputs.s3_credentials_secret_name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: KubernetesSeaweedFs, name: <that resource's name>, fieldPath: status.outputs.s3_credentials_secret_name}}
 
 ### spec.blobStorage.mediaUpload.target.s3Compatible.credentialsSecret.accessKeyIdKey
 
@@ -2140,7 +1930,7 @@ Bucket name. Defaults compose an AwsS3Bucket resource.
 
 - references: AwsS3Bucket (`status.outputs.bucket_id`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsS3Bucket, name: <that resource's name>, fieldPath: status.outputs.bucket_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsS3Bucket, name: <that resource's name>, fieldPath: status.outputs.bucket_id}}
 
 ### spec.blobStorage.mediaUpload.target.s3.region
 
@@ -2151,7 +1941,7 @@ region.
 
 - references: AwsS3Bucket (`status.outputs.region`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsS3Bucket, name: <that resource's name>, fieldPath: status.outputs.region}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsS3Bucket, name: <that resource's name>, fieldPath: status.outputs.region}}
 
 ### spec.blobStorage.mediaUpload.target.s3.endpoint
 
@@ -2200,7 +1990,7 @@ endpoint.
 
 - references: CloudflareR2Bucket (`status.outputs.s3_endpoint`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: CloudflareR2Bucket, name: <that resource's name>, fieldPath: status.outputs.s3_endpoint}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: CloudflareR2Bucket, name: <that resource's name>, fieldPath: status.outputs.s3_endpoint}}
 
 ### spec.blobStorage.mediaUpload.target.r2.bucket
 
@@ -2210,7 +2000,7 @@ Bucket name. Defaults compose a CloudflareR2Bucket resource.
 
 - references: CloudflareR2Bucket (`status.outputs.bucket_name`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: CloudflareR2Bucket, name: <that resource's name>, fieldPath: status.outputs.bucket_name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: CloudflareR2Bucket, name: <that resource's name>, fieldPath: status.outputs.bucket_name}}
 
 ### spec.blobStorage.mediaUpload.target.r2.credentials
 
@@ -2231,7 +2021,7 @@ reference for a token minted in the dashboard.
 
 - references: CloudflareAccountApiToken (`status.outputs.r2_access_key_id`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: CloudflareAccountApiToken, name: <that resource's name>, fieldPath: status.outputs.r2_access_key_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: CloudflareAccountApiToken, name: <that resource's name>, fieldPath: status.outputs.r2_access_key_id}}
 
 ### spec.blobStorage.mediaUpload.target.r2.credentials.secretAccessKey
 
@@ -2242,7 +2032,7 @@ Reference-only.
 
 - references: CloudflareAccountApiToken (`status.outputs.r2_secret_access_key`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: CloudflareAccountApiToken, name: <that resource's name>, fieldPath: status.outputs.r2_secret_access_key}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: CloudflareAccountApiToken, name: <that resource's name>, fieldPath: status.outputs.r2_secret_access_key}}
 
 ### spec.blobStorage.mediaUpload.target.gcs
 
@@ -2260,7 +2050,7 @@ Bucket name. Defaults compose a GcpGcsBucket resource.
 
 - references: GcpGcsBucket (`status.outputs.bucket_name`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpGcsBucket, name: <that resource's name>, fieldPath: status.outputs.bucket_name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpGcsBucket, name: <that resource's name>, fieldPath: status.outputs.bucket_name}}
 
 ### spec.blobStorage.mediaUpload.target.gcs.credentialsJson
 
@@ -2289,7 +2079,7 @@ never placement.
 
 - references: AzureStorageAccount (`status.outputs.storage_account_name`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureStorageAccount, name: <that resource's name>, fieldPath: status.outputs.storage_account_name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureStorageAccount, name: <that resource's name>, fieldPath: status.outputs.storage_account_name}}
 
 ### spec.blobStorage.mediaUpload.target.azureBlob.container
 
@@ -2299,7 +2089,7 @@ Container name. Defaults compose an AzureStorageContainer resource.
 
 - references: AzureStorageContainer (`status.outputs.container_name`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureStorageContainer, name: <that resource's name>, fieldPath: status.outputs.container_name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureStorageContainer, name: <that resource's name>, fieldPath: status.outputs.container_name}}
 
 ### spec.blobStorage.mediaUpload.target.azureBlob.accountKey
 
@@ -2320,7 +2110,7 @@ containment_exempt: an address Langfuse calls - access, never
 placement.
 
 - references: AzureStorageAccount (`status.outputs.primary_blob_endpoint`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureStorageAccount, name: <that resource's name>, fieldPath: status.outputs.primary_blob_endpoint}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureStorageAccount, name: <that resource's name>, fieldPath: status.outputs.primary_blob_endpoint}}
 
 ### spec.blobStorage.mediaUpload.prefix
 
@@ -2392,7 +2182,7 @@ KMS key for `aws_kms`. Defaults compose an AwsKmsKey resource's ARN;
 empty = the bucket's default AWS-managed key.
 
 - references: AwsKmsKey (`status.outputs.key_arn`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsKmsKey, name: <that resource's name>, fieldPath: status.outputs.key_arn}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsKmsKey, name: <that resource's name>, fieldPath: status.outputs.key_arn}}
 
 ### spec.blobStorage.batchExport
 
@@ -2432,7 +2222,7 @@ compose a KubernetesSeaweedFs resource's S3 endpoint.
 
 - references: KubernetesSeaweedFs (`status.outputs.s3_endpoint`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: KubernetesSeaweedFs, name: <that resource's name>, fieldPath: status.outputs.s3_endpoint}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: KubernetesSeaweedFs, name: <that resource's name>, fieldPath: status.outputs.s3_endpoint}}
 
 ### spec.blobStorage.batchExport.target.s3Compatible.bucket
 
@@ -2476,7 +2266,7 @@ Name of the Secret.
 
 - references: KubernetesSeaweedFs (`status.outputs.s3_credentials_secret_name`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: KubernetesSeaweedFs, name: <that resource's name>, fieldPath: status.outputs.s3_credentials_secret_name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: KubernetesSeaweedFs, name: <that resource's name>, fieldPath: status.outputs.s3_credentials_secret_name}}
 
 ### spec.blobStorage.batchExport.target.s3Compatible.credentialsSecret.accessKeyIdKey
 
@@ -2530,7 +2320,7 @@ Bucket name. Defaults compose an AwsS3Bucket resource.
 
 - references: AwsS3Bucket (`status.outputs.bucket_id`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsS3Bucket, name: <that resource's name>, fieldPath: status.outputs.bucket_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsS3Bucket, name: <that resource's name>, fieldPath: status.outputs.bucket_id}}
 
 ### spec.blobStorage.batchExport.target.s3.region
 
@@ -2541,7 +2331,7 @@ region.
 
 - references: AwsS3Bucket (`status.outputs.region`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsS3Bucket, name: <that resource's name>, fieldPath: status.outputs.region}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsS3Bucket, name: <that resource's name>, fieldPath: status.outputs.region}}
 
 ### spec.blobStorage.batchExport.target.s3.endpoint
 
@@ -2590,7 +2380,7 @@ endpoint.
 
 - references: CloudflareR2Bucket (`status.outputs.s3_endpoint`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: CloudflareR2Bucket, name: <that resource's name>, fieldPath: status.outputs.s3_endpoint}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: CloudflareR2Bucket, name: <that resource's name>, fieldPath: status.outputs.s3_endpoint}}
 
 ### spec.blobStorage.batchExport.target.r2.bucket
 
@@ -2600,7 +2390,7 @@ Bucket name. Defaults compose a CloudflareR2Bucket resource.
 
 - references: CloudflareR2Bucket (`status.outputs.bucket_name`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: CloudflareR2Bucket, name: <that resource's name>, fieldPath: status.outputs.bucket_name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: CloudflareR2Bucket, name: <that resource's name>, fieldPath: status.outputs.bucket_name}}
 
 ### spec.blobStorage.batchExport.target.r2.credentials
 
@@ -2621,7 +2411,7 @@ reference for a token minted in the dashboard.
 
 - references: CloudflareAccountApiToken (`status.outputs.r2_access_key_id`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: CloudflareAccountApiToken, name: <that resource's name>, fieldPath: status.outputs.r2_access_key_id}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: CloudflareAccountApiToken, name: <that resource's name>, fieldPath: status.outputs.r2_access_key_id}}
 
 ### spec.blobStorage.batchExport.target.r2.credentials.secretAccessKey
 
@@ -2632,7 +2422,7 @@ Reference-only.
 
 - references: CloudflareAccountApiToken (`status.outputs.r2_secret_access_key`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: CloudflareAccountApiToken, name: <that resource's name>, fieldPath: status.outputs.r2_secret_access_key}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: CloudflareAccountApiToken, name: <that resource's name>, fieldPath: status.outputs.r2_secret_access_key}}
 
 ### spec.blobStorage.batchExport.target.gcs
 
@@ -2650,7 +2440,7 @@ Bucket name. Defaults compose a GcpGcsBucket resource.
 
 - references: GcpGcsBucket (`status.outputs.bucket_name`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpGcsBucket, name: <that resource's name>, fieldPath: status.outputs.bucket_name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpGcsBucket, name: <that resource's name>, fieldPath: status.outputs.bucket_name}}
 
 ### spec.blobStorage.batchExport.target.gcs.credentialsJson
 
@@ -2679,7 +2469,7 @@ never placement.
 
 - references: AzureStorageAccount (`status.outputs.storage_account_name`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureStorageAccount, name: <that resource's name>, fieldPath: status.outputs.storage_account_name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureStorageAccount, name: <that resource's name>, fieldPath: status.outputs.storage_account_name}}
 
 ### spec.blobStorage.batchExport.target.azureBlob.container
 
@@ -2689,7 +2479,7 @@ Container name. Defaults compose an AzureStorageContainer resource.
 
 - references: AzureStorageContainer (`status.outputs.container_name`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureStorageContainer, name: <that resource's name>, fieldPath: status.outputs.container_name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureStorageContainer, name: <that resource's name>, fieldPath: status.outputs.container_name}}
 
 ### spec.blobStorage.batchExport.target.azureBlob.accountKey
 
@@ -2710,7 +2500,7 @@ containment_exempt: an address Langfuse calls - access, never
 placement.
 
 - references: AzureStorageAccount (`status.outputs.primary_blob_endpoint`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureStorageAccount, name: <that resource's name>, fieldPath: status.outputs.primary_blob_endpoint}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureStorageAccount, name: <that resource's name>, fieldPath: status.outputs.primary_blob_endpoint}}
 
 ### spec.blobStorage.batchExport.prefix
 
@@ -2791,7 +2581,7 @@ KMS key for `aws_kms`. Defaults compose an AwsKmsKey resource's ARN;
 empty = the bucket's default AWS-managed key.
 
 - references: AwsKmsKey (`status.outputs.key_arn`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsKmsKey, name: <that resource's name>, fieldPath: status.outputs.key_arn}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsKmsKey, name: <that resource's name>, fieldPath: status.outputs.key_arn}}
 
 ### spec.blobStorage.concurrentReads
 
@@ -5099,7 +4889,7 @@ Execution role ARN. Defaults compose an AwsIamRole resource.
 
 - references: AwsIamRole (`status.outputs.role_arn`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsIamRole, name: <that resource's name>, fieldPath: status.outputs.role_arn}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsIamRole, name: <that resource's name>, fieldPath: status.outputs.role_arn}}
 
 ### spec.aiFeatures.assistant.sandbox.region
 
@@ -5473,7 +5263,7 @@ OTLP endpoint Langfuse sends its own traces to
 KubernetesOtelCollector's OTLP/HTTP endpoint. Empty = no export.
 
 - references: KubernetesOtelCollector (`status.outputs.otlp_http_endpoint`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: KubernetesOtelCollector, name: <that resource's name>, fieldPath: status.outputs.otlp_http_endpoint}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: KubernetesOtelCollector, name: <that resource's name>, fieldPath: status.outputs.otlp_http_endpoint}}
 
 ### spec.observability.traceSamplingRatio
 
@@ -5738,40 +5528,13 @@ owns the count.
 
 ### spec.web.resources
 
-`ContainerResources`
+[`KubernetesCoreV1ApiResourceRequirements`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md)
 
-CPU and memory. Langfuse recommends 2 CPU and 4 GiB per web pod for
-production; the defaults suit evaluation.
+Resources (cpu, memory, or any other resource Kubernetes takes).
+Langfuse recommends 2 CPU and 4 GiB per web pod for production; the
+defaults suit evaluation.
 
-### spec.web.resources.limits
-
-`CpuMemory`
-
-The resource limits for the container.
-Specify the maximum amount of CPU and memory that the container can use.
-
-### spec.web.resources.limits.cpu
-
-`string`
-
-### spec.web.resources.limits.memory
-
-`string`
-
-### spec.web.resources.requests
-
-`CpuMemory`
-
-The resource requests for the container.
-Specify the minimum amount of CPU and memory that the container is guaranteed.
-
-### spec.web.resources.requests.cpu
-
-`string`
-
-### spec.web.resources.requests.memory
-
-`string`
+Its fields are described once, on the [KubernetesCoreV1ApiResourceRequirements](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md) page.
 
 ### spec.web.autoscaling
 
@@ -5921,31 +5684,21 @@ Resources the VPA controls, e.g. "cpu", "memory". Empty = both.
 
 ### spec.web.autoscaling.vpa.maxAllowed
 
-`CpuMemory`
+`map<string, string>`
 
-Upper bounds for recommendations.
+Upper bounds for recommendations, by resource name ("cpu", "memory"),
+each a Kubernetes quantity: the VPA never recommends more.
 
-### spec.web.autoscaling.vpa.maxAllowed.cpu
-
-`string`
-
-### spec.web.autoscaling.vpa.maxAllowed.memory
-
-`string`
+- rule: {"map":{"values":{"string":{"pattern":"^(\\+|-)?(([0-9]+(\\.[0-9]*)?)|(\\.[0-9]+))(([KMGTPE]i)|[numkMGTPE]|([eE](\\+|-)?(([0-9]+(\\.[0-9]*)?)|(\\.[0-9]+))))?$"}}}}
 
 ### spec.web.autoscaling.vpa.minAllowed
 
-`CpuMemory`
+`map<string, string>`
 
-Lower bounds for recommendations.
+Lower bounds for recommendations, by resource name ("cpu", "memory"),
+each a Kubernetes quantity: the VPA never recommends less.
 
-### spec.web.autoscaling.vpa.minAllowed.cpu
-
-`string`
-
-### spec.web.autoscaling.vpa.minAllowed.memory
-
-`string`
+- rule: {"map":{"values":{"string":{"pattern":"^(\\+|-)?(([0-9]+(\\.[0-9]*)?)|(\\.[0-9]+))(([KMGTPE]i)|[numkMGTPE]|([eE](\\+|-)?(([0-9]+(\\.[0-9]*)?)|(\\.[0-9]+))))?$"}}}}
 
 ### spec.web.autoscaling.vpa.updateMode
 
@@ -6152,344 +5905,32 @@ Schedule onto nodes carrying these labels.
 
 ### spec.web.scheduling.tolerations
 
-`[]WorkloadToleration`
+[`[]KubernetesCoreV1ApiToleration`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiToleration.md)
 
 Tolerations for tainted nodes.
 
-### spec.web.scheduling.tolerations[].key
+Its fields are described once, on the [[]KubernetesCoreV1ApiToleration](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiToleration.md) page.
 
-`string`
+- rule: A toleration with operator Exists matches any value, so it takes no value
 
-Taint key to tolerate. Empty key with operator "Exists" tolerates every taint.
+### spec.web.scheduling.affinity
 
-### spec.web.scheduling.tolerations[].operator
+[`KubernetesCoreV1ApiAffinity`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiAffinity.md)
 
-`string`
+Affinity, as Kubernetes writes it: node affinity (hard requirements and
+weighted preferences), pod affinity toward pods already running
+elsewhere, and pod anti-affinity to spread replicas across nodes or
+zones.
 
-How key/value match: "Equal" (default — value must match too) or "Exists"
-(key presence alone matches).
-
-- rule: Toleration operator must be either "Equal" or "Exists"
-
-### spec.web.scheduling.tolerations[].value
-
-`string`
-
-Taint value to match when operator is "Equal".
-
-### spec.web.scheduling.tolerations[].effect
-
-`string`
-
-Which taint effect is tolerated: "NoSchedule", "PreferNoSchedule", or
-"NoExecute". Empty tolerates all effects for the key.
-
-- rule: Toleration effect must be one of "NoSchedule", "PreferNoSchedule", or "NoExecute"
-
-### spec.web.scheduling.tolerations[].tolerationSeconds
-
-`int64` · optional (explicit presence)
-
-For "NoExecute" taints only: how many seconds already-running pods stay bound
-after the taint appears. Unset means tolerate forever.
-
-### spec.web.scheduling.nodeAffinity
-
-`WorkloadNodeAffinity`
-
-Node affinity: hard requirements and weighted preferences.
-
-### spec.web.scheduling.nodeAffinity.required
-
-`[]WorkloadNodeSelectorTerm`
-
-Hard requirement. The outer list ORs its terms; expressions within one term AND.
-
-### spec.web.scheduling.nodeAffinity.required[].matchExpressions
-
-`[]WorkloadNodeSelectorRequirement` · required
-
-- rule: {"repeated":{"minItems":"1"}}
-- rule: In/NotIn require at least one value, Gt/Lt exactly one, Exists/DoesNotExist none
-
-### spec.web.scheduling.nodeAffinity.required[].matchExpressions[].key
-
-`string` · required
-
-Node label key, e.g. "topology.kubernetes.io/zone".
-
-- rule: {"required":true}
-
-### spec.web.scheduling.nodeAffinity.required[].matchExpressions[].operator
-
-`string` · required
-
-Operator: "In"/"NotIn" (value set), "Exists"/"DoesNotExist" (key presence), or
-"Gt"/"Lt" (single integer value, as strings — the Kubernetes API convention).
-
-- rule: Operator must be one of "In", "NotIn", "Exists", "DoesNotExist", "Gt", or "Lt"
-- rule: {"required":true}
-
-### spec.web.scheduling.nodeAffinity.required[].matchExpressions[].values
-
-`[]string`
-
-Values for the operator: required non-empty for In/NotIn, exactly one integer
-string for Gt/Lt, and must be empty for Exists/DoesNotExist.
-
-### spec.web.scheduling.nodeAffinity.preferred
-
-`[]WorkloadPreferredNodeSelectorTerm`
-
-Weighted soft preferences.
-
-### spec.web.scheduling.nodeAffinity.preferred[].weight
-
-`int32`
-
-Preference weight, 1–100. Higher weights dominate placement scoring.
-
-- rule: {"int32":{"lte":100,"gte":1}}
-
-### spec.web.scheduling.nodeAffinity.preferred[].term
-
-`WorkloadNodeSelectorTerm` · required
-
-- rule: {"required":true}
-
-### spec.web.scheduling.nodeAffinity.preferred[].term.matchExpressions
-
-`[]WorkloadNodeSelectorRequirement` · required
-
-- rule: {"repeated":{"minItems":"1"}}
-- rule: In/NotIn require at least one value, Gt/Lt exactly one, Exists/DoesNotExist none
-
-### spec.web.scheduling.nodeAffinity.preferred[].term.matchExpressions[].key
-
-`string` · required
-
-Node label key, e.g. "topology.kubernetes.io/zone".
-
-- rule: {"required":true}
-
-### spec.web.scheduling.nodeAffinity.preferred[].term.matchExpressions[].operator
-
-`string` · required
-
-Operator: "In"/"NotIn" (value set), "Exists"/"DoesNotExist" (key presence), or
-"Gt"/"Lt" (single integer value, as strings — the Kubernetes API convention).
-
-- rule: Operator must be one of "In", "NotIn", "Exists", "DoesNotExist", "Gt", or "Lt"
-- rule: {"required":true}
-
-### spec.web.scheduling.nodeAffinity.preferred[].term.matchExpressions[].values
-
-`[]string`
-
-Values for the operator: required non-empty for In/NotIn, exactly one integer
-string for Gt/Lt, and must be empty for Exists/DoesNotExist.
-
-### spec.web.scheduling.podAffinity
-
-`WorkloadPodAffinity`
-
-Pod affinity toward pods already running elsewhere.
-
-### spec.web.scheduling.podAffinity.required
-
-`[]WorkloadPodAffinityTerm`
-
-Hard rules — unschedulable until satisfied. Use sparingly; they can deadlock rollouts.
-
-### spec.web.scheduling.podAffinity.required[].matchLabels
-
-`map<string, string>` · required
-
-Labels of the pods to match against — for self-anti-affinity, the workload's own
-selector labels (exported as the `selector_labels` output).
-
-- rule: {"map":{"minPairs":"1"}}
-
-### spec.web.scheduling.podAffinity.required[].topologyKey
-
-`string` · required
-
-Node label defining the domain: "kubernetes.io/hostname" separates by node,
-"topology.kubernetes.io/zone" by zone.
-
-- rule: {"required":true}
-
-### spec.web.scheduling.podAffinity.required[].namespaces
-
-`[]string`
-
-Namespaces whose pods are considered. Empty means the workload's own namespace.
-
-### spec.web.scheduling.podAffinity.preferred
-
-`[]WorkloadWeightedPodAffinityTerm`
-
-Weighted soft rules — the scheduler's tiebreakers.
-
-### spec.web.scheduling.podAffinity.preferred[].weight
-
-`int32`
-
-Preference weight, 1–100.
-
-- rule: {"int32":{"lte":100,"gte":1}}
-
-### spec.web.scheduling.podAffinity.preferred[].term
-
-`WorkloadPodAffinityTerm` · required
-
-- rule: {"required":true}
-
-### spec.web.scheduling.podAffinity.preferred[].term.matchLabels
-
-`map<string, string>` · required
-
-Labels of the pods to match against — for self-anti-affinity, the workload's own
-selector labels (exported as the `selector_labels` output).
-
-- rule: {"map":{"minPairs":"1"}}
-
-### spec.web.scheduling.podAffinity.preferred[].term.topologyKey
-
-`string` · required
-
-Node label defining the domain: "kubernetes.io/hostname" separates by node,
-"topology.kubernetes.io/zone" by zone.
-
-- rule: {"required":true}
-
-### spec.web.scheduling.podAffinity.preferred[].term.namespaces
-
-`[]string`
-
-Namespaces whose pods are considered. Empty means the workload's own namespace.
-
-### spec.web.scheduling.podAntiAffinity
-
-`WorkloadPodAffinity`
-
-Pod anti-affinity - spread replicas across nodes or zones.
-
-### spec.web.scheduling.podAntiAffinity.required
-
-`[]WorkloadPodAffinityTerm`
-
-Hard rules — unschedulable until satisfied. Use sparingly; they can deadlock rollouts.
-
-### spec.web.scheduling.podAntiAffinity.required[].matchLabels
-
-`map<string, string>` · required
-
-Labels of the pods to match against — for self-anti-affinity, the workload's own
-selector labels (exported as the `selector_labels` output).
-
-- rule: {"map":{"minPairs":"1"}}
-
-### spec.web.scheduling.podAntiAffinity.required[].topologyKey
-
-`string` · required
-
-Node label defining the domain: "kubernetes.io/hostname" separates by node,
-"topology.kubernetes.io/zone" by zone.
-
-- rule: {"required":true}
-
-### spec.web.scheduling.podAntiAffinity.required[].namespaces
-
-`[]string`
-
-Namespaces whose pods are considered. Empty means the workload's own namespace.
-
-### spec.web.scheduling.podAntiAffinity.preferred
-
-`[]WorkloadWeightedPodAffinityTerm`
-
-Weighted soft rules — the scheduler's tiebreakers.
-
-### spec.web.scheduling.podAntiAffinity.preferred[].weight
-
-`int32`
-
-Preference weight, 1–100.
-
-- rule: {"int32":{"lte":100,"gte":1}}
-
-### spec.web.scheduling.podAntiAffinity.preferred[].term
-
-`WorkloadPodAffinityTerm` · required
-
-- rule: {"required":true}
-
-### spec.web.scheduling.podAntiAffinity.preferred[].term.matchLabels
-
-`map<string, string>` · required
-
-Labels of the pods to match against — for self-anti-affinity, the workload's own
-selector labels (exported as the `selector_labels` output).
-
-- rule: {"map":{"minPairs":"1"}}
-
-### spec.web.scheduling.podAntiAffinity.preferred[].term.topologyKey
-
-`string` · required
-
-Node label defining the domain: "kubernetes.io/hostname" separates by node,
-"topology.kubernetes.io/zone" by zone.
-
-- rule: {"required":true}
-
-### spec.web.scheduling.podAntiAffinity.preferred[].term.namespaces
-
-`[]string`
-
-Namespaces whose pods are considered. Empty means the workload's own namespace.
+Its fields are described once, on the [KubernetesCoreV1ApiAffinity](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiAffinity.md) page.
 
 ### spec.web.scheduling.topologySpreadConstraints
 
-`[]WorkloadTopologySpreadConstraint`
+[`[]KubernetesCoreV1ApiTopologySpreadConstraint`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiTopologySpreadConstraint.md)
 
 Topology spread constraints.
 
-### spec.web.scheduling.topologySpreadConstraints[].maxSkew
-
-`int32`
-
-Maximum allowed difference in matching-pod counts between any two domains.
-1 is the strictest even spread.
-
-- rule: {"int32":{"gte":1}}
-
-### spec.web.scheduling.topologySpreadConstraints[].topologyKey
-
-`string` · required
-
-Node label defining the domains to spread across (e.g.
-"topology.kubernetes.io/zone").
-
-- rule: {"required":true}
-
-### spec.web.scheduling.topologySpreadConstraints[].whenUnsatisfiable
-
-`string` · required
-
-What happens when the constraint cannot be met: "DoNotSchedule" (hard — pod
-stays Pending) or "ScheduleAnyway" (soft — scheduler minimizes skew).
-
-- rule: whenUnsatisfiable must be either "DoNotSchedule" or "ScheduleAnyway"
-- rule: {"required":true}
-
-### spec.web.scheduling.topologySpreadConstraints[].matchLabels
-
-`map<string, string>`
-
-Labels selecting the pods counted per domain. Omit to have the module default to
-the workload's own selector labels — self-spreading, the overwhelmingly common
-intent.
+Its fields are described once, on the [[]KubernetesCoreV1ApiTopologySpreadConstraint](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiTopologySpreadConstraint.md) page.
 
 ### spec.web.scheduling.priorityClassName
 
@@ -6565,25 +6006,11 @@ Old ReplicaSets kept for rollback. Empty = 10.
 
 ### spec.web.workload.hostAliases
 
-`[]WorkloadHostAlias`
+[`[]KubernetesCoreV1ApiHostAlias`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiHostAlias.md)
 
 Extra /etc/hosts entries.
 
-### spec.web.workload.hostAliases[].ip
-
-`string` · required
-
-The IP the hostnames resolve to.
-
-- rule: {"required":true,"string":{"ip":true}}
-
-### spec.web.workload.hostAliases[].hostnames
-
-`[]string` · required
-
-Hostnames mapped to the IP.
-
-- rule: {"repeated":{"minItems":"1"}}
+Its fields are described once, on the [[]KubernetesCoreV1ApiHostAlias](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiHostAlias.md) page.
 
 ### spec.web.extraEnv
 
@@ -6594,22 +6021,12 @@ Extra plain environment variables for the web server only.
 - secrets: this value is stored where anyone who can view the resource reads it, so a secret reference (`$secret/...`) here is refused -- put a secret in `extraEnvFromSecret`, which keeps it in a secret store the workload reads by reference
 ### spec.web.extraEnvFromSecret
 
-`map<string, KubernetesSecretKey>`
+[`map<string, KubernetesSecretKey>`](../../../_docs/types/dev.planton.kubernetes.KubernetesSecretKey.md)
 
 Extra environment variables for the web server read from existing
 Secrets, keyed by variable name.
 
-### spec.web.extraEnvFromSecret.*.name
-
-`string`
-
-The name of the Kubernetes Secret.
-
-### spec.web.extraEnvFromSecret.*.key
-
-`string`
-
-The key within the Kubernetes Secret.
+Its fields are described once, on the [map<string, KubernetesSecretKey>](../../../_docs/types/dev.planton.kubernetes.KubernetesSecretKey.md) page.
 
 ### spec.worker
 
@@ -6668,40 +6085,13 @@ Ignored while an autoscaler owns the count.
 
 ### spec.worker.resources
 
-`ContainerResources`
+[`KubernetesCoreV1ApiResourceRequirements`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md)
 
-CPU and memory. Langfuse recommends 2 CPU and 4 GiB per worker for
-production; the defaults suit evaluation.
+Resources (cpu, memory, or any other resource Kubernetes takes).
+Langfuse recommends 2 CPU and 4 GiB per worker for production; the
+defaults suit evaluation.
 
-### spec.worker.resources.limits
-
-`CpuMemory`
-
-The resource limits for the container.
-Specify the maximum amount of CPU and memory that the container can use.
-
-### spec.worker.resources.limits.cpu
-
-`string`
-
-### spec.worker.resources.limits.memory
-
-`string`
-
-### spec.worker.resources.requests
-
-`CpuMemory`
-
-The resource requests for the container.
-Specify the minimum amount of CPU and memory that the container is guaranteed.
-
-### spec.worker.resources.requests.cpu
-
-`string`
-
-### spec.worker.resources.requests.memory
-
-`string`
+Its fields are described once, on the [KubernetesCoreV1ApiResourceRequirements](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md) page.
 
 ### spec.worker.autoscaling
 
@@ -6851,31 +6241,21 @@ Resources the VPA controls, e.g. "cpu", "memory". Empty = both.
 
 ### spec.worker.autoscaling.vpa.maxAllowed
 
-`CpuMemory`
+`map<string, string>`
 
-Upper bounds for recommendations.
+Upper bounds for recommendations, by resource name ("cpu", "memory"),
+each a Kubernetes quantity: the VPA never recommends more.
 
-### spec.worker.autoscaling.vpa.maxAllowed.cpu
-
-`string`
-
-### spec.worker.autoscaling.vpa.maxAllowed.memory
-
-`string`
+- rule: {"map":{"values":{"string":{"pattern":"^(\\+|-)?(([0-9]+(\\.[0-9]*)?)|(\\.[0-9]+))(([KMGTPE]i)|[numkMGTPE]|([eE](\\+|-)?(([0-9]+(\\.[0-9]*)?)|(\\.[0-9]+))))?$"}}}}
 
 ### spec.worker.autoscaling.vpa.minAllowed
 
-`CpuMemory`
+`map<string, string>`
 
-Lower bounds for recommendations.
+Lower bounds for recommendations, by resource name ("cpu", "memory"),
+each a Kubernetes quantity: the VPA never recommends less.
 
-### spec.worker.autoscaling.vpa.minAllowed.cpu
-
-`string`
-
-### spec.worker.autoscaling.vpa.minAllowed.memory
-
-`string`
+- rule: {"map":{"values":{"string":{"pattern":"^(\\+|-)?(([0-9]+(\\.[0-9]*)?)|(\\.[0-9]+))(([KMGTPE]i)|[numkMGTPE]|([eE](\\+|-)?(([0-9]+(\\.[0-9]*)?)|(\\.[0-9]+))))?$"}}}}
 
 ### spec.worker.autoscaling.vpa.updateMode
 
@@ -7000,344 +6380,32 @@ Schedule onto nodes carrying these labels.
 
 ### spec.worker.scheduling.tolerations
 
-`[]WorkloadToleration`
+[`[]KubernetesCoreV1ApiToleration`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiToleration.md)
 
 Tolerations for tainted nodes.
 
-### spec.worker.scheduling.tolerations[].key
+Its fields are described once, on the [[]KubernetesCoreV1ApiToleration](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiToleration.md) page.
 
-`string`
+- rule: A toleration with operator Exists matches any value, so it takes no value
 
-Taint key to tolerate. Empty key with operator "Exists" tolerates every taint.
+### spec.worker.scheduling.affinity
 
-### spec.worker.scheduling.tolerations[].operator
+[`KubernetesCoreV1ApiAffinity`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiAffinity.md)
 
-`string`
+Affinity, as Kubernetes writes it: node affinity (hard requirements and
+weighted preferences), pod affinity toward pods already running
+elsewhere, and pod anti-affinity to spread replicas across nodes or
+zones.
 
-How key/value match: "Equal" (default — value must match too) or "Exists"
-(key presence alone matches).
-
-- rule: Toleration operator must be either "Equal" or "Exists"
-
-### spec.worker.scheduling.tolerations[].value
-
-`string`
-
-Taint value to match when operator is "Equal".
-
-### spec.worker.scheduling.tolerations[].effect
-
-`string`
-
-Which taint effect is tolerated: "NoSchedule", "PreferNoSchedule", or
-"NoExecute". Empty tolerates all effects for the key.
-
-- rule: Toleration effect must be one of "NoSchedule", "PreferNoSchedule", or "NoExecute"
-
-### spec.worker.scheduling.tolerations[].tolerationSeconds
-
-`int64` · optional (explicit presence)
-
-For "NoExecute" taints only: how many seconds already-running pods stay bound
-after the taint appears. Unset means tolerate forever.
-
-### spec.worker.scheduling.nodeAffinity
-
-`WorkloadNodeAffinity`
-
-Node affinity: hard requirements and weighted preferences.
-
-### spec.worker.scheduling.nodeAffinity.required
-
-`[]WorkloadNodeSelectorTerm`
-
-Hard requirement. The outer list ORs its terms; expressions within one term AND.
-
-### spec.worker.scheduling.nodeAffinity.required[].matchExpressions
-
-`[]WorkloadNodeSelectorRequirement` · required
-
-- rule: {"repeated":{"minItems":"1"}}
-- rule: In/NotIn require at least one value, Gt/Lt exactly one, Exists/DoesNotExist none
-
-### spec.worker.scheduling.nodeAffinity.required[].matchExpressions[].key
-
-`string` · required
-
-Node label key, e.g. "topology.kubernetes.io/zone".
-
-- rule: {"required":true}
-
-### spec.worker.scheduling.nodeAffinity.required[].matchExpressions[].operator
-
-`string` · required
-
-Operator: "In"/"NotIn" (value set), "Exists"/"DoesNotExist" (key presence), or
-"Gt"/"Lt" (single integer value, as strings — the Kubernetes API convention).
-
-- rule: Operator must be one of "In", "NotIn", "Exists", "DoesNotExist", "Gt", or "Lt"
-- rule: {"required":true}
-
-### spec.worker.scheduling.nodeAffinity.required[].matchExpressions[].values
-
-`[]string`
-
-Values for the operator: required non-empty for In/NotIn, exactly one integer
-string for Gt/Lt, and must be empty for Exists/DoesNotExist.
-
-### spec.worker.scheduling.nodeAffinity.preferred
-
-`[]WorkloadPreferredNodeSelectorTerm`
-
-Weighted soft preferences.
-
-### spec.worker.scheduling.nodeAffinity.preferred[].weight
-
-`int32`
-
-Preference weight, 1–100. Higher weights dominate placement scoring.
-
-- rule: {"int32":{"lte":100,"gte":1}}
-
-### spec.worker.scheduling.nodeAffinity.preferred[].term
-
-`WorkloadNodeSelectorTerm` · required
-
-- rule: {"required":true}
-
-### spec.worker.scheduling.nodeAffinity.preferred[].term.matchExpressions
-
-`[]WorkloadNodeSelectorRequirement` · required
-
-- rule: {"repeated":{"minItems":"1"}}
-- rule: In/NotIn require at least one value, Gt/Lt exactly one, Exists/DoesNotExist none
-
-### spec.worker.scheduling.nodeAffinity.preferred[].term.matchExpressions[].key
-
-`string` · required
-
-Node label key, e.g. "topology.kubernetes.io/zone".
-
-- rule: {"required":true}
-
-### spec.worker.scheduling.nodeAffinity.preferred[].term.matchExpressions[].operator
-
-`string` · required
-
-Operator: "In"/"NotIn" (value set), "Exists"/"DoesNotExist" (key presence), or
-"Gt"/"Lt" (single integer value, as strings — the Kubernetes API convention).
-
-- rule: Operator must be one of "In", "NotIn", "Exists", "DoesNotExist", "Gt", or "Lt"
-- rule: {"required":true}
-
-### spec.worker.scheduling.nodeAffinity.preferred[].term.matchExpressions[].values
-
-`[]string`
-
-Values for the operator: required non-empty for In/NotIn, exactly one integer
-string for Gt/Lt, and must be empty for Exists/DoesNotExist.
-
-### spec.worker.scheduling.podAffinity
-
-`WorkloadPodAffinity`
-
-Pod affinity toward pods already running elsewhere.
-
-### spec.worker.scheduling.podAffinity.required
-
-`[]WorkloadPodAffinityTerm`
-
-Hard rules — unschedulable until satisfied. Use sparingly; they can deadlock rollouts.
-
-### spec.worker.scheduling.podAffinity.required[].matchLabels
-
-`map<string, string>` · required
-
-Labels of the pods to match against — for self-anti-affinity, the workload's own
-selector labels (exported as the `selector_labels` output).
-
-- rule: {"map":{"minPairs":"1"}}
-
-### spec.worker.scheduling.podAffinity.required[].topologyKey
-
-`string` · required
-
-Node label defining the domain: "kubernetes.io/hostname" separates by node,
-"topology.kubernetes.io/zone" by zone.
-
-- rule: {"required":true}
-
-### spec.worker.scheduling.podAffinity.required[].namespaces
-
-`[]string`
-
-Namespaces whose pods are considered. Empty means the workload's own namespace.
-
-### spec.worker.scheduling.podAffinity.preferred
-
-`[]WorkloadWeightedPodAffinityTerm`
-
-Weighted soft rules — the scheduler's tiebreakers.
-
-### spec.worker.scheduling.podAffinity.preferred[].weight
-
-`int32`
-
-Preference weight, 1–100.
-
-- rule: {"int32":{"lte":100,"gte":1}}
-
-### spec.worker.scheduling.podAffinity.preferred[].term
-
-`WorkloadPodAffinityTerm` · required
-
-- rule: {"required":true}
-
-### spec.worker.scheduling.podAffinity.preferred[].term.matchLabels
-
-`map<string, string>` · required
-
-Labels of the pods to match against — for self-anti-affinity, the workload's own
-selector labels (exported as the `selector_labels` output).
-
-- rule: {"map":{"minPairs":"1"}}
-
-### spec.worker.scheduling.podAffinity.preferred[].term.topologyKey
-
-`string` · required
-
-Node label defining the domain: "kubernetes.io/hostname" separates by node,
-"topology.kubernetes.io/zone" by zone.
-
-- rule: {"required":true}
-
-### spec.worker.scheduling.podAffinity.preferred[].term.namespaces
-
-`[]string`
-
-Namespaces whose pods are considered. Empty means the workload's own namespace.
-
-### spec.worker.scheduling.podAntiAffinity
-
-`WorkloadPodAffinity`
-
-Pod anti-affinity - spread replicas across nodes or zones.
-
-### spec.worker.scheduling.podAntiAffinity.required
-
-`[]WorkloadPodAffinityTerm`
-
-Hard rules — unschedulable until satisfied. Use sparingly; they can deadlock rollouts.
-
-### spec.worker.scheduling.podAntiAffinity.required[].matchLabels
-
-`map<string, string>` · required
-
-Labels of the pods to match against — for self-anti-affinity, the workload's own
-selector labels (exported as the `selector_labels` output).
-
-- rule: {"map":{"minPairs":"1"}}
-
-### spec.worker.scheduling.podAntiAffinity.required[].topologyKey
-
-`string` · required
-
-Node label defining the domain: "kubernetes.io/hostname" separates by node,
-"topology.kubernetes.io/zone" by zone.
-
-- rule: {"required":true}
-
-### spec.worker.scheduling.podAntiAffinity.required[].namespaces
-
-`[]string`
-
-Namespaces whose pods are considered. Empty means the workload's own namespace.
-
-### spec.worker.scheduling.podAntiAffinity.preferred
-
-`[]WorkloadWeightedPodAffinityTerm`
-
-Weighted soft rules — the scheduler's tiebreakers.
-
-### spec.worker.scheduling.podAntiAffinity.preferred[].weight
-
-`int32`
-
-Preference weight, 1–100.
-
-- rule: {"int32":{"lte":100,"gte":1}}
-
-### spec.worker.scheduling.podAntiAffinity.preferred[].term
-
-`WorkloadPodAffinityTerm` · required
-
-- rule: {"required":true}
-
-### spec.worker.scheduling.podAntiAffinity.preferred[].term.matchLabels
-
-`map<string, string>` · required
-
-Labels of the pods to match against — for self-anti-affinity, the workload's own
-selector labels (exported as the `selector_labels` output).
-
-- rule: {"map":{"minPairs":"1"}}
-
-### spec.worker.scheduling.podAntiAffinity.preferred[].term.topologyKey
-
-`string` · required
-
-Node label defining the domain: "kubernetes.io/hostname" separates by node,
-"topology.kubernetes.io/zone" by zone.
-
-- rule: {"required":true}
-
-### spec.worker.scheduling.podAntiAffinity.preferred[].term.namespaces
-
-`[]string`
-
-Namespaces whose pods are considered. Empty means the workload's own namespace.
+Its fields are described once, on the [KubernetesCoreV1ApiAffinity](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiAffinity.md) page.
 
 ### spec.worker.scheduling.topologySpreadConstraints
 
-`[]WorkloadTopologySpreadConstraint`
+[`[]KubernetesCoreV1ApiTopologySpreadConstraint`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiTopologySpreadConstraint.md)
 
 Topology spread constraints.
 
-### spec.worker.scheduling.topologySpreadConstraints[].maxSkew
-
-`int32`
-
-Maximum allowed difference in matching-pod counts between any two domains.
-1 is the strictest even spread.
-
-- rule: {"int32":{"gte":1}}
-
-### spec.worker.scheduling.topologySpreadConstraints[].topologyKey
-
-`string` · required
-
-Node label defining the domains to spread across (e.g.
-"topology.kubernetes.io/zone").
-
-- rule: {"required":true}
-
-### spec.worker.scheduling.topologySpreadConstraints[].whenUnsatisfiable
-
-`string` · required
-
-What happens when the constraint cannot be met: "DoNotSchedule" (hard — pod
-stays Pending) or "ScheduleAnyway" (soft — scheduler minimizes skew).
-
-- rule: whenUnsatisfiable must be either "DoNotSchedule" or "ScheduleAnyway"
-- rule: {"required":true}
-
-### spec.worker.scheduling.topologySpreadConstraints[].matchLabels
-
-`map<string, string>`
-
-Labels selecting the pods counted per domain. Omit to have the module default to
-the workload's own selector labels — self-spreading, the overwhelmingly common
-intent.
+Its fields are described once, on the [[]KubernetesCoreV1ApiTopologySpreadConstraint](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiTopologySpreadConstraint.md) page.
 
 ### spec.worker.scheduling.priorityClassName
 
@@ -7413,25 +6481,11 @@ Old ReplicaSets kept for rollback. Empty = 10.
 
 ### spec.worker.workload.hostAliases
 
-`[]WorkloadHostAlias`
+[`[]KubernetesCoreV1ApiHostAlias`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiHostAlias.md)
 
 Extra /etc/hosts entries.
 
-### spec.worker.workload.hostAliases[].ip
-
-`string` · required
-
-The IP the hostnames resolve to.
-
-- rule: {"required":true,"string":{"ip":true}}
-
-### spec.worker.workload.hostAliases[].hostnames
-
-`[]string` · required
-
-Hostnames mapped to the IP.
-
-- rule: {"repeated":{"minItems":"1"}}
+Its fields are described once, on the [[]KubernetesCoreV1ApiHostAlias](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiHostAlias.md) page.
 
 ### spec.worker.extraEnv
 
@@ -7444,22 +6498,12 @@ example).
 - secrets: this value is stored where anyone who can view the resource reads it, so a secret reference (`$secret/...`) here is refused -- put a secret in `extraEnvFromSecret`, which keeps it in a secret store the workload reads by reference
 ### spec.worker.extraEnvFromSecret
 
-`map<string, KubernetesSecretKey>`
+[`map<string, KubernetesSecretKey>`](../../../_docs/types/dev.planton.kubernetes.KubernetesSecretKey.md)
 
 Extra environment variables for the worker read from existing
 Secrets, keyed by variable name.
 
-### spec.worker.extraEnvFromSecret.*.name
-
-`string`
-
-The name of the Kubernetes Secret.
-
-### spec.worker.extraEnvFromSecret.*.key
-
-`string`
-
-The key within the Kubernetes Secret.
+Its fields are described once, on the [map<string, KubernetesSecretKey>](../../../_docs/types/dev.planton.kubernetes.KubernetesSecretKey.md) page.
 
 ### spec.serviceAccount
 
@@ -7485,79 +6529,14 @@ Annotations on the ServiceAccount the chart creates.
 
 ### spec.serviceAccount.workloadIdentity
 
-`KubernetesWorkloadIdentity`
+[`KubernetesWorkloadIdentity`](../../../_docs/types/dev.planton.kubernetes.KubernetesWorkloadIdentity.md)
 
 The cloud identity the ServiceAccount federates with - keyless access
 to S3, GCS, Bedrock, Vertex and SES. Rendered as the ServiceAccount
 annotation each cloud expects. On AKS, also label the pods
 `azure.workload.identity/use: "true"` through `workload.pod_labels`.
 
-### spec.serviceAccount.workloadIdentity.gke
-
-`KubernetesWorkloadIdentityGke`
-
-GKE Workload Identity: annotate the ServiceAccount with a GCP service account email.
-
-### spec.serviceAccount.workloadIdentity.gke.serviceAccountEmail
-
-`string | valueFrom` · required
-
-GCP service account email, e.g. "dns-manager@my-project.iam.gserviceaccount.com".
-Applied as the `iam.gke.io/gcp-service-account` annotation. Accepts a literal
-email or a reference to a GcpServiceAccount resource's output.
-
-- references: GcpServiceAccount (`status.outputs.email`)
-- rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: GcpServiceAccount, name: <that resource's name>, fieldPath: status.outputs.email}} -- a bare string does not parse
-
-### spec.serviceAccount.workloadIdentity.eks
-
-`KubernetesWorkloadIdentityEksIrsa`
-
-EKS IRSA: annotate the ServiceAccount with an AWS IAM role ARN.
-
-### spec.serviceAccount.workloadIdentity.eks.roleArn
-
-`string | valueFrom` · required
-
-AWS IAM role ARN, e.g. "arn:aws:iam::123456789012:role/dns-manager".
-Applied as the `eks.amazonaws.com/role-arn` annotation. Accepts a literal ARN
-or a reference to an AwsIamRole resource's output.
-
-- references: AwsIamRole (`status.outputs.role_arn`)
-- rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AwsIamRole, name: <that resource's name>, fieldPath: status.outputs.role_arn}} -- a bare string does not parse
-
-### spec.serviceAccount.workloadIdentity.aks
-
-`KubernetesWorkloadIdentityAks`
-
-Azure AD Workload Identity: annotate the ServiceAccount with an Entra application
-(or user-assigned managed identity) client ID.
-
-### spec.serviceAccount.workloadIdentity.aks.clientId
-
-`string | valueFrom` · required
-
-Client ID (GUID) of the user-assigned managed identity or Entra application.
-Applied as the `azure.workload.identity/client-id` annotation. Accepts a literal
-GUID or a reference to an AzureUserAssignedIdentity resource's output.
-
-- references: AzureUserAssignedIdentity (`status.outputs.client_id`)
-- rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: AzureUserAssignedIdentity, name: <that resource's name>, fieldPath: status.outputs.client_id}} -- a bare string does not parse
-
-### spec.serviceAccount.workloadIdentity.aks.tenantId
-
-`string` · optional (explicit presence)
-
-Entra tenant ID (GUID). Optional: only needed for cross-tenant scenarios; when
-omitted the azure-workload-identity webhook uses its default tenant. Applied as
-the `azure.workload.identity/tenant-id` annotation when set. A secret store that
-signs in as this ServiceAccount then leaves its own tenant empty: external-secrets
-refuses a tenant named on both the store and the ServiceAccount.
-
-- rule: {"string":{"uuid":true}}
+Its fields are described once, on the [KubernetesWorkloadIdentity](../../../_docs/types/dev.planton.kubernetes.KubernetesWorkloadIdentity.md) page.
 
 ### spec.serviceAccount.automountToken
 
@@ -7570,659 +6549,38 @@ EKS and GKE needs it.
 
 ### spec.podSecurityContext
 
-`WorkloadPodSecurityContext`
+[`KubernetesCoreV1ApiPodSecurityContext`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiPodSecurityContext.md)
 
 Pod-level security context for both workloads.
 
-### spec.podSecurityContext.runAsUser
-
-`int64` · optional (explicit presence)
-
-UID all container processes run as unless overridden per container.
-
-### spec.podSecurityContext.runAsGroup
-
-`int64` · optional (explicit presence)
-
-Primary GID all container processes run as unless overridden per container.
-
-### spec.podSecurityContext.runAsNonRoot
-
-`bool` · optional (explicit presence)
-
-Refuse to start any container whose effective user is root.
-
-### spec.podSecurityContext.fsGroup
-
-`int64` · optional (explicit presence)
-
-GID that owns mounted volumes and is added to every container's supplemental
-groups — the standard fix for "permission denied" on persistent volumes written
-by non-root apps.
-
-### spec.podSecurityContext.fsGroupChangePolicy
-
-`string`
-
-When volume ownership is re-chowned to fs_group: "Always" (default) or
-"OnRootMismatch" (skip the recursive chown when the root already matches —
-dramatically faster pod starts on large volumes).
-
-- rule: fsGroupChangePolicy must be either "Always" or "OnRootMismatch"
-
-### spec.podSecurityContext.supplementalGroups
-
-`[]int64`
-
-Additional group IDs applied to all container processes.
-
-### spec.podSecurityContext.sysctls
-
-`[]WorkloadSysctl`
-
-Kernel parameters set for the pod. Only safe sysctls (or those the cluster
-administrator has allow-listed on the kubelet) are admitted.
-
-### spec.podSecurityContext.sysctls[].name
-
-`string` · required
-
-Sysctl name, e.g. "net.core.somaxconn".
-
-- rule: {"required":true}
-
-### spec.podSecurityContext.sysctls[].value
-
-`string` · required
-
-Sysctl value, e.g. "1024".
-
-- rule: {"required":true}
-
-### spec.podSecurityContext.seccompProfile
-
-`WorkloadSeccompProfile`
-
-Pod-wide seccomp profile; containers may override with their own.
-
-- rule: localhost_profile is required when type is "Localhost" and must be empty otherwise
-
-### spec.podSecurityContext.seccompProfile.type
-
-`string` · required
-
-Profile type: "RuntimeDefault" (the container runtime's default filter — the
-recommended baseline), "Unconfined" (no filtering), or "Localhost" (a profile
-file installed on the node, named via localhost_profile).
-
-- rule: Seccomp profile type must be one of "RuntimeDefault", "Unconfined", or "Localhost"
-- rule: {"required":true}
-
-### spec.podSecurityContext.seccompProfile.localhostProfile
-
-`string`
-
-Path of the profile file relative to the node's seccomp profile root. Required
-when (and only meaningful when) type is "Localhost".
+Its fields are described once, on the [KubernetesCoreV1ApiPodSecurityContext](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiPodSecurityContext.md) page.
 
 ### spec.containerSecurityContext
 
-`WorkloadContainerSecurityContext`
+[`KubernetesCoreV1ApiSecurityContext`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiSecurityContext.md)
 
 Container-level security context for both workloads.
 
-### spec.containerSecurityContext.privileged
-
-`bool`
-
-Runs the container with full host access — equivalent to root on the node.
-Required by some node-level agents (device managers, network plugins). Never
-combine with untrusted images.
-
-### spec.containerSecurityContext.runAsUser
-
-`int64` · optional (explicit presence)
-
-UID the container process runs as. Overrides the image's USER directive.
-
-### spec.containerSecurityContext.runAsGroup
-
-`int64` · optional (explicit presence)
-
-Primary GID the container process runs as.
-
-### spec.containerSecurityContext.runAsNonRoot
-
-`bool` · optional (explicit presence)
-
-Refuses to start the container if its effective user is root. The standard
-baseline hardening — it catches images that silently default to UID 0.
-
-### spec.containerSecurityContext.readOnlyRootFilesystem
-
-`bool` · optional (explicit presence)
-
-Mounts the container's root filesystem read-only. Pair with EmptyDir mounts for
-paths the app must write (e.g. /tmp).
-
-### spec.containerSecurityContext.allowPrivilegeEscalation
-
-`bool` · optional (explicit presence)
-
-Whether the process can gain more privileges than its parent (setuid binaries,
-file capabilities). The restricted Pod Security Standard requires this to be
-false. Always true when `privileged` is set, so leave it unset in that case.
-
-### spec.containerSecurityContext.capabilities
-
-`WorkloadCapabilities`
-
-Linux capabilities to add or drop. The restricted profile drops ALL and adds
-back only NET_BIND_SERVICE when needed. Capability names are uppercase without
-the CAP_ prefix (e.g. "NET_ADMIN", "SYS_TIME").
-
-### spec.containerSecurityContext.capabilities.add
-
-`[]string`
-
-Capabilities to add (e.g. "NET_BIND_SERVICE").
-
-### spec.containerSecurityContext.capabilities.drop
-
-`[]string`
-
-Capabilities to drop. Use ["ALL"] as the hardened baseline.
-
-### spec.containerSecurityContext.seccompProfile
-
-`WorkloadSeccompProfile`
-
-Seccomp syscall filter for the container. "RuntimeDefault" is the hardened
-baseline; "Localhost" selects a node-local profile file via `localhost_profile`.
-
-- rule: localhost_profile is required when type is "Localhost" and must be empty otherwise
-
-### spec.containerSecurityContext.seccompProfile.type
-
-`string` · required
-
-Profile type: "RuntimeDefault" (the container runtime's default filter — the
-recommended baseline), "Unconfined" (no filtering), or "Localhost" (a profile
-file installed on the node, named via localhost_profile).
-
-- rule: Seccomp profile type must be one of "RuntimeDefault", "Unconfined", or "Localhost"
-- rule: {"required":true}
-
-### spec.containerSecurityContext.seccompProfile.localhostProfile
-
-`string`
-
-Path of the profile file relative to the node's seccomp profile root. Required
-when (and only meaningful when) type is "Localhost".
+Its fields are described once, on the [KubernetesCoreV1ApiSecurityContext](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiSecurityContext.md) page.
 
 ### spec.dnsConfig
 
-`WorkloadPodDnsConfig`
+[`KubernetesCoreV1ApiPodDNSConfig`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiPodDNSConfig.md)
 
 DNS settings for both workloads' pods.
 
-### spec.dnsConfig.nameservers
-
-`[]string`
-
-Nameserver IPs (max 3 total after merging with the policy's servers).
-
-- rule: {"repeated":{"maxItems":"3"}}
-
-### spec.dnsConfig.searches
-
-`[]string`
-
-Search domains for hostname lookup.
-
-### spec.dnsConfig.options
-
-`[]WorkloadPodDnsConfigOption`
-
-resolv.conf options, e.g. name "ndots" value "2". Value may be empty for flags.
-
-### spec.dnsConfig.options[].name
-
-`string` · required
-
-- rule: {"required":true}
-
-### spec.dnsConfig.options[].value
-
-`string`
+Its fields are described once, on the [KubernetesCoreV1ApiPodDNSConfig](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiPodDNSConfig.md) page.
 
 ### spec.extraVolumes
 
-`[]VolumeMount`
+[`[]VolumeMount`](../../../_docs/types/dev.planton.kubernetes.VolumeMount.md)
 
 Extra volumes mounted into both workloads - a file a variable in
 `extra_env` points at, for example.
 
+Its fields are described once, on the [[]VolumeMount](../../../_docs/types/dev.planton.kubernetes.VolumeMount.md) page.
+
 - rule: a volume mount takes at most one source (configMap, secret, hostPath, emptyDir, pvc, serviceAccountToken, clusterTrustBundle or podCertificate)
-
-### spec.extraVolumes[].name
-
-`string` · required
-
-Name of the volume mount. Must be unique within the container.
-Used to correlate with the volume definition.
-
-- rule: {"required":true}
-
-### spec.extraVolumes[].mountPath
-
-`string` · required
-
-Path within the container at which the volume should be mounted.
-Must be an absolute path.
-
-- rule: {"required":true}
-
-### spec.extraVolumes[].readOnly
-
-`bool`
-
-Whether the volume should be mounted read-only.
-Default is false.
-
-### spec.extraVolumes[].subPath
-
-`string`
-
-Path within the volume from which the container's volume should be mounted.
-Defaults to "" (volume's root).
-Useful for mounting a subdirectory of a volume.
-
-### spec.extraVolumes[].configMap
-
-`ConfigMapVolumeSource`
-
-ConfigMap volume source.
-Use this to mount a ConfigMap as a file or directory.
-
-### spec.extraVolumes[].configMap.name
-
-`string` · required
-
-Name of the ConfigMap to mount.
-Can reference a ConfigMap defined in spec.config_maps or an existing one in the namespace.
-
-- rule: {"required":true}
-
-### spec.extraVolumes[].configMap.key
-
-`string`
-
-Specific key from the ConfigMap to mount as a single file.
-If not specified, all keys are mounted as files in the directory.
-
-### spec.extraVolumes[].configMap.path
-
-`string`
-
-If key is specified, this is the filename to use for the mounted file.
-Defaults to the key name if not specified.
-Example: key="config" path="app.yaml" mounts the "config" key as "app.yaml"
-
-### spec.extraVolumes[].configMap.defaultMode
-
-`int32`
-
-Mode bits to use on created files. Must be a value between 0 and 0777.
-Defaults to 0644.
-Use 0755 (493 in decimal) for executable scripts.
-
-### spec.extraVolumes[].secret
-
-`SecretVolumeSource`
-
-Secret volume source.
-Use this to mount a Secret as a file or directory.
-
-### spec.extraVolumes[].secret.name
-
-`string` · required
-
-Name of the Secret to mount.
-
-- rule: {"required":true}
-
-### spec.extraVolumes[].secret.key
-
-`string`
-
-Specific key from the Secret to mount as a single file.
-If not specified, all keys are mounted as files in the directory.
-
-### spec.extraVolumes[].secret.path
-
-`string`
-
-If key is specified, this is the filename to use for the mounted file.
-Defaults to the key name if not specified.
-
-### spec.extraVolumes[].secret.defaultMode
-
-`int32`
-
-Mode bits to use on created files. Must be a value between 0 and 0777.
-Defaults to 0644.
-
-### spec.extraVolumes[].hostPath
-
-`HostPathVolumeSource`
-
-HostPath volume source.
-Use this to mount a file or directory from the host node's filesystem.
-Common for DaemonSets that need access to node-level resources.
-
-### spec.extraVolumes[].hostPath.path
-
-`string` · required
-
-Path on the host to mount.
-
-- rule: {"required":true}
-
-### spec.extraVolumes[].hostPath.type
-
-`string`
-
-Type of the host path.
-Valid values:
-  "" - Empty string (default) means no check is performed before mounting
-  "DirectoryOrCreate" - Create directory if it doesn't exist
-  "Directory" - Directory must exist
-  "FileOrCreate" - Create file if it doesn't exist
-  "File" - File must exist
-  "Socket" - UNIX socket must exist
-  "CharDevice" - Character device must exist
-  "BlockDevice" - Block device must exist
-
-- rule: Type must be one of: "", "DirectoryOrCreate", "Directory", "FileOrCreate", "File", "Socket", "CharDevice", "BlockDevice"
-
-### spec.extraVolumes[].emptyDir
-
-`EmptyDirVolumeSource`
-
-EmptyDir volume source.
-Use this for temporary storage that is erased when the pod is removed.
-Useful for scratch space, caching, or sharing data between containers.
-
-### spec.extraVolumes[].emptyDir.medium
-
-`string`
-
-Medium for the empty directory.
-"" (default) uses the node's default medium (typically disk).
-"Memory" uses a tmpfs (RAM-backed filesystem).
-
-Memory-backed volumes are faster but:
-- Count against container memory limits
-- Are lost on node restart
-- Should have sizeLimit set to prevent OOM
-
-- rule: Medium must be either "" or "Memory"
-
-### spec.extraVolumes[].emptyDir.sizeLimit
-
-`string`
-
-Size limit for the empty directory.
-Format: Kubernetes quantity (e.g., "1Gi", "500Mi").
-Only strictly enforced when medium is "Memory".
-For disk-backed volumes, this is a best-effort limit.
-
-### spec.extraVolumes[].pvc
-
-`PvcVolumeSource`
-
-PersistentVolumeClaim volume source.
-Use this to mount an existing PVC.
-For StatefulSets, this can reference a volumeClaimTemplate.
-
-### spec.extraVolumes[].pvc.claimName
-
-`string` · required
-
-Name of the PersistentVolumeClaim to mount.
-For StatefulSets, this can be the name of a volumeClaimTemplate.
-
-- rule: {"required":true}
-
-### spec.extraVolumes[].pvc.readOnly
-
-`bool`
-
-Whether the PVC should be mounted read-only.
-Default is false.
-
-### spec.extraVolumes[].serviceAccountToken
-
-`ServiceAccountTokenVolumeSource`
-
-Projected ServiceAccount token volume source.
-Use this to mount a short-lived, audience-bound identity token that the
-kubelet issues for the pod's ServiceAccount and rotates automatically.
-
-### spec.extraVolumes[].serviceAccountToken.audience
-
-`string` · required
-
-Intended audience of the token. The receiving service must identify
-itself with this audience when verifying the token; a token minted for a
-different audience is rejected. Required: an audience-less token would be
-replayable against any service in the cluster.
-
-- rule: {"required":true}
-
-### spec.extraVolumes[].serviceAccountToken.expirationSeconds
-
-`int64`
-
-Requested lifetime of the token in seconds. The kubelet starts rotating
-the token when it passes 80% of its lifetime or 24 hours, whichever is
-shorter. Defaults to 3600 (1 hour). The Kubernetes API enforces a
-minimum of 600 (10 minutes).
-
-- rule: Expiration must be at least 600 seconds (the Kubernetes API minimum)
-
-### spec.extraVolumes[].serviceAccountToken.path
-
-`string`
-
-Filename for the token relative to the mount path.
-Defaults to "token".
-
-### spec.extraVolumes[].clusterTrustBundle
-
-`ClusterTrustBundleVolumeSource`
-
-Projected ClusterTrustBundle volume source.
-Use this to mount the CA certificates of a ClusterTrustBundle, so the
-container can verify servers whose certificates a cluster signer issues
-(the Agent Substrate API's, for one). The kubelet keeps the file current
-as the bundle rotates, which a hand-copied ConfigMap never does.
-Requires the cluster's ClusterTrustBundle and ClusterTrustBundleProjection
-features (certificates.k8s.io/v1beta1).
-OpenTofu engine: not supported -- the hashicorp/kubernetes provider has
-no clusterTrustBundle projection; deploy the workload with the Pulumi
-engine (set planton.dev/provisioner to pulumi).
-
-- rule: set exactly one of name or signerName
-- rule: labelSelector applies only with signerName
-
-### spec.extraVolumes[].clusterTrustBundle.name
-
-`string | valueFrom`
-
-The ClusterTrustBundle to project, by object name. A literal name, or a
-reference to the KubernetesAgentSubstrate whose API trust bundle this is
-(status.outputs.api_trust_bundle_name). Mutually exclusive with
-signer_name. A by-name projection keeps the content the kubelet first
-read, so for a bundle that a reinstall replaces, use signer_name.
-
-- references: KubernetesAgentSubstrate (`status.outputs.api_trust_bundle_name`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: KubernetesAgentSubstrate, name: <that resource's name>, fieldPath: status.outputs.api_trust_bundle_name}} -- a bare string does not parse
-
-### spec.extraVolumes[].clusterTrustBundle.signerName
-
-`string`
-
-Project every ClusterTrustBundle of this signer, deduplicated into one
-file (e.g. "servicedns.podcert.ate.dev/identity"). Mutually exclusive
-with name.
-
-### spec.extraVolumes[].clusterTrustBundle.labelSelector
-
-`KubernetesCoreV1ApiLabelSelector`
-
-Narrows the signer's bundles to those matching the selector. Applies only
-with signer_name. Unset matches NOTHING; set but empty matches every
-bundle of the signer -- upstream's own semantics.
-
-### spec.extraVolumes[].clusterTrustBundle.labelSelector.matchLabels
-
-`map<string, string>`
-
-matchLabels is a map of {key,value} pairs. A single {key,value} in the
-matchLabels map is equivalent to an element of matchExpressions, whose key
-field is "key", the operator is "In", and the values array contains only
-"value". The requirements are ANDed.
-
-### spec.extraVolumes[].clusterTrustBundle.labelSelector.matchExpressions
-
-`[]KubernetesCoreV1ApiLabelSelectorRequirement`
-
-matchExpressions is a list of label selector requirements. The requirements
-are ANDed.
-
-- rule: In and NotIn need at least one value; Exists and DoesNotExist take none
-
-### spec.extraVolumes[].clusterTrustBundle.labelSelector.matchExpressions[].key
-
-`string` · required
-
-key is the label key that the selector applies to.
-
-- rule: {"string":{"minLen":"1"}}
-
-### spec.extraVolumes[].clusterTrustBundle.labelSelector.matchExpressions[].operator
-
-`string` · required
-
-operator represents a key's relationship to a set of values. Valid
-operators are In, NotIn, Exists and DoesNotExist.
-
-- rule: {"string":{"minLen":"1"}}
-
-### spec.extraVolumes[].clusterTrustBundle.labelSelector.matchExpressions[].values
-
-`[]string`
-
-values is an array of string values. If the operator is In or NotIn, the
-values array must be non-empty. If the operator is Exists or DoesNotExist,
-the values array must be empty. This array is replaced during a strategic
-merge patch.
-
-### spec.extraVolumes[].clusterTrustBundle.optional
-
-`bool`
-
-When true, the pod starts even if no bundle matches (the file is then
-absent); when false the pod waits for the bundle.
-
-### spec.extraVolumes[].clusterTrustBundle.path
-
-`string`
-
-File name for the PEM bundle relative to the mount path.
-Defaults to "ca.crt".
-
-### spec.extraVolumes[].podCertificate
-
-`PodCertificateVolumeSource`
-
-Projected pod certificate volume source.
-Use this to give the container a private key and an X.509 certificate the
-kubelet requests from a signer for the pod and rotates before expiry --
-the client certificate a workload presents to an mTLS endpoint (the Agent
-Substrate router's TLS listener, for one).
-Requires the cluster's PodCertificateRequest feature
-(certificates.k8s.io/v1beta1) and a signer controller for signer_name.
-OpenTofu engine: not supported -- the hashicorp/kubernetes provider has
-no podCertificate projection; deploy the workload with the Pulumi engine
-(set planton.dev/provisioner to pulumi).
-
-- rule: keyPath and certificateChainPath are set together
-
-### spec.extraVolumes[].podCertificate.signerName
-
-`string` · required
-
-The signer the kubelet's certificate requests are addressed to. A
-controller for this signer must run in the cluster, or the pod never
-starts. The Agent Substrate router's client certificates come from
-"podidentity.podcert.ate.dev/identity" (the substrate's
-status.outputs.router_client_signer_name).
-
-- rule: {"required":true}
-
-### spec.extraVolumes[].podCertificate.keyType
-
-`string`
-
-The key pair the kubelet generates: RSA3072, RSA4096, ECDSAP256,
-ECDSAP384, ECDSAP521 or ED25519. The signer decides which it accepts.
-
-- rule: keyType must be one of RSA3072, RSA4096, ECDSAP256, ECDSAP384, ECDSAP521, ED25519
-
-### spec.extraVolumes[].podCertificate.maxExpirationSeconds
-
-`int32` · optional (explicit presence)
-
-The longest lifetime the certificate may have, in seconds (3600 to
-7862400). Unset lets the API server choose 86400 (24 hours); the signer
-may issue a shorter one, and kubernetes.io signers never exceed 24 hours.
-
-- rule: {"int32":{"lte":7862400,"gte":3600}}
-
-### spec.extraVolumes[].podCertificate.credentialBundlePath
-
-`string`
-
-File name for the credential bundle -- one file holding the PKCS#8
-private key followed by the certificate chain, so the application reads a
-consistent pair in one atomic read. Defaults to "credential-bundle.pem"
-when no path below is set.
-
-### spec.extraVolumes[].podCertificate.keyPath
-
-`string`
-
-File name for the private key alone. Set together with
-certificate_chain_path; the application must then check the key matches
-the leaf certificate, because the two files can be read mid-rotation.
-
-### spec.extraVolumes[].podCertificate.certificateChainPath
-
-`string`
-
-File name for the certificate chain alone (leaf first). Set together
-with key_path.
-
-### spec.extraVolumes[].podCertificate.userAnnotations
-
-`map<string, string>`
-
-Extra information for the signer, copied into the certificate requests
-the kubelet creates. Keys must be domain-prefixed; signers refuse keys
-they do not recognize.
 
 ### spec.extraEnv
 
@@ -8237,22 +6595,12 @@ validation. Secret values belong in `extra_env_from_secret`.
 - secrets: this value is stored where anyone who can view the resource reads it, so a secret reference (`$secret/...`) here is refused -- put a secret in `extraEnvFromSecret`, which keeps it in a secret store the workload reads by reference
 ### spec.extraEnvFromSecret
 
-`map<string, KubernetesSecretKey>`
+[`map<string, KubernetesSecretKey>`](../../../_docs/types/dev.planton.kubernetes.KubernetesSecretKey.md)
 
 Extra environment variables for both workloads read from existing
 Secrets in Langfuse's namespace, keyed by variable name.
 
-### spec.extraEnvFromSecret.*.name
-
-`string`
-
-The name of the Kubernetes Secret.
-
-### spec.extraEnvFromSecret.*.key
-
-`string`
-
-The key within the Kubernetes Secret.
+Its fields are described once, on the [map<string, KubernetesSecretKey>](../../../_docs/types/dev.planton.kubernetes.KubernetesSecretKey.md) page.
 
 ### spec.helmValues
 

@@ -16,7 +16,7 @@ spec:
           - serviceusage.services.get
           - serviceusage.services.list
           - resourcemanager.projects.get
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: Covers google_project_service (Terraform) / projects.Service (Pulumi) enabling firebase.googleapis.com and fcm.googleapis.com unconditionally, and firebasestorage.googleapis.com / firebaseappcheck.googleapis.com when the spec composes the default bucket / App Check. Both modules pin disable_on_destroy=false, so neither engine ever calls the disable path and serviceusage.services.disable is deliberately not granted. The provider reads the project with resourcemanager.projects.get before its services on every refresh, so a re-plan or destroy needs it (measured live).
@@ -24,7 +24,7 @@ spec:
         permissions:
           - firebase.projects.update
           - firebase.projects.get
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: Covers google_firebase_project (Terraform, beta provider) / firebase.Project (Pulumi). The provider's create GETs projects/{project} first (adopting an already-enabled project) and otherwise calls projects.addFirebase, which Google authorizes as firebase.projects.UPDATE on the project -- there is no firebase.projects.create permission in IAM's inventory, because enabling Firebase is a mutation of an existing GCP project, not the creation of a new resource; get covers the adoption probe, every refresh, and the Admin SDK config read (projects.getAdminSdkConfig) both modules issue for the database_url / storage_bucket / location_id outputs. No delete permission exists to need -- Firebase cannot be removed from a project, and destroy detaches state only. roles/firebase.admin (or roles/firebase.developAdmin) contains both.
@@ -33,17 +33,21 @@ spec:
           - firebasestorage.defaultBucket.create
           - firebasestorage.defaultBucket.get
           - firebasestorage.defaultBucket.delete
-        provenance: derived
+          - storage.buckets.create
+          - storage.buckets.get
+          - storage.buckets.delete
+          - storage.objects.list
+        provenance: proven
         reach: target
         privilege: ordinary
         condition:
           spec_field_set: default_storage_location
-        notes: Covers google_firebase_storage_default_bucket (Terraform, beta provider) / firebase.StorageDefaultBucket (Pulumi) -- create on first apply (projects.defaultBucket.create on the Firebase Storage API), get on refresh, delete on destroy under deletion_policy DELETE (ABANDON and PREVENT call no delete API). The underlying Cloud Storage bucket is created by the Firebase Storage service on the caller's behalf; the Firebase-side permission class is what the API authorizes.
+        notes: Covers google_firebase_storage_default_bucket (Terraform, beta provider) / firebase.StorageDefaultBucket (Pulumi) -- create on first apply (projects.defaultBucket.create on the Firebase Storage API), get on refresh, delete on destroy under deletion_policy DELETE (ABANDON and PREVENT call no delete API). The Firebase Storage service creates the underlying Cloud Storage bucket with the caller's own access, so creating it also needs storage.buckets.create, and then storage.buckets.get to read the new bucket -- both measured live 2026-12-22 with an account holding exactly these permissions. Without the first the project's audit log records it refused, and without the second the bucket is created and the call still fails with an unnamed 403. The delete works the same way and needs storage.buckets.delete together with storage.objects.list -- also measured live 2026-12-22, on an empty bucket, where either one without the other was refused with the same unnamed 403.
       - purpose: ManageAppCheckServiceConfigs
         permissions:
           - firebaseappcheck.services.get
           - firebaseappcheck.services.update
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         condition:

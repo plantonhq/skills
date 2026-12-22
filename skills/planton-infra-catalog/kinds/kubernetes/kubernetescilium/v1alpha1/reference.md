@@ -172,20 +172,8 @@ spec:
 | `spec.bandwidthManager.bbr` | `bool` |  |  |  |
 | `spec.operator` | `KubernetesCiliumOperator` |  |  |  |
 | `spec.operator.replicas` | `int32` |  | `2` |  |
-| `spec.operator.resources` | `ContainerResources` |  |  |  |
-| `spec.operator.resources.limits` | `CpuMemory` |  |  |  |
-| `spec.operator.resources.limits.cpu` | `string` |  |  |  |
-| `spec.operator.resources.limits.memory` | `string` |  |  |  |
-| `spec.operator.resources.requests` | `CpuMemory` |  |  |  |
-| `spec.operator.resources.requests.cpu` | `string` |  |  |  |
-| `spec.operator.resources.requests.memory` | `string` |  |  |  |
-| `spec.agentResources` | `ContainerResources` |  |  |  |
-| `spec.agentResources.limits` | `CpuMemory` |  |  |  |
-| `spec.agentResources.limits.cpu` | `string` |  |  |  |
-| `spec.agentResources.limits.memory` | `string` |  |  |  |
-| `spec.agentResources.requests` | `CpuMemory` |  |  |  |
-| `spec.agentResources.requests.cpu` | `string` |  |  |  |
-| `spec.agentResources.requests.memory` | `string` |  |  |  |
+| `spec.operator.resources` | [`KubernetesCoreV1ApiResourceRequirements`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md) |  |  |  |
+| `spec.agentResources` | [`KubernetesCoreV1ApiResourceRequirements`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md) |  |  |  |
 | `spec.prometheus` | `KubernetesCiliumPrometheus` |  |  |  |
 | `spec.prometheus.enabled` | `bool` |  |  |  |
 | `spec.prometheus.serviceMonitor` | `bool` |  |  |  |
@@ -204,7 +192,7 @@ a KubernetesNamespace resource.
 
 - references: KubernetesNamespace (`spec.name`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: KubernetesNamespace, name: <that resource's name>, fieldPath: spec.name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: KubernetesNamespace, name: <that resource's name>, fieldPath: spec.name}}
 
 ### spec.createNamespace
 
@@ -598,76 +586,20 @@ cannot schedule and the rollout never settles.
 
 ### spec.operator.resources
 
-`ContainerResources`
+[`KubernetesCoreV1ApiResourceRequirements`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md)
 
 Operator container resources. Empty = chart defaults.
 
-### spec.operator.resources.limits
-
-`CpuMemory`
-
-The resource limits for the container.
-Specify the maximum amount of CPU and memory that the container can use.
-
-### spec.operator.resources.limits.cpu
-
-`string`
-
-### spec.operator.resources.limits.memory
-
-`string`
-
-### spec.operator.resources.requests
-
-`CpuMemory`
-
-The resource requests for the container.
-Specify the minimum amount of CPU and memory that the container is guaranteed.
-
-### spec.operator.resources.requests.cpu
-
-`string`
-
-### spec.operator.resources.requests.memory
-
-`string`
+Its fields are described once, on the [KubernetesCoreV1ApiResourceRequirements](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md) page.
 
 ### spec.agentResources
 
-`ContainerResources`
+[`KubernetesCoreV1ApiResourceRequirements`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md)
 
 Agent (cilium DaemonSet) container resources. Empty = chart defaults
 (no requests/limits — size deliberately for production).
 
-### spec.agentResources.limits
-
-`CpuMemory`
-
-The resource limits for the container.
-Specify the maximum amount of CPU and memory that the container can use.
-
-### spec.agentResources.limits.cpu
-
-`string`
-
-### spec.agentResources.limits.memory
-
-`string`
-
-### spec.agentResources.requests
-
-`CpuMemory`
-
-The resource requests for the container.
-Specify the minimum amount of CPU and memory that the container is guaranteed.
-
-### spec.agentResources.requests.cpu
-
-`string`
-
-### spec.agentResources.requests.memory
-
-`string`
+Its fields are described once, on the [KubernetesCoreV1ApiResourceRequirements](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md) page.
 
 ### spec.prometheus
 

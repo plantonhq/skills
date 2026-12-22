@@ -194,13 +194,7 @@ spec:
 | `spec.hub.allowNamedServers` | `bool` |  |  |  |
 | `spec.hub.namedServerLimitPerUser` | `int32` |  |  |  |
 | `spec.hub.shutdownOnLogout` | `bool` |  |  |  |
-| `spec.hub.resources` | `ContainerResources` |  |  |  |
-| `spec.hub.resources.limits` | `CpuMemory` |  |  |  |
-| `spec.hub.resources.limits.cpu` | `string` |  |  |  |
-| `spec.hub.resources.limits.memory` | `string` |  |  |  |
-| `spec.hub.resources.requests` | `CpuMemory` |  |  |  |
-| `spec.hub.resources.requests.cpu` | `string` |  |  |  |
-| `spec.hub.resources.requests.memory` | `string` |  |  |  |
+| `spec.hub.resources` | [`KubernetesCoreV1ApiResourceRequirements`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md) |  |  |  |
 | `spec.authentication` | `KubernetesJupyterHubAuth` |  |  |  |
 | `spec.authentication.sharedPassword` | `KubernetesJupyterHubDummyAuth` |  |  |  |
 | `spec.authentication.sharedPassword.passwordSecret` | `KubernetesJupyterHubExistingSecretRef` |  |  |  |
@@ -240,13 +234,7 @@ spec:
 | `spec.proxy` | `KubernetesJupyterHubProxy` |  |  |  |
 | `spec.proxy.serviceType` | `string` |  | `ClusterIP` |  |
 | `spec.proxy.serviceAnnotations` | `map<string, string>` |  |  |  |
-| `spec.proxy.resources` | `ContainerResources` |  |  |  |
-| `spec.proxy.resources.limits` | `CpuMemory` |  |  |  |
-| `spec.proxy.resources.limits.cpu` | `string` |  |  |  |
-| `spec.proxy.resources.limits.memory` | `string` |  |  |  |
-| `spec.proxy.resources.requests` | `CpuMemory` |  |  |  |
-| `spec.proxy.resources.requests.cpu` | `string` |  |  |  |
-| `spec.proxy.resources.requests.memory` | `string` |  |  |  |
+| `spec.proxy.resources` | [`KubernetesCoreV1ApiResourceRequirements`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md) |  |  |  |
 | `spec.singleUser` | `KubernetesJupyterHubSingleUser` |  |  |  |
 | `spec.singleUser.image` | `KubernetesJupyterHubImage` |  |  |  |
 | `spec.singleUser.image.repository` | `string` | yes |  |  |
@@ -308,7 +296,7 @@ collides.
 
 - references: KubernetesNamespace (`spec.name`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: KubernetesNamespace, name: <that resource's name>, fieldPath: spec.name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: KubernetesNamespace, name: <that resource's name>, fieldPath: spec.name}}
 
 ### spec.createNamespace
 
@@ -392,7 +380,7 @@ a literal value.
 
 - references: KubernetesPostgres (`status.outputs.rw_service`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: KubernetesPostgres, name: <that resource's name>, fieldPath: status.outputs.rw_service}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: KubernetesPostgres, name: <that resource's name>, fieldPath: status.outputs.rw_service}}
 
 ### spec.hub.database.postgres.port
 
@@ -448,7 +436,7 @@ Same-namespace constraint applies.
 
 - references: KubernetesPostgres (`status.outputs.password_secret.name`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: KubernetesPostgres, name: <that resource's name>, fieldPath: status.outputs.password_secret.name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: KubernetesPostgres, name: <that resource's name>, fieldPath: status.outputs.password_secret.name}}
 
 ### spec.hub.database.postgres.passwordSecret.secretKey
 
@@ -474,7 +462,7 @@ resource's client Service.
 
 - references: KubernetesMysql (`status.outputs.primary_service`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: KubernetesMysql, name: <that resource's name>, fieldPath: status.outputs.primary_service}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: KubernetesMysql, name: <that resource's name>, fieldPath: status.outputs.primary_service}}
 
 ### spec.hub.database.mysql.port
 
@@ -525,7 +513,7 @@ applies.
 
 - references: KubernetesMysql (`status.outputs.root_password_secret.name`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: KubernetesMysql, name: <that resource's name>, fieldPath: status.outputs.root_password_secret.name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: KubernetesMysql, name: <that resource's name>, fieldPath: status.outputs.root_password_secret.name}}
 
 ### spec.hub.database.mysql.passwordSecret.secretKey
 
@@ -583,41 +571,15 @@ abandonment better than logout does.
 
 ### spec.hub.resources
 
-`ContainerResources`
+[`KubernetesCoreV1ApiResourceRequirements`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md)
 
-CPU/memory for the hub container. Empty = the chart's defaults
+Resource requests and limits for the hub container: cpu, memory,
+or any resource Kubernetes takes (e.g. ephemeral-storage).
+Empty = the chart's defaults
 (no requests). The hub is light — 512Mi/0.5cpu carries hundreds
 of users.
 
-### spec.hub.resources.limits
-
-`CpuMemory`
-
-The resource limits for the container.
-Specify the maximum amount of CPU and memory that the container can use.
-
-### spec.hub.resources.limits.cpu
-
-`string`
-
-### spec.hub.resources.limits.memory
-
-`string`
-
-### spec.hub.resources.requests
-
-`CpuMemory`
-
-The resource requests for the container.
-Specify the minimum amount of CPU and memory that the container is guaranteed.
-
-### spec.hub.resources.requests.cpu
-
-`string`
-
-### spec.hub.resources.requests.memory
-
-`string`
+Its fields are described once, on the [KubernetesCoreV1ApiResourceRequirements](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md) page.
 
 ### spec.authentication
 
@@ -954,40 +916,14 @@ static IPs) when `service_type` is LoadBalancer.
 
 ### spec.proxy.resources
 
-`ContainerResources`
+[`KubernetesCoreV1ApiResourceRequirements`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md)
 
-CPU/memory for the CHP container. Empty = the chart's defaults
+Resource requests and limits for the CHP container: cpu, memory,
+or any resource Kubernetes takes (e.g. ephemeral-storage).
+Empty = the chart's defaults
 (no requests).
 
-### spec.proxy.resources.limits
-
-`CpuMemory`
-
-The resource limits for the container.
-Specify the maximum amount of CPU and memory that the container can use.
-
-### spec.proxy.resources.limits.cpu
-
-`string`
-
-### spec.proxy.resources.limits.memory
-
-`string`
-
-### spec.proxy.resources.requests
-
-`CpuMemory`
-
-The resource requests for the container.
-Specify the minimum amount of CPU and memory that the container is guaranteed.
-
-### spec.proxy.resources.requests.cpu
-
-`string`
-
-### spec.proxy.resources.requests.memory
-
-`string`
+Its fields are described once, on the [KubernetesCoreV1ApiResourceRequirements](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md) page.
 
 ### spec.singleUser
 

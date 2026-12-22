@@ -54,13 +54,7 @@ spec:
 |---|---|---|---|---|
 | `spec.namespace` | `string \| valueFrom` | yes |  | KubernetesNamespace (`spec.name`) |
 | `spec.createNamespace` | `bool` |  |  |  |
-| `spec.containerResources` | `ContainerResources` |  |  |  |
-| `spec.containerResources.limits` | `CpuMemory` |  |  |  |
-| `spec.containerResources.limits.cpu` | `string` |  |  |  |
-| `spec.containerResources.limits.memory` | `string` |  |  |  |
-| `spec.containerResources.requests` | `CpuMemory` |  |  |  |
-| `spec.containerResources.requests.cpu` | `string` |  |  |  |
-| `spec.containerResources.requests.memory` | `string` |  |  |  |
+| `spec.containerResources` | [`KubernetesCoreV1ApiResourceRequirements`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md) |  |  |  |
 | `spec.helmValues` | `map<string, string>` |  |  |  |
 | `spec.ingress` | `KubernetesJenkinsIngress` |  |  |  |
 | `spec.ingress.enabled` | `bool` |  |  |  |
@@ -76,7 +70,7 @@ Kubernetes Namespace
 
 - references: KubernetesNamespace (`spec.name`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: KubernetesNamespace, name: <that resource's name>, fieldPath: spec.name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: KubernetesNamespace, name: <that resource's name>, fieldPath: spec.name}}
 
 ### spec.createNamespace
 
@@ -86,39 +80,12 @@ flag to indicate if the namespace should be created
 
 ### spec.containerResources
 
-`ContainerResources`
+[`KubernetesCoreV1ApiResourceRequirements`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md)
 
-The CPU and memory resources allocated to the Jenkins container.
+The resource requests and limits of the Jenkins container: cpu, memory, or
+any resource Kubernetes takes (e.g. ephemeral-storage).
 
-### spec.containerResources.limits
-
-`CpuMemory`
-
-The resource limits for the container.
-Specify the maximum amount of CPU and memory that the container can use.
-
-### spec.containerResources.limits.cpu
-
-`string`
-
-### spec.containerResources.limits.memory
-
-`string`
-
-### spec.containerResources.requests
-
-`CpuMemory`
-
-The resource requests for the container.
-Specify the minimum amount of CPU and memory that the container is guaranteed.
-
-### spec.containerResources.requests.cpu
-
-`string`
-
-### spec.containerResources.requests.memory
-
-`string`
+Its fields are described once, on the [KubernetesCoreV1ApiResourceRequirements](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md) page.
 
 ### spec.helmValues
 

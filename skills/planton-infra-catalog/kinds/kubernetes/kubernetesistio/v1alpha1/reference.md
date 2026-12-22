@@ -144,23 +144,12 @@ spec:
 | `spec.istiod.autoscale.minReplicas` | `int32` |  | `1` |  |
 | `spec.istiod.autoscale.maxReplicas` | `int32` |  | `5` |  |
 | `spec.istiod.autoscale.targetCpuUtilizationPercent` | `int32` |  | `80` |  |
-| `spec.istiod.resources` | `ContainerResources` |  |  |  |
-| `spec.istiod.resources.limits` | `CpuMemory` |  |  |  |
-| `spec.istiod.resources.limits.cpu` | `string` |  |  |  |
-| `spec.istiod.resources.limits.memory` | `string` |  |  |  |
-| `spec.istiod.resources.requests` | `CpuMemory` |  |  |  |
-| `spec.istiod.resources.requests.cpu` | `string` |  |  |  |
-| `spec.istiod.resources.requests.memory` | `string` |  |  |  |
+| `spec.istiod.resources` | [`KubernetesCoreV1ApiResourceRequirements`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md) |  |  |  |
 | `spec.istiod.logLevel` | `string` |  | `default:info` |  |
 | `spec.istiod.podDisruptionBudget` | `bool` |  | `true` |  |
 | `spec.istiod.priorityClassName` | `string` |  |  |  |
 | `spec.istiod.nodeSelector` | `map<string, string>` |  |  |  |
-| `spec.istiod.tolerations` | `[]WorkloadToleration` |  |  |  |
-| `spec.istiod.tolerations[].key` | `string` |  |  |  |
-| `spec.istiod.tolerations[].operator` | `string` |  |  |  |
-| `spec.istiod.tolerations[].value` | `string` |  |  |  |
-| `spec.istiod.tolerations[].effect` | `string` |  |  |  |
-| `spec.istiod.tolerations[].tolerationSeconds` | `int64` |  |  |  |
+| `spec.istiod.tolerations` | [`[]KubernetesCoreV1ApiToleration`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiToleration.md) |  |  |  |
 | `spec.meshConfig` | `KubernetesIstioMeshConfig` |  |  |  |
 | `spec.meshConfig.trustDomain` | `string` |  | `cluster.local` |  |
 | `spec.meshConfig.outboundTrafficPolicyMode` | `string` |  |  |  |
@@ -170,13 +159,7 @@ spec:
 | `spec.meshConfig.meshId` | `string` |  |  |  |
 | `spec.meshConfig.enablePrometheusMerge` | `bool` |  | `true` |  |
 | `spec.proxy` | `KubernetesIstioProxy` |  |  |  |
-| `spec.proxy.resources` | `ContainerResources` |  |  |  |
-| `spec.proxy.resources.limits` | `CpuMemory` |  |  |  |
-| `spec.proxy.resources.limits.cpu` | `string` |  |  |  |
-| `spec.proxy.resources.limits.memory` | `string` |  |  |  |
-| `spec.proxy.resources.requests` | `CpuMemory` |  |  |  |
-| `spec.proxy.resources.requests.cpu` | `string` |  |  |  |
-| `spec.proxy.resources.requests.memory` | `string` |  |  |  |
+| `spec.proxy.resources` | [`KubernetesCoreV1ApiResourceRequirements`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md) |  |  |  |
 | `spec.proxy.logLevel` | `string` |  |  |  |
 | `spec.proxy.autoInject` | `string` |  |  |  |
 | `spec.proxy.clusterDomain` | `string` |  | `cluster.local` |  |
@@ -190,13 +173,7 @@ spec:
 | `spec.cni.cniConfDir` | `string` |  |  |  |
 | `spec.cni.chained` | `bool` |  | `true` |  |
 | `spec.ztunnel` | `KubernetesIstioZtunnel` |  |  |  |
-| `spec.ztunnel.resources` | `ContainerResources` |  |  |  |
-| `spec.ztunnel.resources.limits` | `CpuMemory` |  |  |  |
-| `spec.ztunnel.resources.limits.cpu` | `string` |  |  |  |
-| `spec.ztunnel.resources.limits.memory` | `string` |  |  |  |
-| `spec.ztunnel.resources.requests` | `CpuMemory` |  |  |  |
-| `spec.ztunnel.resources.requests.cpu` | `string` |  |  |  |
-| `spec.ztunnel.resources.requests.memory` | `string` |  |  |  |
+| `spec.ztunnel.resources` | [`KubernetesCoreV1ApiResourceRequirements`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md) |  |  |  |
 | `spec.ztunnel.logLevel` | `string` |  |  |  |
 | `spec.gatewayDefaults` | `KubernetesIstioGatewayDefaults` |  |  |  |
 | `spec.gatewayDefaults.serviceType` | `string` |  |  |  |
@@ -223,7 +200,7 @@ resource.
 
 - references: KubernetesNamespace (`spec.name`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: KubernetesNamespace, name: <that resource's name>, fieldPath: spec.name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: KubernetesNamespace, name: <that resource's name>, fieldPath: spec.name}}
 
 ### spec.createNamespace
 
@@ -350,40 +327,13 @@ Target average CPU utilization percentage. Chart default: 80.
 
 ### spec.istiod.resources
 
-`ContainerResources`
+[`KubernetesCoreV1ApiResourceRequirements`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md)
 
-istiod container CPU/memory requests and limits. Chart default request:
+istiod container requests and limits: cpu, memory, or any resource
+Kubernetes takes (e.g. ephemeral-storage). Chart default request:
 500m CPU / 2Gi memory.
 
-### spec.istiod.resources.limits
-
-`CpuMemory`
-
-The resource limits for the container.
-Specify the maximum amount of CPU and memory that the container can use.
-
-### spec.istiod.resources.limits.cpu
-
-`string`
-
-### spec.istiod.resources.limits.memory
-
-`string`
-
-### spec.istiod.resources.requests
-
-`CpuMemory`
-
-The resource requests for the container.
-Specify the minimum amount of CPU and memory that the container is guaranteed.
-
-### spec.istiod.resources.requests.cpu
-
-`string`
-
-### spec.istiod.resources.requests.memory
-
-`string`
+Its fields are described once, on the [KubernetesCoreV1ApiResourceRequirements](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md) page.
 
 ### spec.istiod.logLevel
 
@@ -419,46 +369,13 @@ Node selector for istiod pods.
 
 ### spec.istiod.tolerations
 
-`[]WorkloadToleration`
+[`[]KubernetesCoreV1ApiToleration`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiToleration.md)
 
 Tolerations for istiod pods.
 
-### spec.istiod.tolerations[].key
+Its fields are described once, on the [[]KubernetesCoreV1ApiToleration](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiToleration.md) page.
 
-`string`
-
-Taint key to tolerate. Empty key with operator "Exists" tolerates every taint.
-
-### spec.istiod.tolerations[].operator
-
-`string`
-
-How key/value match: "Equal" (default — value must match too) or "Exists"
-(key presence alone matches).
-
-- rule: Toleration operator must be either "Equal" or "Exists"
-
-### spec.istiod.tolerations[].value
-
-`string`
-
-Taint value to match when operator is "Equal".
-
-### spec.istiod.tolerations[].effect
-
-`string`
-
-Which taint effect is tolerated: "NoSchedule", "PreferNoSchedule", or
-"NoExecute". Empty tolerates all effects for the key.
-
-- rule: Toleration effect must be one of "NoSchedule", "PreferNoSchedule", or "NoExecute"
-
-### spec.istiod.tolerations[].tolerationSeconds
-
-`int64` · optional (explicit presence)
-
-For "NoExecute" taints only: how many seconds already-running pods stay bound
-after the taint appears. Unset means tolerate forever.
+- rule: A toleration with operator Exists matches any value, so it takes no value
 
 ### spec.meshConfig
 
@@ -538,41 +455,14 @@ and gateway proxies. Ignored by ambient ztunnel (size it via `ztunnel`).
 
 ### spec.proxy.resources
 
-`ContainerResources`
+[`KubernetesCoreV1ApiResourceRequirements`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md)
 
-Per-proxy container CPU/memory requests and limits. Chart default:
+Per-proxy container requests and limits: cpu, memory, or any resource
+Kubernetes takes (e.g. ephemeral-storage). Chart default:
 request 100m/128Mi, limit 2000m/1Gi. These multiply across every injected
 pod — size deliberately on large meshes.
 
-### spec.proxy.resources.limits
-
-`CpuMemory`
-
-The resource limits for the container.
-Specify the maximum amount of CPU and memory that the container can use.
-
-### spec.proxy.resources.limits.cpu
-
-`string`
-
-### spec.proxy.resources.limits.memory
-
-`string`
-
-### spec.proxy.resources.requests
-
-`CpuMemory`
-
-The resource requests for the container.
-Specify the minimum amount of CPU and memory that the container is guaranteed.
-
-### spec.proxy.resources.requests.cpu
-
-`string`
-
-### spec.proxy.resources.requests.memory
-
-`string`
+Its fields are described once, on the [KubernetesCoreV1ApiResourceRequirements](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md) page.
 
 ### spec.proxy.logLevel
 
@@ -684,41 +574,14 @@ ztunnel (ambient node proxy) tuning. Only meaningful in ambient mode.
 
 ### spec.ztunnel.resources
 
-`ContainerResources`
+[`KubernetesCoreV1ApiResourceRequirements`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md)
 
-ztunnel container CPU/memory requests and limits. Chart default request:
+ztunnel container requests and limits: cpu, memory, or any resource
+Kubernetes takes (e.g. ephemeral-storage). Chart default request:
 200m CPU / 512Mi memory (sized for ~200k-pod clusters; scale with cluster
 size and connection volume).
 
-### spec.ztunnel.resources.limits
-
-`CpuMemory`
-
-The resource limits for the container.
-Specify the maximum amount of CPU and memory that the container can use.
-
-### spec.ztunnel.resources.limits.cpu
-
-`string`
-
-### spec.ztunnel.resources.limits.memory
-
-`string`
-
-### spec.ztunnel.resources.requests
-
-`CpuMemory`
-
-The resource requests for the container.
-Specify the minimum amount of CPU and memory that the container is guaranteed.
-
-### spec.ztunnel.resources.requests.cpu
-
-`string`
-
-### spec.ztunnel.resources.requests.memory
-
-`string`
+Its fields are described once, on the [KubernetesCoreV1ApiResourceRequirements](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md) page.
 
 ### spec.ztunnel.logLevel
 

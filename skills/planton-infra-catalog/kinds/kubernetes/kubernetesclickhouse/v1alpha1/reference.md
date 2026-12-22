@@ -83,20 +83,11 @@ spec:
 | `spec.namespace` | `string \| valueFrom` | yes |  | KubernetesNamespace (`spec.name`) |
 | `spec.createNamespace` | `bool` |  |  |  |
 | `spec.version` | `string` | yes |  |  |
-| `spec.image` | `ContainerImage` |  |  |  |
-| `spec.image.repo` | `string` |  |  |  |
-| `spec.image.tag` | `string` |  |  |  |
-| `spec.image.pullSecretName` | `string` |  |  |  |
+| `spec.image` | [`ContainerImage`](../../../_docs/types/dev.planton.kubernetes.ContainerImage.md) |  |  |  |
 | `spec.clusterName` | `string` |  | `main` |  |
 | `spec.shards` | `int32` |  | `1` |  |
 | `spec.replicas` | `int32` |  | `1` |  |
-| `spec.resources` | `ContainerResources` |  |  |  |
-| `spec.resources.limits` | `CpuMemory` |  |  |  |
-| `spec.resources.limits.cpu` | `string` |  |  |  |
-| `spec.resources.limits.memory` | `string` |  |  |  |
-| `spec.resources.requests` | `CpuMemory` |  |  |  |
-| `spec.resources.requests.cpu` | `string` |  |  |  |
-| `spec.resources.requests.memory` | `string` |  |  |  |
+| `spec.resources` | [`KubernetesCoreV1ApiResourceRequirements`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md) |  |  |  |
 | `spec.diskSize` | `string` | yes |  |  |
 | `spec.storageClass` | `string \| valueFrom` |  |  | KubernetesStorageClass (`status.outputs.storage_class_name`) |
 | `spec.logDiskSize` | `string` |  |  |  |
@@ -105,13 +96,7 @@ spec:
 | `spec.coordination.type` | `enum` |  |  |  |
 | `spec.coordination.keeper` | `KubernetesClickHouseManagedKeeper` |  |  |  |
 | `spec.coordination.keeper.replicas` | `int32` |  | `3` |  |
-| `spec.coordination.keeper.resources` | `ContainerResources` |  |  |  |
-| `spec.coordination.keeper.resources.limits` | `CpuMemory` |  |  |  |
-| `spec.coordination.keeper.resources.limits.cpu` | `string` |  |  |  |
-| `spec.coordination.keeper.resources.limits.memory` | `string` |  |  |  |
-| `spec.coordination.keeper.resources.requests` | `CpuMemory` |  |  |  |
-| `spec.coordination.keeper.resources.requests.cpu` | `string` |  |  |  |
-| `spec.coordination.keeper.resources.requests.memory` | `string` |  |  |  |
+| `spec.coordination.keeper.resources` | [`KubernetesCoreV1ApiResourceRequirements`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md) |  |  |  |
 | `spec.coordination.keeper.diskSize` | `string` |  | `10Gi` |  |
 | `spec.coordination.keeper.storageClass` | `string \| valueFrom` |  |  | KubernetesStorageClass (`status.outputs.storage_class_name`) |
 | `spec.coordination.external` | `KubernetesClickHouseExternalCoordination` |  |  |  |
@@ -141,12 +126,7 @@ spec:
 | `spec.spreadReplicasAcrossNodes` | `bool` |  |  |  |
 | `spec.pdbMaxUnavailable` | `int32` |  | `1` |  |
 | `spec.nodeSelector` | `map<string, string>` |  |  |  |
-| `spec.tolerations` | `[]WorkloadToleration` |  |  |  |
-| `spec.tolerations[].key` | `string` |  |  |  |
-| `spec.tolerations[].operator` | `string` |  |  |  |
-| `spec.tolerations[].value` | `string` |  |  |  |
-| `spec.tolerations[].effect` | `string` |  |  |  |
-| `spec.tolerations[].tolerationSeconds` | `int64` |  |  |  |
+| `spec.tolerations` | [`[]KubernetesCoreV1ApiToleration`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiToleration.md) |  |  |  |
 | `spec.serviceAnnotations` | `map<string, string>` |  |  |  |
 | `spec.stopped` | `bool` |  |  |  |
 | `spec.imagePullSecrets` | `[]string` |  |  |  |
@@ -165,7 +145,7 @@ be watching this namespace (see the operator kind's
 
 - references: KubernetesNamespace (`spec.name`)
 - rule: {"required":true}
-- rule: write as {value: <literal>} or {valueFrom: {kind: KubernetesNamespace, name: <that resource's name>, fieldPath: spec.name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: KubernetesNamespace, name: <that resource's name>, fieldPath: spec.name}}
 
 ### spec.createNamespace
 
@@ -189,29 +169,13 @@ cluster upgrades happen implicitly on pod restarts.
 
 ### spec.image
 
-`ContainerImage`
+[`ContainerImage`](../../../_docs/types/dev.planton.kubernetes.ContainerImage.md)
 
 Override the ClickHouse server image (air-gap / private-mirror
 path). `repo` empty = "clickhouse/clickhouse-server"; `tag` empty
 = `version`.
 
-### spec.image.repo
-
-`string`
-
-The repository of the image (e.g., "gcr.io/project/image").
-
-### spec.image.tag
-
-`string`
-
-The tag of the image (e.g., "latest" or "1.0.0").
-
-### spec.image.pullSecretName
-
-`string`
-
-The name of the image pull secret for private image repositories.
+Its fields are described once, on the [ContainerImage](../../../_docs/types/dev.planton.kubernetes.ContainerImage.md) page.
 
 ### spec.clusterName
 
@@ -260,43 +224,15 @@ loses that shard's data. Production: 2–3.
 
 ### spec.resources
 
-`ContainerResources`
+[`KubernetesCoreV1ApiResourceRequirements`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md)
 
-CPU and memory for each ClickHouse host container. Empty = no
+Resources for each ClickHouse host container. Empty = no
 requests/limits (schedulable anywhere, no protection). ClickHouse
 is memory-hungry under analytical load: give production hosts at
 least 4Gi and set `max_server_memory_usage_to_ram_ratio` (via
 `settings`) if the limit is tight.
 
-### spec.resources.limits
-
-`CpuMemory`
-
-The resource limits for the container.
-Specify the maximum amount of CPU and memory that the container can use.
-
-### spec.resources.limits.cpu
-
-`string`
-
-### spec.resources.limits.memory
-
-`string`
-
-### spec.resources.requests
-
-`CpuMemory`
-
-The resource requests for the container.
-Specify the minimum amount of CPU and memory that the container is guaranteed.
-
-### spec.resources.requests.cpu
-
-`string`
-
-### spec.resources.requests.memory
-
-`string`
+Its fields are described once, on the [KubernetesCoreV1ApiResourceRequirements](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md) page.
 
 ### spec.diskSize
 
@@ -318,7 +254,7 @@ reference to a KubernetesStorageClass resource. Empty = the
 cluster's default storage class.
 
 - references: KubernetesStorageClass (`status.outputs.storage_class_name`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: KubernetesStorageClass, name: <that resource's name>, fieldPath: status.outputs.storage_class_name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: KubernetesStorageClass, name: <that resource's name>, fieldPath: status.outputs.storage_class_name}}
 
 ### spec.logDiskSize
 
@@ -390,41 +326,13 @@ fault tolerance), 3 (production — survives one node loss), or 5
 
 ### spec.coordination.keeper.resources
 
-`ContainerResources`
+[`KubernetesCoreV1ApiResourceRequirements`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md)
 
-CPU and memory per Keeper pod. Keeper is deliberately light
+Resources per Keeper pod. Keeper is deliberately light
 (C++, no JVM): 100m/256Mi requests with 500m/1Gi limits carry most
 clusters. Empty = operator defaults.
 
-### spec.coordination.keeper.resources.limits
-
-`CpuMemory`
-
-The resource limits for the container.
-Specify the maximum amount of CPU and memory that the container can use.
-
-### spec.coordination.keeper.resources.limits.cpu
-
-`string`
-
-### spec.coordination.keeper.resources.limits.memory
-
-`string`
-
-### spec.coordination.keeper.resources.requests
-
-`CpuMemory`
-
-The resource requests for the container.
-Specify the minimum amount of CPU and memory that the container is guaranteed.
-
-### spec.coordination.keeper.resources.requests.cpu
-
-`string`
-
-### spec.coordination.keeper.resources.requests.memory
-
-`string`
+Its fields are described once, on the [KubernetesCoreV1ApiResourceRequirements](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md) page.
 
 ### spec.coordination.keeper.diskSize
 
@@ -444,7 +352,7 @@ Storage class for the Keeper volumes. Empty = the cluster's
 default storage class.
 
 - references: KubernetesStorageClass (`status.outputs.storage_class_name`)
-- rule: write as {value: <literal>} or {valueFrom: {kind: KubernetesStorageClass, name: <that resource's name>, fieldPath: status.outputs.storage_class_name}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: KubernetesStorageClass, name: <that resource's name>, fieldPath: status.outputs.storage_class_name}}
 
 ### spec.coordination.external
 
@@ -529,7 +437,7 @@ client reads it (`auth_secret_name` output, key = this user's
 name). Every named user authenticates with a password: the kind
 never provisions a passwordless named user.
 
-- rule: write as {value: <literal>} or {valueFrom: {kind: <Kind>, name: <that resource's name>, fieldPath: status.outputs.<output>}} -- a bare string does not parse
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: <Kind>, name: <that resource's name>, fieldPath: status.outputs.<output>}}
 
 ### spec.users[].profile
 
@@ -704,46 +612,13 @@ Node selector for every ClickHouse host pod.
 
 ### spec.tolerations
 
-`[]WorkloadToleration`
+[`[]KubernetesCoreV1ApiToleration`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiToleration.md)
 
 Tolerations for every ClickHouse host pod.
 
-### spec.tolerations[].key
+Its fields are described once, on the [[]KubernetesCoreV1ApiToleration](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiToleration.md) page.
 
-`string`
-
-Taint key to tolerate. Empty key with operator "Exists" tolerates every taint.
-
-### spec.tolerations[].operator
-
-`string`
-
-How key/value match: "Equal" (default — value must match too) or "Exists"
-(key presence alone matches).
-
-- rule: Toleration operator must be either "Equal" or "Exists"
-
-### spec.tolerations[].value
-
-`string`
-
-Taint value to match when operator is "Equal".
-
-### spec.tolerations[].effect
-
-`string`
-
-Which taint effect is tolerated: "NoSchedule", "PreferNoSchedule", or
-"NoExecute". Empty tolerates all effects for the key.
-
-- rule: Toleration effect must be one of "NoSchedule", "PreferNoSchedule", or "NoExecute"
-
-### spec.tolerations[].tolerationSeconds
-
-`int64` · optional (explicit presence)
-
-For "NoExecute" taints only: how many seconds already-running pods stay bound
-after the taint appears. Unset means tolerate forever.
+- rule: A toleration with operator Exists matches any value, so it takes no value
 
 ### spec.serviceAnnotations
 
