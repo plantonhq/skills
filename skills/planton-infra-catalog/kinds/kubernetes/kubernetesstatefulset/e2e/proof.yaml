@@ -1,0 +1,100 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: kubernetesstatefulset
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: /namespaces:create,delete,get,patch,update
+              reach: target
+            - key: apps/statefulsets:create,delete,get,patch,update,watch
+              reach: target
+            - key: /secrets:create,delete,get,patch,update
+              reach: target
+            - key: /services:create,delete,get,patch,update
+              reach: target
+            - key: policy/poddisruptionbudgets:create,delete,get,patch,update
+              reach: target
+            - key: apps/statefulsets:list,watch
+              reach: target
+            - key: policy/poddisruptionbudgets:list,watch
+              reach: target
+            - key: /endpoints,events,pods,secrets,services:list,watch
+              reach: target
+            - key: /namespaces:list,watch
+              reach: target
+            - key: external-secrets.io/externalsecrets:create,delete,get,list,patch,update,watch
+              reach: target
+          granted_permissions:
+            - /endpoints:list
+            - /endpoints:watch
+            - /events:list
+            - /events:watch
+            - /namespaces:create
+            - /namespaces:delete
+            - /namespaces:get
+            - /namespaces:list
+            - /namespaces:patch
+            - /namespaces:update
+            - /namespaces:watch
+            - /pods:list
+            - /pods:watch
+            - /secrets:create
+            - /secrets:delete
+            - /secrets:get
+            - /secrets:list
+            - /secrets:patch
+            - /secrets:update
+            - /secrets:watch
+            - /services:create
+            - /services:delete
+            - /services:get
+            - /services:list
+            - /services:patch
+            - /services:update
+            - /services:watch
+            - apps/statefulsets:create
+            - apps/statefulsets:delete
+            - apps/statefulsets:get
+            - apps/statefulsets:list
+            - apps/statefulsets:patch
+            - apps/statefulsets:update
+            - apps/statefulsets:watch
+            - external-secrets.io/externalsecrets:create
+            - external-secrets.io/externalsecrets:delete
+            - external-secrets.io/externalsecrets:get
+            - external-secrets.io/externalsecrets:list
+            - external-secrets.io/externalsecrets:patch
+            - external-secrets.io/externalsecrets:update
+            - external-secrets.io/externalsecrets:watch
+            - policy/poddisruptionbudgets:create
+            - policy/poddisruptionbudgets:delete
+            - policy/poddisruptionbudgets:get
+            - policy/poddisruptionbudgets:list
+            - policy/poddisruptionbudgets:patch
+            - policy/poddisruptionbudgets:update
+            - policy/poddisruptionbudgets:watch
+          import:
+            reason: plan after blind re-import proposes [delete create] on kubectl_manifest.rollout -- the recipes imported the wrong resource or missed one; deployed state kept at /var/folders/wl/2_91vnrs1t5cqqy2_f6f377h0000gn/T/planton-e2e-tf-1973553615/terraform.tfstate.pre-roundtrip
+            recipe_digest: 31f65d52b6a0640d9db204670ab43666b536aac7c7e076407579a87c13d62869
+            result: failed
+          module_digest: 5eb8031c619c53749d77143961ad250546bb9f4a2d305f151f0e038ae2811dfd
+          proven_on: "2026-12-23"
+          scenarios:
+            - behavioral-external-scaler-keeps-size
+            - hardened-with-sidecar
+            - minimal
+            - multi-replica
+            - no-create-namespace
+            - parallel-policy
+            - with-configmap
+            - with-env-vars
+            - with-external-secret-delivery
+            - with-pdb
+            - with-probes
+            - with-pvc
+            - with-pvc-retention
+            - with-secrets
+            - with-update-strategy
+          source: e2e-prove run on 2026-12-23T01:00:52Z

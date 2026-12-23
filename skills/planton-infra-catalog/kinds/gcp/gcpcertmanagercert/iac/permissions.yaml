@@ -16,7 +16,7 @@ spec:
           - serviceusage.services.get
           - serviceusage.services.list
           - resourcemanager.projects.get
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: Covers google_project_service enabling certificatemanager.googleapis.com on the target project. disable_on_destroy is false in the module, so the disable permission is never needed. The provider reads the project with resourcemanager.projects.get before its services on every refresh, so a re-plan or destroy needs it (measured live).
@@ -27,7 +27,25 @@ spec:
           - certificatemanager.certs.update
           - certificatemanager.certs.delete
           - certificatemanager.operations.get
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: Covers google_certificate_manager_certificate for both arms -- create, read/refresh, in-place updates (description, labels, self-managed PEM rotation), and destroy. Certificate Manager mutations return long-running operations the provider polls under certificatemanager.operations.get. All five permissions verified present in IAM's testable-permissions inventory.
+      - purpose: UseDnsAuthorizations
+        permissions:
+          - certificatemanager.dnsauthorizations.use
+        provenance: proven
+        reach: target
+        privilege: ordinary
+        condition:
+          spec_field_set: managed.dns_authorizations
+        notes: A service-side check, not a module API call -- creating a managed certificate that names DNS authorizations demands use on each of them (measured live).
+      - purpose: UseIssuanceConfig
+        permissions:
+          - certificatemanager.certissuanceconfigs.use
+        provenance: derived
+        reach: target
+        privilege: ordinary
+        condition:
+          spec_field_set: managed.issuance_config
+        notes: A service-side check, not a module API call -- a managed certificate that names an issuance config is expected to demand use on it, as it does for DNS authorizations. Google's permission list carries the permission; no live run has deployed this shape.

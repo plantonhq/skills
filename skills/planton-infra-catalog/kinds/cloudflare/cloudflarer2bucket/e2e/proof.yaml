@@ -1,0 +1,25 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: cloudflarer2bucket
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: ManageBucket
+              reach: target
+            - key: ReadBucket
+              reach: target
+          granted_permissions:
+            - Workers R2 Storage Read@com.cloudflare.api.account
+            - Workers R2 Storage Write@com.cloudflare.api.account
+          import:
+            recipe_digest: beedd1ef6424d449181c8331c15a540fa9b71f8d5f89bdb7e0722495920ee65c
+            result: round_tripped
+          module_digest: e0f076af12daa4b6a93e9321c0c60cbdaa12587998de8832743d28d056db9bf3
+          proven_on: "2026-12-22"
+          scenarios:
+            - data-governance
+            - event-notification
+            - minimal
+          source: e2e-prove run on 2026-12-22T11:27:05Z

@@ -1,0 +1,33 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: gcpvertexaiendpoint
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: EnableAiplatformApi
+              reach: target
+            - key: ManageEndpoint
+              reach: target
+          granted_permissions:
+            - aiplatform.endpoints.create
+            - aiplatform.endpoints.delete
+            - aiplatform.endpoints.get
+            - aiplatform.endpoints.update
+            - resourcemanager.projects.get
+            - serviceusage.services.enable
+            - serviceusage.services.get
+            - serviceusage.services.list
+          import:
+            attributes_supplied:
+                - endpoint_name
+                - endpoint_name
+            recipe_digest: 1bf8bb2f6c6b2b1e2d913c3e7c4de8ec5560b9745d5b94f7025b59e07cb3b4c6
+            result: round_tripped
+          module_digest: c4389cf7ad78cc5b41ef4bbea9ee7f5edf9339cd597d8ec95c2407282fd7a601
+          proven_on: "2026-12-23"
+          scenarios:
+            - dedicated-endpoint
+            - minimal
+          source: e2e-prove run on 2026-12-23T04:20:52Z

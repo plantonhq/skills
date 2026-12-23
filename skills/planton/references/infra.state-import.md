@@ -94,6 +94,31 @@ aws s3api list-buckets --query 'Buckets[].Name'   # bucket name IS the id
 az resource list --name <name> --query '[].id'
 ```
 
+**First ask whether this kind's import is proven.** `planton catalog get
+<Kind>` (or `get_catalog_kind`) carries an adoption line beside the
+permission verdicts. Tell the user which one it is:
+
+- *Verified*: a live OpenTofu run imported the kind's resources using only
+  what a person can read in their cloud, and the next plan changed nothing.
+- *Verified, but the module or its recipe has changed since*, or *a recipe no
+  run has proven yet*: nobody can promise a clean import; read its preview
+  closely. When a reason follows, repeat it. It can name a setting the
+  provider never reads back, and a plan that would replace the resource.
+- *No recipe yet*: you work out every ID by hand, as below.
+
+**A secret is never adopted.** Clouds don't hand back a password, a token or a
+signing secret, so the first apply sends whatever the manifest says. Ask for the
+value in use today, and never leave a password field empty without reading what
+the kind does then: `Auth0User` generates a new password unless the spec sets
+`passwordless: true`, which leaves the person's own alone. The kind's guide says
+what its first apply sends again.
+
+Whatever the verdict, a preview that shows a **replacement** stops the work:
+applying it deletes the resource the user asked to keep. Show them the field
+that forces it, and do not deploy. When a `terraform_data` resource being
+created is what forces it, the cause is the module and no manifest edit avoids
+it: leave the resource out of Planton, and say so.
+
 When unsure of the exact format, check the tofu/terraform provider's import
 documentation for that resource type — the `--dry-run` output is a safe way
 to show the user exactly what would run before committing.

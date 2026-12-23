@@ -29,7 +29,10 @@ By default it does: deleting the resource deletes the backup object, and the dat
 - not the newest backup the oplog builds on while the cluster's point-in-time recovery is on: the object waits in deletion until a newer backup exists or point-in-time recovery is off;
 - only while the KubernetesPerconaMongoOperator runs: it also releases a lock it keeps on every backup, so every delete needs it. In a chart that holds the operator, the chart removes it last; an operator outside the chart must outlive its backups.
 
-On a keyless storage the delete runs as the operator's own identity, so the operator needs the bucket too: the [disaster-recovery pattern](../../_patterns/stateful-kind-disaster-recovery.md) carries the GKE set.
+On a keyless storage, GCS included, the operator deletes the data as its own identity, so the operator needs the bucket too. On a keyless GCS storage two things must also hold, or the removal waits forever:
+
+- the cluster still exists: with the cluster gone, operator 1.24.0 falls back to a client that asks for a key. In a set, the reference to the cluster removes the backup first;
+- the object is deleted in the background, as this kind and `kubectl delete` do. A foreground delete (`--cascade=foreground`) rewrites the object while the operator works; the operator then fails to save it, tries again, and takes the same fallback.
 
 ## How a change reaches the backup
 

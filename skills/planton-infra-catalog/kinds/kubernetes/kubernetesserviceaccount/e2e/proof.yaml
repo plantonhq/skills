@@ -1,0 +1,30 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: kubernetesserviceaccount
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: /serviceaccounts:create,delete,get,patch,update
+              reach: target
+            - key: /serviceaccounts:list,watch
+              reach: target
+          granted_permissions:
+            - /serviceaccounts:create
+            - /serviceaccounts:delete
+            - /serviceaccounts:get
+            - /serviceaccounts:list
+            - /serviceaccounts:patch
+            - /serviceaccounts:update
+            - /serviceaccounts:watch
+          import:
+            recipe_digest: 1b9ff90cceb9a5b71959f939dcbe5763301e12ecf5cf732f819147830a516f43
+            result: round_tripped
+          module_digest: 5d42994766cca87ce3686231fcaa4ce2993affdb1ba356949cd0170dbc5b6cc4
+          proven_on: "2026-12-22"
+          scenarios:
+            - minimal
+            - pull-secrets-no-automount
+            - workload-identity-eks
+          source: e2e-prove run on 2026-12-22T08:18:10Z

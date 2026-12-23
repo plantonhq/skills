@@ -1,0 +1,24 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: stripepaymentlink
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: ManagePaymentLink
+              reach: target
+          granted_permissions:
+            - Payment Links:write
+          import:
+            attributes_supplied:
+                - payment_link_id
+                - payment_link_id
+            recipe_digest: b3d79470a69b28b55081b01d8bc0cdaee37bfbf1974e7350a43b1b7ae67ea05d
+            result: round_tripped
+          module_digest: b48152da985f3a5afffe94015d3e0bb742ab8584ac7f578a9075e19b5c7ae9a8
+          proven_on: "2026-12-23"
+          scenarios:
+            - minimal
+            - trial-and-promo-codes
+          source: e2e-prove run on 2026-12-23T02:49:56Z

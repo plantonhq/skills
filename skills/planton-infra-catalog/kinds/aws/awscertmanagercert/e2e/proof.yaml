@@ -1,0 +1,38 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: awscertmanagercert
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: RequestCertificate
+              reach: target
+            - key: ManageCertificateLifecycle
+              reach: target
+            - key: ManageValidationRecords
+              reach: target
+            - key: PollValidationRecordChanges
+              reach: target
+          granted_permissions:
+            - acm:AddTagsToCertificate
+            - acm:DeleteCertificate
+            - acm:DescribeCertificate
+            - acm:ImportCertificate
+            - acm:ListTagsForCertificate
+            - acm:RemoveTagsFromCertificate
+            - acm:RenewCertificate
+            - acm:RequestCertificate
+            - route53:ChangeResourceRecordSets
+            - route53:GetChange
+            - route53:ListResourceRecordSets
+          import:
+            attributes_supplied:
+                - certificate_arn
+            recipe_digest: b18f4bf2a65757e7ebf2ce4c8031fd3509413380e54c0d52710908d054889ff8
+            result: round_tripped
+          module_digest: eebecb3100b5910e32deae73a28fcd266fb76b4fd9d0517978f3d58e68ed9d28
+          proven_on: "2026-12-23"
+          scenarios:
+            - minimal
+          source: e2e-prove run on 2026-12-23T03:42:29Z

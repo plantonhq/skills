@@ -1,0 +1,31 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: azuredisksnapshot
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: ManageSnapshot
+              reach: target
+            - key: ReadCopySourceDisk
+              reach: target
+            - key: ReadImportSourceAccount
+              reach: target
+          granted_permissions:
+            - Microsoft.Compute/disks/beginGetAccess/action
+            - Microsoft.Compute/disks/read
+            - Microsoft.Compute/snapshots/delete
+            - Microsoft.Compute/snapshots/read
+            - Microsoft.Compute/snapshots/write
+            - Microsoft.Storage/storageAccounts/read
+          import:
+            attributes_supplied:
+                - snapshot_id
+            recipe_digest: 8ef7080d7a68e0fae47368d93e83e8f8504436a6abd2b1914693f3786740cf3b
+            result: round_tripped
+          module_digest: ee99c7f458206f6bda7b72b44557aed149edc142aa0c39663e27a9d0d9511df9
+          proven_on: "2026-12-22"
+          scenarios:
+            - minimal
+          source: e2e-prove run on 2026-12-22T04:50:06Z

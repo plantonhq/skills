@@ -1,0 +1,39 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: awscodebuildproject
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: ManageProject
+              reach: target
+            - key: ManageWebhook
+              reach: target
+            - key: ManageResourcePolicy
+              reach: target
+            - key: PassProjectRoles
+              reach: target
+          granted_permissions:
+            - codebuild:BatchGetProjects
+            - codebuild:CreateProject
+            - codebuild:CreateWebhook
+            - codebuild:DeleteProject
+            - codebuild:DeleteResourcePolicy
+            - codebuild:DeleteWebhook
+            - codebuild:GetResourcePolicy
+            - codebuild:PutResourcePolicy
+            - codebuild:UpdateProject
+            - codebuild:UpdateProjectVisibility
+            - codebuild:UpdateWebhook
+            - iam:PassRole
+          import:
+            attributes_supplied:
+                - resource_arn
+            recipe_digest: cc8dc18b57d2b8bc0db0fec9c96fdaf9ebab1c8f337dd1ac5021cf289fd795a6
+            result: round_tripped
+          module_digest: c09ff54c7e32082769b428c7eb30b431252045112056029236d7403b2043f3de
+          proven_on: "2026-12-23"
+          scenarios:
+            - full-surface
+          source: e2e-prove run on 2026-12-23T03:42:29Z

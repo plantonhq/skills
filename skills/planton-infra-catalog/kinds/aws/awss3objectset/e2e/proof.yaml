@@ -1,0 +1,41 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: awss3objectset
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: WriteObjects
+              reach: target
+            - key: ReadObjects
+              reach: target
+            - key: DeleteObjects
+              reach: target
+            - key: ListVersions
+              reach: target
+            - key: UseKmsForSseKms
+              reach: target
+          granted_permissions:
+            - kms:Decrypt
+            - kms:GenerateDataKey
+            - s3:BypassGovernanceRetention
+            - s3:DeleteObject
+            - s3:DeleteObjectVersion
+            - s3:GetObject
+            - s3:GetObjectLegalHold
+            - s3:GetObjectRetention
+            - s3:GetObjectTagging
+            - s3:ListBucketVersions
+            - s3:PutObject
+            - s3:PutObjectAcl
+            - s3:PutObjectTagging
+          import:
+            recipe_digest: c8e2f1980a0cd69ddf761f20b80778ffb82b7bfe3d787b98b9d0b1f38a699dc7
+            result: round_tripped
+          module_digest: e6f5841a9c9bf708b120b7f78b83d5c6fe83281636f6da321317ca517d876b79
+          proven_on: "2026-12-22"
+          scenarios:
+            - full-surface
+            - minimal
+          source: e2e-prove run on 2026-12-22T23:59:02Z

@@ -292,6 +292,9 @@ Key ID for the Apple private key.
 `string` · required · sensitive
 
 Apple private key in PEM format. Used to generate the client_secret JWT.
+AWS never shows it again. A new key replaces the provider, which takes
+Sign in with Apple off every app client that offers it: deploy those
+clients again right after.
 
 - rule: {"string":{"minLen":"1"}}
 
@@ -331,7 +334,10 @@ the issuer's .well-known/openid-configuration document.
 
 `string`
 
-Space-separated OAuth/OIDC scopes (e.g., "openid email profile").
+Space-separated OAuth/OIDC scopes (e.g., "openid email profile"). Required,
+and must include "openid": AWS refuses an OIDC provider without it.
+
+- rule: authorize_scopes must include openid, for example 'openid email profile'
 
 ### spec.oidc.clientSecret
 
@@ -344,7 +350,7 @@ OIDC client secret. Optional for public clients that use PKCE.
 `string`
 
 HTTP method for the userinfo endpoint: "GET" or "POST".
-When omitted, Cognito defaults to "GET".
+Defaults to "GET".
 
 ### spec.oidc.authorizeUrl
 
@@ -435,6 +441,9 @@ Keys are Cognito user pool attribute names (e.g., "email", "username",
 (e.g., "sub", "email").
 
 When omitted, AWS applies default mappings based on the provider type.
+"username" can be left out: every type but SAML has one fixed source for
+it (Google, Apple and OIDC "sub", Facebook "id", Amazon "user_id"), and AWS
+refuses any other.
 
 ### spec.idpIdentifiers
 

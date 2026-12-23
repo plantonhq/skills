@@ -1,0 +1,31 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: gcpservicenetworkingconnection
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: EnableApis
+              reach: target
+            - key: ManageConnection
+              reach: target
+            - key: ResolveProjectNumber
+              reach: target
+          granted_permissions:
+            - resourcemanager.projects.get
+            - servicenetworking.operations.get
+            - servicenetworking.services.addPeering
+            - servicenetworking.services.deleteConnection
+            - servicenetworking.services.get
+            - serviceusage.services.enable
+            - serviceusage.services.get
+            - serviceusage.services.list
+          import:
+            recipe_digest: e22eb119b227a05ae04c603dd4f9591df6d215b8e68be36c5956a5d4684bb791
+            result: round_tripped
+          module_digest: 75bf24986a43f1cdbe57545707b4c56ef7299f3b788a7857b103fc58d4460185
+          proven_on: "2026-12-23"
+          scenarios:
+            - minimal
+          source: e2e-prove run on 2026-12-23T01:45:48Z

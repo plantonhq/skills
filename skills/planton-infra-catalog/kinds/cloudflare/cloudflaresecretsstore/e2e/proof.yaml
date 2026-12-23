@@ -1,0 +1,25 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: cloudflaresecretsstore
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: ManageStore
+              reach: target
+            - key: ReadStore
+              reach: target
+          granted_permissions:
+            - Secrets Store Read@com.cloudflare.api.account
+            - Secrets Store Write@com.cloudflare.api.account
+          import:
+            attributes_supplied:
+                - store_id
+            recipe_digest: d69e4604a27f956004714d786e2b42a195bbdf3a3bd781c19af7daf30559f8ad
+            result: round_tripped
+          module_digest: a99ce3f0ca18bb9893297ecffe1a38a19f3d94cc591834fa674734f93f16f123
+          proven_on: "2026-12-22"
+          scenarios:
+            - minimal
+          source: e2e-prove run on 2026-12-22T14:16:22Z

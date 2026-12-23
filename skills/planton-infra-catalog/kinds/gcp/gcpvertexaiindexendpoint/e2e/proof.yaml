@@ -1,0 +1,30 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: gcpvertexaiindexendpoint
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: EnableAiplatformApi
+              reach: target
+            - key: ManageIndexEndpoint
+              reach: target
+          granted_permissions:
+            - aiplatform.indexEndpoints.create
+            - aiplatform.indexEndpoints.delete
+            - aiplatform.indexEndpoints.get
+            - aiplatform.indexEndpoints.update
+            - resourcemanager.projects.get
+            - serviceusage.services.enable
+            - serviceusage.services.get
+            - serviceusage.services.list
+          import:
+            reason: Google's provider never reads back public_endpoint_enabled and a change to it replaces the endpoint, so every import of a public endpoint plans a replacement
+            recipe_digest: 7f27c32381ea295a2077712ed419c2a38daff617718492aa9febfe4699519568
+            result: skipped
+          module_digest: b8d520a2fbfc112c062b569afaccec9fb377997c0a94ee1987c5663de7bc63f6
+          proven_on: "2026-12-23"
+          scenarios:
+            - public
+          source: e2e-prove run on 2026-12-23T01:45:48Z

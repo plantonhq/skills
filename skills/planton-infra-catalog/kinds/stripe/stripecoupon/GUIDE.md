@@ -44,7 +44,7 @@ Stripe never changes a coupon's discount, currency, duration, months, redemption
 
 A coupon's `name` and `metadata` change in place. Changing `currencyOptions` replaces it too: Stripe refuses a new amount for a currency the coupon already has.
 
-Stripe also never hands a coupon's products or its amounts in other currencies back to the provider's read. The module keeps both in a small tracker beside the coupon, so a change to either still replaces it, and an imported coupon keeps its id: the first apply after an import creates the tracker and leaves the coupon untouched.
+Stripe also never hands a coupon's products or its amounts in other currencies back to the provider's read. The module keeps both in a small tracker beside the coupon, so a change to either still replaces it.
 
 ## What Destroy Does
 
@@ -52,7 +52,11 @@ Destroy deletes the coupon in Stripe. Stripe keeps the discount on every custome
 
 ## Importing a Coupon Made in the Dashboard
 
-Import the coupon by its id. Coupons made in the Dashboard or the API may carry an id the account chose; a literal coupon id in a promotion code is accepted as it is. Every field marked as replacing must match the Dashboard's coupon exactly, or the first apply replaces it.
+Import the coupon by its id, and it keeps that id. Coupons made in the Dashboard or the API may carry an id the account chose; a literal coupon id in a promotion code is accepted as it is. Every field marked as replacing must match the Dashboard's coupon exactly, or the first apply replaces it.
+
+Check the products and the amounts in other currencies yourself. Stripe doesn't return them to the provider, so a difference never shows in the plan, and the coupon keeps what Stripe has.
+
+An import through Planton creates the module's own tracker right after it, which changes nothing in Stripe. A runner from before that step, or OpenTofu run by hand, leaves the tracker out, and the next apply then replaces the coupon. So read the preview that follows the import: if it shows a replacement, stop. By hand, create the tracker first with `tofu apply -target=terraform_data.replace_triggers`.
 
 ## Traps
 

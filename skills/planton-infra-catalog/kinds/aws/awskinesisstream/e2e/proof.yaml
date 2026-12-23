@@ -1,0 +1,53 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: awskinesisstream
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: ManageStream
+              reach: target
+            - key: ManageCapacityAndMonitoring
+              reach: target
+            - key: ManageStreamEncryption
+              reach: target
+            - key: DescribeStream
+              reach: target
+            - key: TagStream
+              reach: target
+            - key: ManageResourcePolicy
+              reach: target
+          granted_permissions:
+            - kinesis:AddTagsToStream
+            - kinesis:CreateStream
+            - kinesis:DecreaseStreamRetentionPeriod
+            - kinesis:DeleteResourcePolicy
+            - kinesis:DeleteStream
+            - kinesis:DescribeStreamSummary
+            - kinesis:DisableEnhancedMonitoring
+            - kinesis:EnableEnhancedMonitoring
+            - kinesis:GetResourcePolicy
+            - kinesis:IncreaseStreamRetentionPeriod
+            - kinesis:ListTagsForResource
+            - kinesis:ListTagsForStream
+            - kinesis:PutResourcePolicy
+            - kinesis:RemoveTagsFromStream
+            - kinesis:StartStreamEncryption
+            - kinesis:StopStreamEncryption
+            - kinesis:TagResource
+            - kinesis:UntagResource
+            - kinesis:UpdateMaxRecordSize
+            - kinesis:UpdateShardCount
+            - kinesis:UpdateStreamMode
+            - kinesis:UpdateStreamWarmThroughput
+          import:
+            attributes_supplied:
+                - resource_arn
+            recipe_digest: 1b5384eb83de9a03896646282f954e66102c749adbea6e10371edc308a76b6dc
+            result: round_tripped
+          module_digest: 41943053ca84db6592acb82a8bf46471b8fa10ec4b0ad2ac732db17cce782456
+          proven_on: "2026-12-22"
+          scenarios:
+            - full-surface
+          source: e2e-prove run on 2026-12-22T21:06:49Z

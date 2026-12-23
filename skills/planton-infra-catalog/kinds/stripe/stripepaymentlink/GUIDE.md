@@ -63,10 +63,15 @@ Destroy deactivates the link; Stripe never deletes one. Its address shows `inact
 
 ## Importing a Link Made in the Dashboard
 
-Import the link by its id (`plink_...`). The first apply after the import creates the module's line-item tracker, which holds nothing in Stripe, and leaves the link untouched. Every field the provider replaces must match the Dashboard's link exactly, or that first apply replaces it.
+Import the link by its id (`plink_...`), and it keeps its address. Every field the provider replaces must match the Dashboard's link exactly, or the first apply replaces it.
+
+Check each line item's price and quantity yourself. The provider doesn't correct them on an existing link, so if they differ, the link keeps what Stripe has.
+
+An import through Planton creates the module's own tracker right after it, which changes nothing in Stripe. A runner from before that step, or OpenTofu run by hand, leaves the tracker out, and the next apply then replaces the link. So read the preview that follows the import: if it shows a replacement, stop. By hand, create the tracker first with `tofu apply -target=terraform_data.line_items`.
 
 ## Traps
 
+- **The key reads products too**: a restricted key with only Payment Links write can also list the account's products (measured live).
 - **An old address stops working**: anywhere the address is pasted rather than read by reference (an email, a printed QR code) shows `inactiveMessage` after a price change.
 - **Quantities are never read back**: the provider doesn't store them, so a quantity changed in the Dashboard is not detected.
 - **A link that cannot be read fails the plan**: the provider does not treat a missing link as gone. Recover with `tofu state rm stripe_payment_link.this` and an apply, which creates a new one with a new address.

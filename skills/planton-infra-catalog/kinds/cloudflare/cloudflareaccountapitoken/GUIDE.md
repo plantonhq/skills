@@ -6,6 +6,10 @@ The judgment this guide protects you from: the token IS the credential, you get 
 
 Cloudflare returns the token's secret in the create response and never again. No read, no refresh, and no import recovers it: an imported token arrives with configuration only and an empty value. So there is no such thing as "recovering" a lost token -- the recovery procedure IS rotation (delete and recreate, or roll it in the dashboard), followed by updating every consumer. Capture the value into a managed secret on the first apply and let consumers read it from there.
 
+## Adopting an existing token does not work today
+
+Importing a token made elsewhere fails with "Invalid function argument ... argument must not be null" (measured live): the module derives the R2 secret key from the token's value, and Cloudflare never returns the value of an existing token. The import changes nothing in Cloudflare. Until this is fixed, create a new token with this kind, move its consumers over, then delete the old one.
+
 ## Deleting the token is an immediate outage for its consumers
 
 There is no grace period and no provider-side deletion guard. The moment the token is destroyed, every pipeline, script, and service using it starts getting 401s. Retire consumers first, or use the safer intermediate step: set `status: disabled`. That suspends the credential while keeping it on file, so you can watch what breaks and re-enable in seconds if you were wrong. Confirming a revocation with `disabled` before deleting is the habit worth building.
@@ -34,6 +38,8 @@ You set `active` or `disabled`. Cloudflare additionally reports `expired` and `r
 ## The minting token needs its own permission
 
 Creating tokens requires the credential doing the creating to carry Account API Tokens → Write. That is easy to forget when the rest of a pipeline's token is scoped to DNS or Workers, and the failure is a flat authorization error at create time.
+
+The minting token must also come from the Cloudflare dashboard. A token created through the API cannot be given permission to manage other tokens: Cloudflare answers 400 code 1001, "sub-token is not allowed to have permissions to manage other tokens" (measured live). So this kind cannot create the token that would deploy it.
 
 ## Pairs well with
 

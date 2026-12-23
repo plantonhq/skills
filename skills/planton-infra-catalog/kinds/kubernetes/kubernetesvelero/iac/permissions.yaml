@@ -11,6 +11,33 @@ spec:
   kubernetes:
     rules:
       - api_groups:
+          - rbac.authorization.k8s.io
+        resources:
+          - roles
+          - rolebindings
+        verbs:
+          - get
+          - create
+          - update
+          - patch
+          - delete
+        cluster_scoped: false
+        provenance: derived
+        notes: The chart renders a Role and RoleBinding for Velero's server in its namespace, which Helm creates, updates and deletes with the release. A live run was refused get on the Role.
+      - api_groups:
+          - ""
+        resources:
+          - configmaps
+        verbs:
+          - get
+          - create
+          - update
+          - patch
+          - delete
+        cluster_scoped: false
+        provenance: derived
+        notes: The chart renders the repository-maintenance ConfigMap (velero-repo-maintenance), which Helm creates, updates and deletes with the release. A live run was refused get on it.
+      - api_groups:
           - apps
         resources:
           - replicasets
@@ -95,6 +122,23 @@ spec:
         cluster_scoped: false
         provenance: derived
         notes: Covers the chart's CRD-upgrade Job (crds.upgrade_on_install, chart default true -- the modules set wait_for_jobs so the apply blocks on it) and the CRD-cleanup Job rendered only for the destructive crds.cleanup_on_uninstall opt-in.
+      - api_groups:
+          - rbac.authorization.k8s.io
+        resources:
+          - clusterroles
+        verbs:
+          - get
+          - list
+          - watch
+          - create
+          - update
+          - patch
+          - delete
+          - escalate
+          - bind
+        cluster_scoped: true
+        provenance: derived
+        notes: The chart's CRD-upgrade hook (crds.upgrade_on_install, on by default) runs under its own ClusterRole, velero-upgrade-crds, which Helm deletes before each hook and creates again; it grants CRD rights, so writing and binding it needs escalate and bind. A live run was refused delete on it.
       - api_groups:
           - rbac.authorization.k8s.io
         resources:
