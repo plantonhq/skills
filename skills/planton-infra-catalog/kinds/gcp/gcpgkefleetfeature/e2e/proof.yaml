@@ -24,15 +24,17 @@ spec:
             - serviceusage.services.get
             - serviceusage.services.list
           import:
-            reason: Proven before the adoption round-trip existed.
-            result: not_attempted
+            attributes_supplied:
+                - service
+            recipe_digest: 7ff7bc8994dbd9bca1abe21ccd8711d3769c71d76b55d2a4383cde67b006a42f
+            result: round_tripped
           module_digest: e5e9c408d8cdb593dc8f29239e407b70ce7fcfbda561c490ef251e2160fc43b1
-          proven_on: "2026-11-21"
+          proven_on: "2026-12-24"
           scenarios:
             - configmanagement-fleet-default
             - multiclusterservicediscovery
             - policycontroller-membership-config
-          source: backfill from commit b6793db7c3
+          source: e2e-prove run on 2026-12-24T12:27:01Z
         - engine: pulumi
           granted:
             - key: EnableFeatureApis

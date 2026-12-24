@@ -26,13 +26,13 @@ spec:
             - serviceusage.services.get
             - serviceusage.services.list
           import:
-            reason: Proven before the adoption round-trip existed.
-            result: not_attempted
+            recipe_digest: e2980e1df46fe4d7ccf94ce5c312b17aad35f7e808534adfaaa0f4d016cdd233
+            result: round_tripped
           module_digest: e3ff07798b86e024e136a2a53ef9b3c9c254be4ab706076c766d88495988bd2a
-          proven_on: "2026-11-19"
+          proven_on: "2026-12-24"
           scenarios:
             - project-to-dataset
-          source: backfill from commit 47b3087d0e
+          source: e2e-prove run on 2026-12-24T12:27:01Z
         - engine: pulumi
           granted:
             - key: EnableSecurityCenterApi

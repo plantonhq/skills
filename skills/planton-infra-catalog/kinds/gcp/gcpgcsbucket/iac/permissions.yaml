@@ -34,7 +34,7 @@ spec:
         permissions:
           - storage.buckets.getIamPolicy
           - storage.buckets.setIamPolicy
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         condition:
@@ -45,7 +45,7 @@ spec:
           - storage.folders.create
           - storage.folders.get
           - storage.folders.delete
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         condition:
@@ -56,16 +56,17 @@ spec:
           - storage.managedFolders.create
           - storage.managedFolders.get
           - storage.managedFolders.delete
-        provenance: derived
+          - storage.managedFolders.setIamPolicy
+        provenance: proven
         reach: target
         privilege: ordinary
         condition:
           spec_field_set: managed_folders
-        notes: Covers google_storage_managed_folder, one per managed_folders entry, managed as its own resource.
+        notes: Covers google_storage_managed_folder, one per managed_folders entry, managed as its own resource. Deleting one with force_destroy needs storage.managedFolders.setIamPolicy as well, named by Google in a live refusal.
       - purpose: PublishNotificationsPrerequisite
         permissions:
           - pubsub.topics.getIamPolicy
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         condition:
