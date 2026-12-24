@@ -25,12 +25,19 @@ spec:
           pricing_quantity: "730"
           quantity_basis: one primary node per shard (num_shards, the provider default 1 when unset) x 730 hours at the node_type and engine rate
           list_unit_price: "0.0336"
-          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonMemoryDB/20260717175640/us-east-1/index.json
-          retrieved_on: "2026-08-16"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonMemoryDB/20260911124452/us-east-1/index.json
+          retrieved_on: "2026-12-24"
           list_cost: "24.5280"
       total_list_cost: "24.5280"
+      rates:
+        - sku_meter: data written
+          service_name: Amazon MemoryDB
+          pricing_unit: GB
+          list_unit_price: "0.04"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonMemoryDB/20260911124452/us-east-1/index.json
+          retrieved_on: "2026-12-24"
+          basis: every GB written past the first 10 TB a month
       exclusions:
-        - data written is free up to 10 TB/month on Valkey and bills per GB above it -- pure write-traffic cost
         - data transfer between AZs for client traffic and out of the region follows standard AWS rates
       notes: Estimated at the declared topology -- shards and replicas both scale in place.
     - preset: 02-production-ha
@@ -44,13 +51,26 @@ spec:
           pricing_quantity: "4380"
           quantity_basis: one primary node per shard (num_shards, the provider default 1 when unset) x 730 hours at the node_type and engine rate; the declared replicas -- num_shards x num_replicas_per_shard nodes -- x 730 hours at the same node rate; an explicit 0 honestly contributes nothing
           list_unit_price: "0.2163"
-          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonMemoryDB/20260717175640/us-east-1/index.json
-          retrieved_on: "2026-08-16"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonMemoryDB/20260911124452/us-east-1/index.json
+          retrieved_on: "2026-12-24"
           list_cost: "947.3940"
       total_list_cost: "947.3940"
+      rates:
+        - sku_meter: data written
+          service_name: Amazon MemoryDB
+          pricing_unit: GB
+          list_unit_price: "0.04"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonMemoryDB/20260911124452/us-east-1/index.json
+          retrieved_on: "2026-12-24"
+          basis: every GB written past the first 10 TB a month
+        - sku_meter: snapshot storage
+          service_name: Amazon MemoryDB
+          pricing_unit: GB-months
+          list_unit_price: "0.021"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonMemoryDB/20260911124452/us-east-1/index.json
+          retrieved_on: "2026-12-24"
+          basis: every GB of snapshots kept beyond the size of the cluster
       exclusions:
-        - data written is free up to 10 TB/month on Valkey and bills per GB above it -- pure write-traffic cost
-        - snapshot storage beyond the free allowance (the cluster's total storage) grows with dataset size and retention
         - data transfer between AZs for client traffic and out of the region follows standard AWS rates
       notes: Estimated at the declared topology -- shards and replicas both scale in place.
     - preset: 03-high-throughput
@@ -64,12 +84,25 @@ spec:
           pricing_quantity: "8760"
           quantity_basis: one primary node per shard (num_shards, the provider default 1 when unset) x 730 hours at the node_type and engine rate; the declared replicas -- num_shards x num_replicas_per_shard nodes -- x 730 hours at the same node rate; an explicit 0 honestly contributes nothing
           list_unit_price: "0.926"
-          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonMemoryDB/20260717175640/us-east-1/index.json
-          retrieved_on: "2026-08-16"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonMemoryDB/20260911124452/us-east-1/index.json
+          retrieved_on: "2026-12-24"
           list_cost: "8111.7600"
       total_list_cost: "8111.7600"
+      rates:
+        - sku_meter: data written
+          service_name: Amazon MemoryDB
+          pricing_unit: GB
+          list_unit_price: "0.2"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonMemoryDB/20260911124452/us-east-1/index.json
+          retrieved_on: "2026-12-24"
+          basis: every GB written to the cluster
+        - sku_meter: snapshot storage
+          service_name: Amazon MemoryDB
+          pricing_unit: GB-months
+          list_unit_price: "0.021"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonMemoryDB/20260911124452/us-east-1/index.json
+          retrieved_on: "2026-12-24"
+          basis: every GB of snapshots kept beyond the size of the cluster
       exclusions:
-        - every gigabyte written to the cluster bills at the Redis OSS data-written rate -- pure write-traffic cost
-        - snapshot storage beyond the free allowance (the cluster's total storage) grows with dataset size and retention
         - data transfer between AZs for client traffic and out of the region follows standard AWS rates
       notes: Estimated at the declared topology -- shards and replicas both scale in place. The r6gd node rate carries the local NVMe SSD data-tiering capacity.

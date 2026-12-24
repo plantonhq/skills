@@ -26,7 +26,7 @@ spec:
           quantity_basis: one load balancer, billed every hour of the month
           list_unit_price: "0.0225"
           price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AWSELB/20261210175411/us-east-1/index.json
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-24"
           list_cost: "16.4250"
         - service_name: Amazon Virtual Private Cloud
           sku_meter: public IPv4 address usage
@@ -35,11 +35,18 @@ spec:
           quantity_basis: internet-facing -- one public IPv4 node per subnet's Availability Zone, held every hour of the month
           list_unit_price: "0.005"
           price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonVPC/20261214171413/us-east-1/index.json
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-24"
           list_cost: "7.3000"
       total_list_cost: "23.7250"
+      rates:
+        - sku_meter: used Load Balancer Capacity Units
+          service_name: Elastic Load Balancing
+          pricing_unit: LCU-hours
+          list_unit_price: "0.008"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AWSELB/20261210175411/us-east-1/index.json
+          retrieved_on: "2026-12-24"
+          basis: each hour, the busiest of new connections, open connections, bytes and rule checks, above any reserved units
       exclusions:
-        - LCU usage (new connections, active connections, processed bytes, rule evaluations) is traffic-dependent
         - data transfer out to the internet
     - preset: 02-internal-hardened
       region_assumption: us-east-1
@@ -53,11 +60,18 @@ spec:
           quantity_basis: one load balancer, billed every hour of the month
           list_unit_price: "0.0225"
           price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AWSELB/20261210175411/us-east-1/index.json
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-24"
           list_cost: "16.4250"
       total_list_cost: "16.4250"
+      rates:
+        - sku_meter: used Load Balancer Capacity Units
+          service_name: Elastic Load Balancing
+          pricing_unit: LCU-hours
+          list_unit_price: "0.008"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AWSELB/20261210175411/us-east-1/index.json
+          retrieved_on: "2026-12-24"
+          basis: each hour, the busiest of new connections, open connections, bytes and rule checks, above any reserved units
       exclusions:
-        - LCU usage (new connections, active connections, processed bytes, rule evaluations) is traffic-dependent
         - access-log bytes bill to the destination S3 bucket, not the load balancer
       notes: Internal scheme holds no public IPv4 addresses, removing that charge entirely.
     - preset: 03-reserved-capacity
@@ -72,7 +86,7 @@ spec:
           quantity_basis: minimum_load_balancer_capacity_units reserves that many LCUs every hour of the month
           list_unit_price: "0.008"
           price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AWSELB/20261210175411/us-east-1/index.json
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-24"
           list_cost: "2920.0000"
         - service_name: Elastic Load Balancing
           sku_meter: Application Load Balancer hours
@@ -81,7 +95,7 @@ spec:
           quantity_basis: one load balancer, billed every hour of the month
           list_unit_price: "0.0225"
           price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AWSELB/20261210175411/us-east-1/index.json
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-24"
           list_cost: "16.4250"
         - service_name: Amazon Virtual Private Cloud
           sku_meter: public IPv4 address usage
@@ -90,10 +104,17 @@ spec:
           quantity_basis: internet-facing -- one public IPv4 node per subnet's Availability Zone, held every hour of the month
           list_unit_price: "0.005"
           price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonVPC/20261214171413/us-east-1/index.json
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-24"
           list_cost: "7.3000"
       total_list_cost: "2943.7250"
+      rates:
+        - sku_meter: used Load Balancer Capacity Units
+          service_name: Elastic Load Balancing
+          pricing_unit: LCU-hours
+          list_unit_price: "0.008"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AWSELB/20261210175411/us-east-1/index.json
+          retrieved_on: "2026-12-24"
+          basis: each hour, the busiest of new connections, open connections, bytes and rule checks, above any reserved units
       exclusions:
-        - LCU usage beyond the reserved LCUs is traffic-dependent
         - data transfer out to the internet
       notes: The reservation is priced as a steady month-long hold; it exists for surge windows and should be removed after them, so real spend depends on how long the reservation stays set.

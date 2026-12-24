@@ -22,6 +22,15 @@ spec:
         reach: target
         privilege: ordinary
         notes: Covers aws_redshiftserverless_workgroup / redshiftserverless.Workgroup. GetWorkgroup serves every plan/refresh and the provider's wait-for-available; UpdateWorkgroup reconciles capacity, the price-performance dial, network settings, config parameters, and the release track in place (AWS serializes capacity changes, so the provider issues one per update call). All four actions scope to the workgroup ARN per the redshift-serverless service reference -- the ARN carries an AWS-generated workgroup ID, hence the wildcard.
+      - sid: CreateWorkgroupInNamespace
+        actions:
+          - redshift-serverless:CreateWorkgroup
+        resources:
+          - arn:aws:redshift-serverless:*:*:namespace/*
+        provenance: derived
+        reach: target
+        privilege: ordinary
+        notes: "AWS checks the create against the namespace the workgroup joins as well as the workgroup. Its published reference names only the workgroup; a live create was refused on the namespace."
       - sid: TagWorkgroup
         actions:
           - redshift-serverless:TagResource
@@ -71,6 +80,21 @@ spec:
         reach: target
         privilege: ordinary
         notes: "AWS's documentation is explicit that creating or modifying Redshift-managed VPC endpoints requires ec2:CreateVpcEndpoint / ec2:ModifyVpcEndpoint in the CALLER's policy, on top of the redshift-serverless actions -- the check passes through even though Redshift performs the actual network work. The wider network plumbing (network interfaces, endpoint deletes, describes) rides the AWSServiceRoleForRedshift service-linked role, not the runner. Left account-wide because CreateVpcEndpoint authorizes against several EC2 resource types (VPC, subnets, security groups, the endpoint itself) in the consumer VPC; tighten to those ARNs once the live capture lane proves the exact set."
+      - sid: DescribeVpcContext
+        actions:
+          - ec2:DescribeAccountAttributes
+          - ec2:DescribeAddresses
+          - ec2:DescribeAvailabilityZones
+          - ec2:DescribeInternetGateways
+          - ec2:DescribeSecurityGroups
+          - ec2:DescribeSubnets
+          - ec2:DescribeVpcs
+        resources:
+          - "*"
+        provenance: derived
+        reach: target
+        privilege: ordinary
+        notes: "Redshift checks the account's network before it creates a workgroup. These are the reads AWS's own Redshift policy grants. EC2 lets no Describe action be scoped to a resource."
       - sid: ManageUsageLimits
         actions:
           - redshift-serverless:CreateUsageLimit

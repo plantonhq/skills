@@ -25,7 +25,7 @@ spec:
           pricing_unit: MAUs
           list_unit_price: "0.015"
           price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonCognito/20261119183922/us-east-1/index.json
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-24"
           basis: every user active in the month; the free allowance is per account
       exclusions:
         - MAU volume is end-user-driven -- a pool with no active users in a month bills nothing on any tier
@@ -47,7 +47,7 @@ spec:
           pricing_unit: MAUs
           list_unit_price: "0.015"
           price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonCognito/20261119183922/us-east-1/index.json
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-24"
           basis: every user active in the month; the free allowance is per account
       exclusions:
         - MAU volume is end-user-driven -- a pool with no active users in a month bills nothing on any tier
@@ -69,9 +69,10 @@ spec:
           pricing_unit: MAUs
           list_unit_price: "0.02"
           price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonCognito/20261119183922/us-east-1/index.json
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-24"
           basis: every user active in the month
       exclusions:
+        - email sent through your own SES identity bills there
         - MAU volume is end-user-driven -- a pool with no active users in a month bills nothing on any tier
         - SMS delivery bills per message through SNS at destination-country rates, on the account
         - SES email delivery bills on the referenced SES identity
@@ -91,9 +92,10 @@ spec:
           pricing_unit: MAUs
           list_unit_price: "0.02"
           price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonCognito/20261119183922/us-east-1/index.json
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-24"
           basis: every user active in the month
       exclusions:
+        - email sent through your own SES identity bills there
         - MAU volume is end-user-driven -- a pool with no active users in a month bills nothing on any tier
         - SMS delivery bills per message through SNS at destination-country rates, on the account
         - SES email delivery bills on the referenced SES identity
