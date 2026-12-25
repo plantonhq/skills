@@ -24,14 +24,14 @@ spec:
             - /namespaces:patch
             - /namespaces:update
           import:
-            reason: The kind has no import recipe yet.
-            result: not_attempted
-          module_digest: bb1bdc2631fc5ca846bf2296469bfe9cf8bce152c91e1f75e07ba6170880649e
-          proven_on: "2026-12-23"
+            recipe_digest: 4de491b88b280d37cbe807949932e2b5ebdfa1d19528515f3447f79b5d9ad407
+            result: round_tripped
+          module_digest: e4ed8c55930a73dd10919e0771ff93058337efe805f6a6041bb068ac997dcb59
+          proven_on: "2026-12-25"
           scenarios:
             - cluster-crd-instance
             - cluster-scoped-only
             - minimal
             - multi-doc
             - namespace-defaulting
-          source: e2e-prove run on 2026-12-23T07:48:23Z
+          source: e2e-prove run on 2026-12-25T18:13:32Z
