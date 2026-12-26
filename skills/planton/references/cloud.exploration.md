@@ -96,7 +96,14 @@ login needs to exist where you run:
   certificate, listener and rule, target groups, security groups, log group,
   rollback alarm, scaling target). `planton ecs tasks` (`--stopped`, `--all`,
   or one task's id), `planton ecs events` and `planton ecs describe` read the
-  rest; each release names the Planton run that made it. AWS keeps stopped
+  rest; each release names the Planton run that made it. `planton ecs logs`
+  (`--task` (an id or its start), `--container`, `--since`, `--since-time`,
+  `--until`, `--tail`, `--grep`, `-f`; `-o json` for one object per line)
+  prints what the containers wrote to CloudWatch Logs, each line with its
+  task, and where a task stopped its exit code and ECS's reason; only lines
+  the service's own tasks wrote are shown, even from a log group other
+  services share. `planton ecs status` adds the stopped task's last line
+  beside its exit code when you may read logs. AWS keeps stopped
   tasks for about an hour and a service's newest 100 events; Planton watches
   every ECS service it deployed once a minute and keeps both for 7 days, so
   tasks and events include what it kept, marked Kept By Planton (`kept`: true
@@ -107,13 +114,17 @@ login needs to exist where you run:
   service's `kind`), `get_ecs_service` (`kind` AwsEcsService or
   AwsEcsExpressGatewayService; `part`: overview, deployments, events, or
   resources for an Express service), `list_ecs_tasks` (a failed live read
-  answers an error that still carries the kept tasks under `kept`) and
+  answers an error that still carries the kept tasks under `kept`),
   `get_ecs_task` (a stopped task AWS no longer holds answers from Planton's
-  kept copy). Each look is a line in the organization's Access Log, judged in
-  the component's environment; an agent only looks, never changes the service
+  kept copy) and the bounded `read_ecs_logs` (`task_id`, `container`,
+  `since`, `until`, `grep`, `max_lines`; history only, never live). Each look
+  and each read of logs is a line in the organization's Access Log, judged in
+  the component's environment (reading logs needs ECS Viewer or a Developer
+  seat there); an agent only looks and reads logs, never changes the service
   (the image, size, scaling and task count go through its Planton service or
-  component). "AWS refused … ecs:DescribeServices" means the connection's
-  grant lacks ECS Operations: update its grant; no Planton role fixes it.
+  component). "AWS refused … ecs:DescribeServices" (or a logs action such as
+  logs:FilterLogEvents) means the connection's grant lacks ECS Operations:
+  update its grant; no Planton role fixes it.
   "AWS is throttling reads" means the account's own ECS read limits are
   spent; ask again shortly.
 - **An RDS database Planton deployed**: `planton rds status -r AwsRdsInstance/<slug> --env <env>`
@@ -129,20 +140,68 @@ login needs to exist where you run:
   role AWS gives it now; roles move on a failover, so never read the writer
   from an instance's name. `planton rds metrics` (`--range 1h|3h|12h|1d|5d`)
   reads CloudWatch's metrics grouped as the RDS console's Monitoring tab;
-  database load appears only while Performance Insights is on. There is no
+  database load appears only while Performance Insights is on. To answer
+  "what is slow", `planton rds insights` (`--range 15m|1h|3h|12h`, and on a
+  cluster `--instance`, the writer now by default) reads Database Insights:
+  load against the instance's vCPUs, what it waited on (CPU,
+  `Lock:relation`, `IO:DataFileRead`), and the statements, client hosts and
+  database users behind it. Statements are tokenized (values replaced by
+  `?`), each with its digest id. `planton rds sql-text -r … <digest-id>
+  --instance <id>` reads the statements behind one digest with their values;
+  that is its own permission (read_data on rds_database: RDS Viewer or a
+  Developer seat), and an agent reads values only in an environment that
+  isn't protected. Performance Insights off is said, with the component
+  field that turns it on (`performance_insights_enabled`). There is no
   positional form: a database is named only by its component. On the
-  platform-tools arm the tools are `find_rds_databases` and `get_rds_database`
-  (`kind` AwsRdsInstance or AwsRdsCluster; `part`: overview or metrics, with
-  `range`). Each look is a line in the organization's Access Log, judged in
-  the component's environment; an agent only looks, never changes the
-  database (class, storage, engine version and backups go through its
-  component). A refusal by Planton names who can grant RDS Viewer there.
-  "AWS refused … rds:DescribeDBInstances" means the connection's grant lacks
+  platform-tools arm the tools are `find_rds_databases`, `get_rds_database`
+  (`kind` AwsRdsInstance or AwsRdsCluster; `part`: overview, metrics or
+  insights, with `range`, and `instance` for insights) and
+  `read_rds_sql_text` (`instance`, `digest_id`, `range`). Each look, and
+  each read of SQL text, is a line in the organization's Access Log, judged
+  in the component's environment; an agent never changes the database
+  (class, storage, engine version and backups go through its component). A
+  refusal by Planton names who can grant RDS Viewer there.
+  "AWS refused … rds:DescribeDBInstances" (or a Performance Insights action
+  such as pi:DescribeDimensionKeys) means the connection's grant lacks
   RDS Operations: update its grant; no Planton role fixes it. "AWS is
   throttling reads" means the account's own RDS API limits are spent; ask
   again shortly. A component not deployed yet, torn down, or whose database
   was deleted or recreated outside Planton is said so, and nothing in AWS is
   read for it.
+- **An Azure container app Planton deployed**: the verbs are `az
+  containerapp`'s. `planton containerapp show <service> --env <env>` (or `-r
+  AzureContainerApp/<slug> --env <env>`, or the whole `-r
+  <org>/<env>/AzureContainerApp/<slug>`; there is no three-part form) answers
+  in Container Apps' own words whether the app serves, is scaled to zero (when
+  it last woke and how long its replica took to start, from Azure's own
+  events), or isn't serving and why. A failing revision leads with Azure's
+  cause (a Key Vault secret it can't read, naming the identity, the vault and
+  the missing action; a container that keeps exiting, with its exit code) and
+  what to do, then At Deploy (what Planton's deploy check recorded, never the
+  live state), the Application URL, the revision mode, the active revisions
+  with their traffic and the Planton run behind each, and what Azure runs
+  (each variable by name and source, never a value). Scaled to zero is asleep,
+  not down: Planton never sends a request to wake it, and neither should you
+  unless asked. `planton containerapp revision list` (`--all` for inactive
+  ones), `planton containerapp replica list` (`--revision <suffix>`: each
+  replica's containers and restarts) and `planton containerapp metrics`
+  (`--range 1h|12h|1d|7d`, `--revision`) read the rest. On the
+  platform-tools arm the tools are `find_container_apps` (it returns each
+  app's `env`, `slug` and the service that deploys it) and `get_container_app`
+  (`part`: overview, revisions, events or metrics). A Warning in `reasons` is
+  a revision's cause only while no matching success is newer; Azure's events
+  may be minutes behind. Each look is a line in the organization's Access
+  Log, judged in the component's environment: an agent looks wherever its
+  person may, and only looks, never changes the app (image, scale and traffic
+  go through its Planton service or component). A refusal by Planton names
+  who can grant Container Apps Viewer there; say it in those words and stop,
+  never look for another way in. "Azure refused … Microsoft.App/containerApps/read"
+  (or a `refused` part naming Log Analytics actions or a workspace) means the
+  connection's grant lacks Container Apps Operations: an Infrastructure Admin
+  updates its grant; no Planton role fixes it. "Azure is throttling reads"
+  means the subscription's own read limits are spent; ask again shortly. A
+  component not deployed yet, torn down, or whose app was deleted or made
+  again outside Planton is said so, and nothing in Azure is read for it.
 - **Secret values are hidden**: a Secret shows its key names and `<hidden>`.
   Saving a Secret that still says `<hidden>` is refused and changes nothing.
 - **Platform lookups**: charts, Infra Stacks, pipelines, Infra Jobs, and
