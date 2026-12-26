@@ -65,7 +65,7 @@ login needs to exist where you run:
   why the newest revision didn't come up in Cloud Run's own words, and the
   Planton change behind each revision; `planton cloudrun revisions list`,
   `planton cloudrun services metrics` and `planton cloudrun services logs`
-  (`--revision`, `--instance`, `--severity`, `--since`, `--grep`, `-f`) read
+  (`--revision`, `--instance-id`, `--severity`, `--since`, `--grep`, `-f`) read
   the rest. On the platform-tools arm the tools are `get_cloud_run_service`,
   `list_cloud_run_revisions`, `get_cloud_run_metrics` and the bounded
   `read_cloud_run_logs`. Each look and each read of logs is a line in the
@@ -73,27 +73,76 @@ login needs to exist where you run:
   only looks and reads logs there, never changes the service (traffic, scale
   and images go through its Planton service or component). "Google refused
   … logging.logEntries.list" means the connection's grant lacks Cloud Run
-  Operations: apply its grant again; no Planton role fixes it.
+  Operations: apply its grant again; no Planton role fixes it. "Google
+  Cloud's Cloud Monitoring API … is turned off in project …" names an API
+  off in the connection's own project: applying the connection's grant again
+  turns it on. A revision reading Retired serves nothing since another took
+  its traffic; Google's kept sentence says whether it ever came up.
 - **A Cloudflare Worker Planton deployed**: `planton workers status|deployments|versions|describe|metrics -r CloudflareWorker/<slug> --env <env>`, or the tools `find_cloudflare_workers` and `get_cloudflare_worker`, answer in Cloudflare's own words which version serves, the runs behind its versions, and its health; `references/service.cloudflare-workers.md` has the rest.
 - **An ECS service Planton deployed**: `planton ecs status <service> --env <env>`
-  (or `-r AwsEcsService/<slug> --env <env>`) answers in ECS's own words
-  whether the latest deployment finished and still holds: running, desired
-  and pending tasks, the rollout's status (a circuit-breaker rollback reads
+  (or `-r AwsEcsService/<slug> --env <env>` for a traditional service,
+  `-r AwsEcsExpressGatewayService/<slug>` for an Express service, or the whole
+  `-r <org>/<env>/<Kind>/<slug>`) answers in ECS's own words whether the
+  latest deployment finished and still holds: running, desired and pending
+  tasks, the rollout's status (a circuit-breaker rollback reads
   `ROLLBACK_SUCCESSFUL` from ECS's own deployment record, even after the
   service settles on the release it restored), the newest stopped task's stop
   code, reason and container exit codes, target health, and what Planton's
-  deploy check recorded at deploy time. `planton ecs tasks` (`--stopped`,
-  `--all`, or one task's id), `planton ecs events` and `planton ecs describe`
-  read the rest; each release names the Planton run that registered it. ECS
-  keeps stopped tasks for about an hour. On the platform-tools arm the tools
-  are `find_ecs_services`, `get_ecs_service` (`part`: overview, deployments or
-  events), `list_ecs_tasks` and `get_ecs_task`. Each look is a line in the
-  organization's Access Log, judged in the component's environment; an agent
-  only looks, never changes the service (the image, size and task count go
-  through its Planton service or component). "AWS refused …
-  ecs:DescribeServices" means the connection's grant lacks ECS Operations:
-  update its grant; no Planton role fixes it. "AWS is throttling reads" means
-  the account's own ECS read limits are spent; ask again shortly.
+  deploy check recorded at deploy time. An Express service leads with its
+  Application URL and Express's status, tells a canary in flight step by step
+  (which step it is on, the share of traffic on the new release, the alarm it
+  watches), and says how Express scales it; `planton ecs describe` adds the
+  resources Express creates and manages for it (cluster, shared load balancer,
+  certificate, listener and rule, target groups, security groups, log group,
+  rollback alarm, scaling target). `planton ecs tasks` (`--stopped`, `--all`,
+  or one task's id), `planton ecs events` and `planton ecs describe` read the
+  rest; each release names the Planton run that made it. AWS keeps stopped
+  tasks for about an hour and a service's newest 100 events; Planton watches
+  every ECS service it deployed once a minute and keeps both for 7 days, so
+  tasks and events include what it kept, marked Kept By Planton (`kept`: true
+  in an answer), and say when Planton couldn't watch and why. When the live
+  read fails (a runner down, AWS refusing), `tasks --stopped` and `events`
+  still print what Planton kept after the failure, and still exit 1. On the
+  platform-tools arm the tools are `find_ecs_services` (it returns each
+  service's `kind`), `get_ecs_service` (`kind` AwsEcsService or
+  AwsEcsExpressGatewayService; `part`: overview, deployments, events, or
+  resources for an Express service), `list_ecs_tasks` (a failed live read
+  answers an error that still carries the kept tasks under `kept`) and
+  `get_ecs_task` (a stopped task AWS no longer holds answers from Planton's
+  kept copy). Each look is a line in the organization's Access Log, judged in
+  the component's environment; an agent only looks, never changes the service
+  (the image, size, scaling and task count go through its Planton service or
+  component). "AWS refused … ecs:DescribeServices" means the connection's
+  grant lacks ECS Operations: update its grant; no Planton role fixes it.
+  "AWS is throttling reads" means the account's own ECS read limits are
+  spent; ask again shortly.
+- **An RDS database Planton deployed**: `planton rds status -r AwsRdsInstance/<slug> --env <env>`
+  (or `-r AwsRdsCluster/<slug>` for an Aurora or Multi-AZ DB cluster, or the
+  whole `-r <org>/<env>/<Kind>/<slug>`) answers in RDS's own words whether the
+  database is healthy: its status, the one thing near a limit with the figure
+  that proves it (CPU saturated, with active sessions on its vCPUs; an Aurora
+  Serverless v2 instance at its ACU maximum; storage nearly full), engine and
+  version, class with its vCPUs and memory (or "limit unknown" for a class
+  with no EC2 twin), Multi-AZ and zones, storage, the endpoint, the master
+  username and the Secrets Manager secret's ARN (never the password), read
+  replicas, and RDS's newest events. A cluster lists each instance with the
+  role AWS gives it now; roles move on a failover, so never read the writer
+  from an instance's name. `planton rds metrics` (`--range 1h|3h|12h|1d|5d`)
+  reads CloudWatch's metrics grouped as the RDS console's Monitoring tab;
+  database load appears only while Performance Insights is on. There is no
+  positional form: a database is named only by its component. On the
+  platform-tools arm the tools are `find_rds_databases` and `get_rds_database`
+  (`kind` AwsRdsInstance or AwsRdsCluster; `part`: overview or metrics, with
+  `range`). Each look is a line in the organization's Access Log, judged in
+  the component's environment; an agent only looks, never changes the
+  database (class, storage, engine version and backups go through its
+  component). A refusal by Planton names who can grant RDS Viewer there.
+  "AWS refused … rds:DescribeDBInstances" means the connection's grant lacks
+  RDS Operations: update its grant; no Planton role fixes it. "AWS is
+  throttling reads" means the account's own RDS API limits are spent; ask
+  again shortly. A component not deployed yet, torn down, or whose database
+  was deleted or recreated outside Planton is said so, and nothing in AWS is
+  read for it.
 - **Secret values are hidden**: a Secret shows its key names and `<hidden>`.
   Saving a Secret that still says `<hidden>` is refused and changes nothing.
 - **Platform lookups**: charts, Infra Stacks, pipelines, Infra Jobs, and
