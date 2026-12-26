@@ -27,10 +27,10 @@ spec:
           import:
             attributes_supplied:
                 - consumer_arn
-            recipe_digest: b13b3f43f8d1f2dc92bb839031e8e486792aedbf4ab85287c0fbdb748a319e08
+            recipe_digest: db66ac87565d85014d2adf4c03db82d68b47508fe7e7e1435b856aa35b4a4d68
             result: round_tripped
-          module_digest: 3a4b577b27deefcf1c0a84bf7aa6b9ad78fc0d3d8e9bf7c8a68d73e9e702f85d
-          proven_on: "2026-12-22"
+          module_digest: 765b941bfc4a2cc5e991d6ae0a7bbf813331ff1f0edeacd7f278de8d90c1236c
+          proven_on: "2026-12-26"
           scenarios:
             - enhanced-fan-out-chain
-          source: e2e-prove run on 2026-12-22T15:49:54Z
+          source: e2e-prove run on 2026-12-26T12:12:39Z
