@@ -87,7 +87,7 @@ login needs to exist where you run:
   its traffic; Google's kept sentence says whether it ever came up.
 - **A Cloudflare Worker Planton deployed**: `planton workers status|deployments|versions|describe|metrics -r CloudflareWorker/<slug> --env <env>`, or the tools `find_cloudflare_workers` and `get_cloudflare_worker`, answer in Cloudflare's own words which version serves, the runs behind its versions, and its health; `references/service.cloudflare-workers.md` has the rest.
 - **An ECS service Planton deployed** (an AwsEcsService or an AwsEcsExpressGatewayService): `planton ecs status <service> --env <env>`, or the tools `find_ecs_services` and `get_ecs_service`, answer in ECS's own words whether its latest deployment finished and still holds; `references/cloud.ecs-services.md` is the craft for everything else: tasks, events, metrics, logs, the acts that change what runs, shells, the Access Log, and who may do what.
-- **An RDS database Planton deployed**: `planton rds status -r AwsRdsInstance/<slug> --env <env>` (or `-r AwsRdsCluster/<slug>` for an Aurora or Multi-AZ DB cluster, or the whole `-r <org>/<env>/<Kind>/<slug>`) answers in RDS's own words whether the database is healthy: its status, the one thing near a limit with the figure that proves it (CPU saturated, with active sessions on its vCPUs; an Aurora Serverless v2 instance at its ACU maximum; storage nearly full), engine and version, class with its vCPUs and memory (or "limit unknown" for a class with no EC2 twin), Multi-AZ and zones, storage, the endpoint, the master username and the Secrets Manager secret's ARN (never the password), read replicas, and RDS's newest events. A cluster lists each instance with the role AWS gives it now; roles move on a failover, so never read the writer from an instance's name. `planton rds metrics` (`--range 1h|3h|12h|1d|5d`) reads CloudWatch's metrics grouped as the RDS console's Monitoring tab; database load appears only while Performance Insights is on. To answer "what is slow", `planton rds insights` (`--range 15m|1h|3h|12h`, and on a cluster `--db-instance`, the writer now by default) reads Database Insights: load against the instance's vCPUs, what it waited on (CPU, `Lock:relation`, `IO:DataFileRead`), and the statements, client hosts and database users behind it. Statements are tokenized (values replaced by `?`), each with its digest id. `planton rds sql-text -r … <digest-id> --db-instance <id>` reads the statements behind one digest with their values. Performance Insights off is said, with the component field that turns it on (`performance_insights_enabled`). To answer "what did the database say", `planton rds logs -r …` prints a log RDS exports to CloudWatch Logs, word for word, PostgreSQL's or MySQL's line prefix included: `--type` names it by RDS's export name (postgresql, error, slowquery, general, audit, upgrade; the engine's main log by default), `--db-instance` one of a cluster's instances (each line names its instance otherwise), `--since`, `--since-time`, `--until`, `--tail` and `--grep` (RE2, over the whole range) as `planton ecs logs` takes them, `-f` to keep reading live, and `-o json` for one object per line. A log the database doesn't export is said, with the logs it does export and the component field that turns the export on (`enabledCloudwatchLogsExports`), never as "no lines"; a slow statement's `duration:` line and a lock wait are in the postgresql log only when the database's parameters log them (`log_min_duration_statement`, `log_lock_waits`). To answer "who changed it", `planton rds events -r …` (`--since 1h|12h|1d|7d|14d`, 1d by default; RDS keeps 14 days) prints RDS's events newest first, in RDS's words, grouped by what Planton knows of their cause: "<who> deployed <slug>" when a Planton change to the component was applying, "During RDS's daily backup window" or "During RDS's weekly maintenance window", or "Not from a Planton change". RDS's events name no actor, so never say who made a change outside Planton. To answer "can we restore, and to when", `planton rds backups -r …` prints the span a point-in-time restore can reach, the automated backups' retention and window, and the database's own snapshots (automated and manual) newest first; `planton rds maintenance -r …` prints the maintenance window, each instance's minor version upgrades and what RDS has pending, in its words (applying it now happens in AWS). A restore makes a new database: write a new component of the same kind, named anew, with `restoreToPointInTime` (`sourceDbiResourceId`, or `sourceClusterResourceId` on a cluster, with `useLatestRestorableTime` or a time in the window) or `snapshotIdentifier`, keep the source's network, class and parameter groups, leave `dbName` out of an instance's restore (RDS refuses it beside one), and apply it; never change the source's restore fields. The acts are `planton rds reboot -r …` (`--db-instance` names a cluster's instance, `--fail-over` fails a Multi-AZ instance over to its standby), `planton rds failover -r …` (a cluster only) and `planton rds snapshot -r …` (`--name`, else the slug and the time in UTC). Each asks first; without a terminal it refuses unless `--yes` was given, so ask the person before adding `--yes`. A protected environment asks why: add `--reason "<why>"`. RDS refusing an act in the database's state now (a reboot while it backs up, a second failover) is its own sentence; wait as it says. Events name an event one of these acts caused as "Rebooted through Planton" with its Access Log line, never who. There is no positional form: a database is named only by its component. On the platform-tools arm the tools are `find_rds_databases`, `get_rds_database` (`kind` AwsRdsInstance or AwsRdsCluster; `part`: overview, metrics, insights, events, backups or maintenance, with `range`, and `instance` for insights; events' `made_by` is the Planton change, one of Planton's acts (`planton_act`), RDS's window, or unset), `read_rds_sql_text` (`instance`, `digest_id`, `range`) and `read_rds_logs` (`log_type`, `instance_identifier`, `since`, `until`, `grep`, `max_lines`; history only, never live). Reading statements with their values (Read SQL Text, read_data on rds_database) and reading a log (Read Logs, read_logs on rds_database) are each their own permission, held by RDS Viewer, a Developer seat and the Owner, because both carry the values an application sent; an agent reads them only in an environment that isn't protected. Each look, each read of SQL text and each read of a log is a line in the organization's Access Log, judged in the component's environment; Rebooting, failing over and taking a snapshot are Operate (update on rds_database), held by RDS Operator, a Developer seat outside a protected environment and the Owner; an agent operates only where the environment isn't protected, through the CLI (no MCP tool acts), and every act is its own Access Log line. An agent never changes what the database declares (class, storage, engine version, log exports and backups go through its component). A refusal by Planton names who can grant RDS Viewer there. "AWS refused … rds:DescribeDBInstances" (or a Performance Insights action such as pi:DescribeDimensionKeys, or a logs action such as logs:FilterLogEvents) means the connection's grant lacks RDS Operations: update its grant; no Planton role fixes it. "AWS is throttling reads" means the account's own RDS API limits are spent; ask again shortly. A component not deployed yet, torn down, or whose database was deleted or recreated outside Planton is said so, and nothing in AWS is read for it.
+- **An RDS database Planton deployed** (an AwsRdsInstance, or an AwsRdsCluster for Aurora or a Multi-AZ DB cluster): `planton rds status -r AwsRdsInstance/<slug> --env <env>`, or the tools `find_rds_databases` and `get_rds_database`, answer in RDS's own words whether the database is healthy; `references/cloud.rds-databases.md` is the craft for everything else: metrics, what is slow (Database Insights and SQL text), logs, events and who caused them, backups and maintenance, reboot, failover and snapshot, restoring to a new database, the Access Log, and who may do what.
 - **An S3 bucket Planton deployed**: the verbs are `aws s3`'s, and the
   bucket is named by its S3 URI (`s3://<bucket>/<key>`; Planton finds the
   AwsS3Bucket component that deployed it), or by that component with `-r
@@ -144,34 +144,79 @@ login needs to exist where you run:
   only their own. "AWS refused … s3:GetBucketPolicy" (or another read these
   answers need) on one part leaves the rest standing; the grant predates
   these reads, so update it.
-- **An EC2 instance Planton deployed**: `planton ec2 status <instance> --env <env>`
-  (or `-r AwsEc2Instance/<slug> --env <env>`) answers in EC2's own words
-  whether the instance is healthy: its state, "2/3 checks passed" and which
-  check failed (the system and EBS checks are AWS's side, the instance check
-  is the owner's: its operating system and network), AWS's remedy, what AWS
-  scheduled for it (a retirement, a reboot), the CloudWatch alarms that watch
-  it with their condition, and what Planton recorded at its last deploy
-  beside the live state (a public IPv4 that isn't an Elastic IP changes on
-  every stop and start). `planton ec2 describe` prints its AMI, type,
-  addresses, security groups and rules, volumes and tags, and `planton ec2
-  metrics --range 1h|3h|12h|1d|3d|1w` its CPU, network, EBS and, for a
-  burstable type, CPU credits. When an instance won't boot (its instance
-  check failed, it can't be reached), `planton ec2 system-log` prints what it
-  printed to its serial console, as EC2 kept it, with when EC2 captured it:
-  the log usually says why ("Network is unreachable", a kernel panic, a
-  failed mount). `planton ec2 screenshot --save shot.jpg` saves the console's
-  image (none on Graviton or bare metal types, or while the instance isn't
-  running). What a machine prints can hold data, so reading it is its own
-  permission (Read System Log, `read_logs` on `ec2_resource`) and its own
-  Access Log line. On the platform-tools arm the tools are
-  `find_ec2_instances`, `get_ec2_instance` (`part`: overview, details or
-  events), `get_ec2_metrics` and `read_ec2_system_log`. Each look is a line
-  in the organization's Access Log, judged in the component's environment;
-  an agent looks and reads the system log, never stops, starts or reboots
-  the instance, and its type and AMI change through its component. "AWS refused … ec2:DescribeInstances" means the
-  connection's grant lacks EC2 Operations: update its grant; no Planton role
-  fixes it. A part AWS refused on its own (the alarms, a security group's
-  rules) is named while the rest still reads.
+- **A Cloud Storage bucket Planton deployed**: the verbs are `gcloud
+  storage`'s, and the bucket is named by its `gs://` URL (`gs://<bucket>/<object>`;
+  Planton finds the GcpGcsBucket component that deployed it), or by that
+  component with `-r GcpGcsBucket/<slug> --env <env>`; a generation is named
+  after the object, as gcloud names it: `<object>#<generation>`. `planton gcs
+  ls` lists the buckets you can see; `planton gcs ls -l gs://<bucket>/<prefix>`
+  lists a folder as `gcloud storage ls` prints it (`-a` adds noncurrent
+  generations, `--soft-deleted` lists what can still be restored with its hard
+  delete time, `--recursive` walks every name); `planton gcs objects describe
+  gs://<bucket>/<object>` reads an object's overview (size, storage class,
+  retention and holds, encryption, hashes, generations, and the names of its
+  custom metadata, never their values). To read an object's contents,
+  download it into the workspace and read the file: `planton gcs cp
+  gs://<bucket>/<object> ./<file>` (a gzip-encoded object is decompressed unless
+  `--do-not-decompress`; `--recursive` takes a folder). It lands at mode 0600,
+  never replaces a file already there unless `--overwrite`, and prints no link
+  in any output. There is no other way to read contents: no tool answers them,
+  and no link is ever handed out. Looking needs Cloud Storage Viewer, reading
+  Cloud Storage Reader, Cloud Storage Editor or a Developer seat, in the
+  component's environment. Uploading (`planton gcs cp ./<file>
+  gs://<bucket>/<prefix>/`), deleting (`planton gcs rm gs://<bucket>/<object>`) and
+  restoring a soft-deleted generation (`planton gcs restore
+  gs://<bucket>/<object>#<generation>`) are a person's acts: Planton refuses them
+  to an agent, so never run them and never route around the refusal with
+  `gcloud`; give the person the exact command, which asks them first and says
+  whether Google keeps what it deletes (soft delete, and until when). On the
+  platform-tools arm the tools are `find_gcs_buckets`, `get_gcs_bucket`,
+  `list_gcs_objects` and `get_gcs_object`, all looks: an object's contents
+  can't be read there, so say so and give the person the `planton gcs cp`
+  command. Who can reach a bucket is `planton gcs access gs://<bucket>` (or
+  `get_gcs_bucket_access`): Google's verdict first ("Not public", "Public to
+  internet", public through a managed folder, "Subject to object ACLs" when
+  uniform access is off, or "Could not check" with the permission Google
+  refused, never "none" for what wasn't read), then public access prevention
+  on the bucket and by the project's organization policy, uniform access and
+  its lock, IP filtering, and every principal by role, marked declared in
+  Planton or granted outside it (a grant made outside isn't drift: the
+  component adds its members and leaves others alone). How it is configured
+  and protected is `planton gcs buckets describe gs://<bucket>` (or
+  `get_gcs_bucket_settings`): location, storage class, Autoclass, labels,
+  CORS, encryption, lifecycle rules as sentences, soft delete, versioning,
+  retention (a locked policy can never be shortened) and holds. Each setting
+  says how it compares with Planton's record ("as in Planton's record",
+  "differs", "not set by Planton"); whether the bucket drifted is the
+  component's own drift check, which both answers carry; a change always goes
+  through the component, never the bucket. Size over time is `planton gcs size
+  gs://<bucket>` (`--range 30d|90d|1y|2y`, or `get_gcs_bucket_size`): Google's
+  free daily Cloud Monitoring figures, a day old, split by live, noncurrent
+  and soft-deleted bytes; a new or empty bucket has none yet, which is not 0.
+  `--prefix <folder/>` (or the tool's `prefix`) counts a folder instead, from a
+  walk of its live objects that stops at 100,000 objects or 20 seconds and
+  says so. Who looked at, read, changed, deleted or restored what is `planton
+  gcs access-log` (`--act look|read|change|delete|restore`, `--person`,
+  `--since`, `--until`, `--page-size`) or `list_gcs_access_entries`:
+  Organization Owners, Infrastructure Admins and Auditors read every line,
+  anyone else only their own. Each look and each read is a line in the
+  organization's Access Log, judged in the component's environment. "Google
+  refused … storage.objects.get" (or another storage. or monitoring.
+  permission) means the connection's grant predates what this read needs:
+  update its grant; no Planton role fixes it. "Cloud Monitoring … is turned
+  off in project …" names an API off in the connection's own project:
+  updating the connection's grant turns it on.
+- **An EC2 instance or Auto Scaling group Planton deployed**: `planton ec2
+  status -r AwsEc2Instance/<slug> --env <env>` answers in EC2's own words
+  whether an instance is healthy (its state, which status check failed and
+  whose side it is, AWS's remedy, its alarms), `planton ec2 system-log` why it
+  won't boot, and `planton ec2 status -r AwsAutoScalingGroup/<slug>`,
+  `instances` and `activity` whether a group is at the size it should be and
+  why it launched or terminated an instance. Each look and each read is a line
+  in the organization's Access Log, judged in the component's environment; an
+  agent looks and reads the system log, and stopping, starting, rebooting and
+  opening a shell are a person's acts. The craft, the tools and who may do
+  what are in `cloud.ec2-instances.md`.
 - **A Compute Engine VM Planton deployed**: `planton gce status <vm> --env <env>`
   (or `-r GcpComputeInstance/<slug> --env <env>`) answers in Compute Engine's
   own words: its status (the API's `TERMINATED` is the console's Stopped), its
@@ -209,37 +254,7 @@ login needs to exist where you run:
   Planton role fixes it. A part Google refused on its own (the firewall rules,
   a disk, the machine type, the image) is named while the rest still reads. A
   VM deleted or recreated outside Planton is said so.
-- **A Cloud SQL instance Planton deployed** (a GcpCloudSql, a primary or a
-  read replica, each its own component): `planton cloudsql status <slug> --env
-  <env>` (or `-r GcpCloudSql/<slug> --env <env>`, or the whole `-r
-  <org>/<env>/GcpCloudSql/<slug>`) answers in Cloud SQL's own words: its state
-  (RUNNABLE reads Running; a stopped instance is RUNNABLE with activation
-  policy NEVER), the one thing that matters now with the figure that proves it
-  (CPU saturated, disk nearly full, restarting, in maintenance, the standby not
-  ready, or a failover in the last hour with who started it), whether it is
-  highly available and which zone serves it now (after a failover, the former
-  standby's zone, whatever the component declares), the engine and version,
-  edition, machine with its vCPUs and memory, the connection limit and where it
-  comes from (the instance's max_connections flag, Cloud SQL's default for the
-  machine, or unknown), how to connect, its databases and users by name (never
-  a password), its read replicas with their replay lag, and its newest
-  operations with who started each: a Planton run (the person and the run, the
-  instance's or a replica's, database's or user's component that names it),
-  Planton's connection with no run, Automatic (Cloud SQL on its own), or the
-  account Google names, outside Planton. `planton cloudsql metrics --range
-  1h|6h|12h|1d|7d|30d` prints Cloud Monitoring's charts from the moment the
-  instance was created (a reused name carries an earlier instance's history),
-  and `planton cloudsql operations` pages through every operation. On the
-  platform-tools arm the tools are `find_cloud_sql_instances` and
-  `get_cloud_sql_instance` (`part`: overview, metrics or operations). Each look
-  is a line in the organization's Access Log, judged in the component's
-  environment; a replica's own state shows only where you may also look in its
-  environment. An agent only looks: restarts, failovers, backups, the machine,
-  flags and replicas change through the component. "Google refused …
-  cloudsql.instances.get" means the connection's grant lacks Cloud SQL
-  Operations: update its grant; no Planton role fixes it. An instance without
-  Planton's planton_dev_id label is refused until its component is deployed
-  again; one deleted or recreated outside Planton is said so.
+- **A Cloud SQL instance Planton deployed** (a GcpCloudSql, a primary or a read replica, each its own component): `planton cloudsql status <slug> --env <env>`, or the tools `find_cloud_sql_instances` and `get_cloud_sql_instance`, answer in Cloud SQL's own words whether the instance is healthy and which zone serves it now; `references/cloud.cloud-sql-databases.md` is the craft for everything else: metrics, operations and who started each, what is slow (Query insights), the Access Log, and who may look.
 - **An Azure container app Planton deployed**: the verbs are `az
   containerapp`'s. `planton containerapp show <service> --env <env>` (or `-r
   AzureContainerApp/<slug> --env <env>`, or the whole `-r
@@ -259,7 +274,7 @@ login needs to exist where you run:
   replica's containers and restarts) and `planton containerapp metrics`
   (`--range 1h|12h|1d|7d`, `--revision`) read the rest. On the
   platform-tools arm the tools are `find_container_apps` (it returns each
-  app's `env`, `slug` and the service that deploys it) and `get_container_app`
+  app's and job's `kind`, `env`, `slug` and the service that deploys it) and `get_container_app`
   (`part`: overview, revisions, events or metrics). To answer "what did it
   say", `planton containerapp logs` prints what the app's containers write
   and what Azure records, each line marked App or Azure: live from Azure's own
@@ -284,8 +299,8 @@ login needs to exist where you run:
   a revision's cause only while no matching success is newer; Azure's events
   may be minutes behind. Each look is a line in the organization's Access
   Log, judged in the component's environment: an agent looks and reads logs
-  wherever its person may, and never changes the app (image, scale and traffic
-  go through its Planton service or component). A refusal by Planton names
+  wherever its person may; its image and scale change through its Planton
+  service or component, and its traffic and acts as below. A refusal by Planton names
   who can grant Container Apps Viewer there; say it in those words and stop,
   never look for another way in. "Azure refused … Microsoft.App/containerApps/read"
   (or a `refused` part naming Log Analytics actions or a workspace) means the
@@ -294,6 +309,45 @@ login needs to exist where you run:
   means the subscription's own read limits are spent; ask again shortly. A
   component not deployed yet, torn down, or whose app was deleted or made
   again outside Planton is said so, and nothing in Azure is read for it.
+  Traffic and revision mode are the environment's settings, changed through
+  the app's Planton service (Apply Settings): `planton containerapp ingress
+  traffic set <app> --env <env> --revision-weight <suffix>=90 latest=10`
+  (az's grammar; the weights total 100) and `planton containerapp revision
+  set-mode <app> --env <env> --mode multiple|single`, or the tool
+  `update_container_app_traffic`. Single mode serves only the latest
+  revision, so a split, or traffic sent to an older revision, needs multiple
+  first; Planton refuses it before any run, in those words. The run makes no
+  new revision, waits at a protected environment's gate (give
+  `--description`), and every later deploy, promotion and rollback keeps it.
+  A service whose repository writes its configuration is refused, naming
+  where to change it; an app no service owns changes through its component.
+  Revisions have acts of their own: `planton containerapp revision
+  restart|activate|deactivate <app> --env <env> --revision <suffix>`.
+  Restart is the remedy after a Key Vault secret changes (its replicas read
+  their secrets again); activate brings an old revision back so traffic can
+  be sent to it (multiple mode only); deactivate retires one, and is refused
+  while the service's declared traffic names it: move the traffic first. A
+  job (an AzureContainerAppJob Planton deployed) reads with `planton
+  containerapp job show <job> --env <env>` (its trigger, its schedule in UTC
+  with the next run, its timeout and retries, its newest executions), `job
+  execution list` (Azure's status verbatim; a failed one leads with Azure's
+  newest warning for it, since Azure keeps no reason on the execution
+  itself) and `job logs <job> [--execution <name>] [-f]` (live follows a
+  running execution's console only; Azure's system log for a job is read as
+  a range with `--since`). `job start <job>` runs it now with the template
+  it declares, and `job stop <job> --execution <name>` stops one that runs.
+  The tools are `get_container_app_job`, `read_container_app_job_logs`,
+  `restart_container_app_revision` and `start_container_app_job`;
+  activating, deactivating and stopping are the CLI's. Every act asks
+  consent (`--yes` is the person's yes given ahead), asks why in a protected
+  environment (`--reason`), and is a line in the Access Log before Azure is
+  asked; it is update on container_app_resource, held by Container Apps
+  Responder, a Developer seat outside a protected environment and the Owner,
+  and an agent acts only where the environment isn't protected: in one that
+  is, give the person the command. Azure records no starter for an
+  execution, so only Planton's own Run Now names who started it. Azure
+  refusing an act names what the connection's grant lacks; applying
+  Container Apps Operations' grant again adds the revision and jobs groups.
 - **Secret values are hidden**: a Secret shows its key names and `<hidden>`.
   Saving a Secret that still says `<hidden>` is refused and changes nothing.
 - **Platform lookups**: charts, Infra Stacks, pipelines, Infra Jobs, and
