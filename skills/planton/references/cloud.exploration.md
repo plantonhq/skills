@@ -71,7 +71,14 @@ login needs to exist where you run:
   `read_cloud_run_logs`. Each look and each read of logs is a line in the
   organization's Access Log, judged in the component's environment; an agent
   only looks and reads logs there, never changes the service (traffic, scale
-  and images go through its Planton service or component). "Google refused
+  and images go through its Planton service or component). Who looked at a
+  service or read its logs is `planton cloudrun access-log` (`-r
+  GcpCloudRun/<slug> --env <env>` for one service, `--act look|logs`,
+  `--person`, `--since`, `--until`) or the tool
+  `list_cloud_run_access_entries`: Organization Owners, Infrastructure Admins
+  and Auditors read every line, anyone else only their own, and the page says
+  which (`own_lines_only`). Every runtime's lines are in the console under
+  Infrastructure, Access Log. "Google refused
   … logging.logEntries.list" means the connection's grant lacks Cloud Run
   Operations: apply its grant again; no Planton role fixes it. "Google
   Cloud's Cloud Monitoring API … is turned off in project …" names an API
@@ -120,14 +127,71 @@ login needs to exist where you run:
   `since`, `until`, `grep`, `max_lines`; history only, never live). Each look
   and each read of logs is a line in the organization's Access Log, judged in
   the component's environment (reading logs needs ECS Viewer or a Developer
-  seat there); an agent only looks and reads logs, never changes the service
-  (the image, size, scaling and task count go through its Planton service or
-  component). "AWS refused … ecs:DescribeServices" (or a logs action such as
-  logs:FilterLogEvents) means the connection's grant lacks ECS Operations:
-  update its grant; no Planton role fixes it.
+  seat there). Two acts change what runs without changing what the service
+  declares. `planton ecs force-new-deployment <service> --env <env>` (or
+  `-r`; the tool `force_ecs_new_deployment`, with `org`, `env`, `kind`,
+  `slug`) starts a new deployment of the release that runs now: new tasks of
+  the same task definition replace the running ones (an Express service runs
+  it as its canary). Force when nothing should change but the tasks must
+  start fresh: a secret they read at start was rotated, or a moving image tag
+  was pushed again. ECS refuses it while an Express canary is in flight or
+  while a rollout its circuit breaker watches is still running; let that
+  settle and ask again. `planton ecs stop-task <service> --env <env> --task
+  <id>` (an id or its start, as `tasks` prints it) stops one wedged task and
+  ECS starts a replacement; its logs stay, and ECS records the stop as
+  "Stopped through Planton" with the Access Log line that says who. Stop is
+  CLI-only; to replace every task, force a new deployment instead. Both ask
+  first and take `--yes` as the yes ahead of time (with no terminal they
+  refuse without it, exit 1, nothing done); `-o json` writes the deployment
+  or the stopped task. Neither is a rollback: to undo a bad release, roll the
+  service back (`planton service rollback`, the tool
+  `rollback_service_deployment`), which deploys the earlier release through
+  Planton so its record and the next deploy agree. Neither changes the task
+  count either: that is `planton ecs scale <service> --env <env> --min <n>
+  --max <n>` (or `-r`; the tool `scale_ecs_service`, with `min_tasks` and
+  `max_tasks`), the fewest and the most tasks the service keeps running (the
+  same number twice is a fixed count). The count is the environment's own
+  setting, changed through the Planton service that deploys it and applied
+  without a build (an Apply Settings run that applies only the ECS component):
+  no promotion carries it to the next environment, and no later deploy or
+  rollback drops it. A traditional service keeps its declared scaling policy;
+  one that declares none gains the preset that tracks average CPU at 70%.
+  `--dry-run` shows the count now and after and what the run applies;
+  otherwise it asks first (`--yes`) and follows the run, and a protected
+  environment's run waits at its gate for an approver other than the asker
+  (`--description` says why). A component no service deploys is scaled on the
+  component, or in the stack that owns it. The image and the size are the
+  service's configuration, changed through its Planton service or component,
+  so the next deploy keeps them. Force and stop need ECS Operator, or a
+  Developer seat outside a protected environment, in the component's
+  environment; scale asks what every deploy asks (deploy on the service's
+  deployments there). An agent forces or stops only where the environment
+  isn't protected, and every act is a line in the Access Log before AWS is
+  asked.
+  A person opens a shell in a running container with `planton ecs exec
+  <service> --env <env>` (or `-r`; `--task <id>`, `-c <container>`,
+  `--reason <why>`, `-- <command>`), through ECS Exec. It always opens a
+  terminal: ECS Exec runs only interactively and reports no exit code, so a
+  shell's own exit reads as exited, code unknown. With no `--task` it picks
+  the newest running task with Exec and says which. A shell needs Open Shell
+  (ECS Operator, or a Developer seat outside a protected environment); a
+  protected environment asks why first. **An agent never opens a shell**,
+  and there is no shell tool. When Exec is off, the refusal names the piece:
+  Shell Access off for the environment (turn it on in the Planton service's
+  Edit Configuration; it ships with the next release or a `planton service
+  deploy`), a task started before Exec was on (pick a newer task), the Exec
+  agent not running yet, or a cluster that encrypts Exec with a KMS key (not
+  supported yet). An Express service's API holds no Exec setting, so its
+  Shell tab offers Turn On Shell, a recorded act that starts a new deployment.
+  Each shell is an Access Log line with a recording of what the terminal
+  showed, which only Owners replay.
+  "AWS refused … ecs:DescribeServices"
+  (or a logs action such as logs:FilterLogEvents, ecs:UpdateService or
+  ecs:StopTask for an act, or ecs:ExecuteCommand for a shell) means the connection's grant lacks ECS
+  Operations: update its grant; no Planton role fixes it.
   "AWS is throttling reads" means the account's own ECS read limits are
   spent; ask again shortly.
-- **An RDS database Planton deployed**: `planton rds status -r AwsRdsInstance/<slug> --env <env>`
+- **An RDS database Planton deployed**: `planton rds status -r AwsRdsInstance/<slug> --env <env>` (or `-r AwsRdsCluster/<slug>` for an Aurora or Multi-AZ DB cluster, or the whole `-r <org>/<env>/<Kind>/<slug>`) answers in RDS's own words whether the database is healthy: its status, the one thing near a limit with the figure that proves it (CPU saturated, with active sessions on its vCPUs; an Aurora Serverless v2 instance at its ACU maximum; storage nearly full), engine and version, class with its vCPUs and memory (or "limit unknown" for a class with no EC2 twin), Multi-AZ and zones, storage, the endpoint, the master username and the Secrets Manager secret's ARN (never the password), read replicas, and RDS's newest events. A cluster lists each instance with the role AWS gives it now; roles move on a failover, so never read the writer from an instance's name. `planton rds metrics` (`--range 1h|3h|12h|1d|5d`) reads CloudWatch's metrics grouped as the RDS console's Monitoring tab; database load appears only while Performance Insights is on. To answer "what is slow", `planton rds insights` (`--range 15m|1h|3h|12h`, and on a cluster `--db-instance`, the writer now by default) reads Database Insights: load against the instance's vCPUs, what it waited on (CPU, `Lock:relation`, `IO:DataFileRead`), and the statements, client hosts and database users behind it. Statements are tokenized (values replaced by `?`), each with its digest id. `planton rds sql-text -r … <digest-id> --db-instance <id>` reads the statements behind one digest with their values. Performance Insights off is said, with the component field that turns it on (`performance_insights_enabled`). To answer "what did the database say", `planton rds logs -r …` prints a log RDS exports to CloudWatch Logs, word for word, PostgreSQL's or MySQL's line prefix included: `--type` names it by RDS's export name (postgresql, error, slowquery, general, audit, upgrade; the engine's main log by default), `--db-instance` one of a cluster's instances (each line names its instance otherwise), `--since`, `--since-time`, `--until`, `--tail` and `--grep` (RE2, over the whole range) as `planton ecs logs` takes them, `-f` to keep reading live, and `-o json` for one object per line. A log the database doesn't export is said, with the logs it does export and the component field that turns the export on (`enabledCloudwatchLogsExports`), never as "no lines"; a slow statement's `duration:` line and a lock wait are in the postgresql log only when the database's parameters log them (`log_min_duration_statement`, `log_lock_waits`). To answer "who changed it", `planton rds events -r …` (`--since 1h|12h|1d|7d|14d`, 1d by default; RDS keeps 14 days) prints RDS's events newest first, in RDS's words, grouped by what Planton knows of their cause: "<who> deployed <slug>" when a Planton change to the component was applying, "During RDS's daily backup window" or "During RDS's weekly maintenance window", or "Not from a Planton change". RDS's events name no actor, so never say who made a change outside Planton. There is no positional form: a database is named only by its component. On the platform-tools arm the tools are `find_rds_databases`, `get_rds_database` (`kind` AwsRdsInstance or AwsRdsCluster; `part`: overview, metrics, insights or events, with `range`, and `instance` for insights; events' `made_by` is the Planton change, RDS's window, or unset), `read_rds_sql_text` (`instance`, `digest_id`, `range`) and `read_rds_logs` (`log_type`, `instance_identifier`, `since`, `until`, `grep`, `max_lines`; history only, never live). Reading statements with their values (Read SQL Text, read_data on rds_database) and reading a log (Read Logs, read_logs on rds_database) are each their own permission, held by RDS Viewer, a Developer seat and the Owner, because both carry the values an application sent; an agent reads them only in an environment that isn't protected. Each look, each read of SQL text and each read of a log is a line in the organization's Access Log, judged in the component's environment; an agent never changes the database (class, storage, engine version, log exports and backups go through its component). A refusal by Planton names who can grant RDS Viewer there. "AWS refused … rds:DescribeDBInstances" (or a Performance Insights action such as pi:DescribeDimensionKeys, or a logs action such as logs:FilterLogEvents) means the connection's grant lacks RDS Operations: update its grant; no Planton role fixes it. "AWS is throttling reads" means the account's own RDS API limits are spent; ask again shortly. A component not deployed yet, torn down, or whose database was deleted or recreated outside Planton is said so, and nothing in AWS is read for it.
   (or `-r AwsRdsCluster/<slug>` for an Aurora or Multi-AZ DB cluster, or the
   whole `-r <org>/<env>/<Kind>/<slug>`) answers in RDS's own words whether the
   database is healthy: its status, the one thing near a limit with the figure
@@ -210,15 +274,49 @@ login needs to exist where you run:
   every stop and start). `planton ec2 describe` prints its AMI, type,
   addresses, security groups and rules, volumes and tags, and `planton ec2
   metrics --range 1h|3h|12h|1d|3d|1w` its CPU, network, EBS and, for a
-  burstable type, CPU credits. On the platform-tools arm the tools are
+  burstable type, CPU credits. When an instance won't boot (its instance
+  check failed, it can't be reached), `planton ec2 system-log` prints what it
+  printed to its serial console, as EC2 kept it, with when EC2 captured it:
+  the log usually says why ("Network is unreachable", a kernel panic, a
+  failed mount). `planton ec2 screenshot --save shot.jpg` saves the console's
+  image (none on Graviton or bare metal types, or while the instance isn't
+  running). What a machine prints can hold data, so reading it is its own
+  permission (Read System Log, `read_logs` on `ec2_resource`) and its own
+  Access Log line. On the platform-tools arm the tools are
   `find_ec2_instances`, `get_ec2_instance` (`part`: overview, details or
-  events) and `get_ec2_metrics`. Each look is a line in the organization's
-  Access Log, judged in the component's environment; an agent only looks,
-  never stops, starts or reboots the instance, and its type and AMI change
-  through its component. "AWS refused … ec2:DescribeInstances" means the
+  events), `get_ec2_metrics` and `read_ec2_system_log`. Each look is a line
+  in the organization's Access Log, judged in the component's environment;
+  an agent looks and reads the system log, never stops, starts or reboots
+  the instance, and its type and AMI change through its component. "AWS refused … ec2:DescribeInstances" means the
   connection's grant lacks EC2 Operations: update its grant; no Planton role
   fixes it. A part AWS refused on its own (the alarms, a security group's
   rules) is named while the rest still reads.
+- **A Compute Engine VM Planton deployed**: `planton gce status <vm> --env <env>`
+  (or `-r GcpComputeInstance/<slug> --env <env>`) answers in Compute Engine's
+  own words: its status (the API's `TERMINATED` is the console's Stopped), its
+  zone, machine type with vCPUs and memory, how long it has been up, its
+  external and internal addresses (an ephemeral external address may change on
+  every stop and start), and what Planton recorded at its last deploy beside
+  the live state. Running means powered on: Compute Engine can't see inside
+  the VM, so a VM whose network is down still reads Running. `planton gce
+  describe` prints the console's Details: machine configuration, the network
+  interfaces with the firewall rules that reach the VM (Compute Engine's own
+  computation, VPC rules and firewall policies alike), network tags, disks
+  (zonal or regional) and the boot image, the service account, whether OS Login
+  is on, labels, and the keys of its custom metadata, never their values.
+  `planton gce metrics --range 1h|6h|12h|1d|2d|4d|1w` prints Cloud Monitoring's
+  CPU utilization (a shared-core type may read above 100%), network and disk
+  charts, a few minutes behind; memory and disk space need the Ops Agent on the
+  VM. On the platform-tools arm the tools are `find_gce_instances`,
+  `get_gce_instance` (`part`: overview, details or firewalls) and
+  `get_gce_metrics`. Each look is a line in the organization's Access Log,
+  judged in the component's environment; an agent only looks, never starts,
+  stops or resets the VM, and its machine type, image and metadata change
+  through its component. "Google refused … compute.instances.get" means the
+  connection's grant lacks Compute Engine Operations: update its grant; no
+  Planton role fixes it. A part Google refused on its own (the firewall rules,
+  a disk, the machine type, the image) is named while the rest still reads. A
+  VM deleted or recreated outside Planton is said so.
 - **An Azure container app Planton deployed**: the verbs are `az
   containerapp`'s. `planton containerapp show <service> --env <env>` (or `-r
   AzureContainerApp/<slug> --env <env>`, or the whole `-r
@@ -239,11 +337,31 @@ login needs to exist where you run:
   (`--range 1h|12h|1d|7d`, `--revision`) read the rest. On the
   platform-tools arm the tools are `find_container_apps` (it returns each
   app's `env`, `slug` and the service that deploys it) and `get_container_app`
-  (`part`: overview, revisions, events or metrics). A Warning in `reasons` is
+  (`part`: overview, revisions, events or metrics). To answer "what did it
+  say", `planton containerapp logs` prints what the app's containers write
+  and what Azure records, each line marked App or Azure: live from Azure's own
+  log stream by default (each stream's newest lines, at most 300, `-f` to keep
+  following), or a range from the environment's Log Analytics workspace with
+  `--since 2h` or `--from`/`--to` (at most 5,000 lines). `--type console|system`
+  picks one source, `--revision`, `--replica` and `-c` narrow it, and
+  `--match` (with `--regex`, RE2, and `--match-case`) searches. A scaled-to-zero
+  app has no app output and says so; Azure's lines still come. An environment
+  that keeps no log has no range. The tool is `read_container_app_logs`
+  (history or the newest lines only, never following). Reading logs is Read
+  Logs (read_logs on container_app_resource), held by Container Apps Viewer, a
+  Developer seat and the Owner. `planton containerapp exec` opens a console in
+  one replica's container for a person (`--revision`, `--replica`, `-c`
+  default from `replica list`; `--command` names one program with no
+  arguments, bash else sh by default; `--debug-console` opens Azure's debug
+  container beside a distroless image, as root, with the app's files at
+  `/proc/1/cwd/`; `--reason` where a protected environment asks). Opening a
+  console is Container Apps Responder's or a Developer seat's, every session is
+  recorded and replayable in the Access Log, and an agent never opens one: say
+  so and give the person the command. A Warning in `reasons` is
   a revision's cause only while no matching success is newer; Azure's events
   may be minutes behind. Each look is a line in the organization's Access
-  Log, judged in the component's environment: an agent looks wherever its
-  person may, and only looks, never changes the app (image, scale and traffic
+  Log, judged in the component's environment: an agent looks and reads logs
+  wherever its person may, and never changes the app (image, scale and traffic
   go through its Planton service or component). A refusal by Planton names
   who can grant Container Apps Viewer there; say it in those words and stop,
   never look for another way in. "Azure refused … Microsoft.App/containerApps/read"
