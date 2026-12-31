@@ -254,7 +254,7 @@ planton webapp access-log <slug> --env <env>            # who looked through Pla
 
 The whole craft and who may look are `cloud.web-apps.md`.
 
-## Amazon SES Planton deployed (reads only)
+## Amazon SES Planton deployed
 
 ```bash
 planton ses account -r AwsSesEmailIdentity/<slug> --env <env>             # sandbox or production, health, quota used, send rate
@@ -262,10 +262,29 @@ planton ses identities -r AwsSesEmailIdentity/<slug> --env <env>          # the 
 planton ses identity -r AwsSesEmailIdentity/<slug> --env <env>            # verification, DKIM, MAIL FROM, and every DNS record's state
 planton ses configuration-sets -r AwsSesConfigurationSet/<slug> --env <env>  # where each set's events go
 planton ses metrics -r AwsSesEmailIdentity/<slug> --env <env> --range 7d  # sends, bounces, complaints, reputation
-planton ses access-log -r AwsSesEmailIdentity/<slug> --env <env>          # who looked through Planton
+planton ses access-log -r AwsSesEmailIdentity/<slug> --env <env>          # who looked or acted through Planton
+planton ses check-recipient <address> -r AwsSesEmailIdentity/<slug> --env <env>  # why someone didn't get mail: reach, suppression, events
+planton ses suppression-list -r AwsSesEmailIdentity/<slug> --env <env> --address <address>  # one address on the suppression list
+planton ses suppression-list remove <address> -r AwsSesEmailIdentity/<slug> --env <env>     # the person's act: SES sends to it again
+planton ses send-test-email -r AwsSesEmailIdentity/<slug> --env <env> --to bounce --subject "<words>"  # simulator or a verified address
 ```
 
-Any SES component opens the same account and region. The whole craft and who may look are `cloud.ses.md`.
+Any SES component opens the same account and region. Removing an address is the person's act, never an agent's, and an agent sends only to the simulator. The whole craft and who may do what are `cloud.ses.md`.
+
+## Amazon EventBridge Planton deployed
+
+```bash
+planton eventbridge buses -r AwsEventBridgeBus/<slug> --env <env>        # every rule, and whether each target accepts their events
+planton eventbridge rules -r AwsEventBridgeRule/<slug> --env <env>       # one rule whole: pattern, state, targets, retries, dead-letter queue
+planton eventbridge schedules -r AwsEventBridgeScheduler/<slug> --env <env>  # next runs in its own zone, and whether its role can deliver
+planton eventbridge test-pattern -r AwsEventBridgeRule/<slug> --env <env> --event ./event.json  # Matches or Doesn't Match; nothing is sent
+planton eventbridge metrics -r AwsEventBridgeRule/<slug> --env <env> --range 1d  # MatchedEvents, Invocations, FailedInvocations
+planton eventbridge logs -r AwsEventBridgeBus/<slug> --env <env> --failures      # the bus log's failures, never a payload
+planton eventbridge access-log -r AwsEventBridgeBus/<slug> --env <env>   # who looked, read or sent through Planton
+planton eventbridge send -r AwsEventBridgeBus/<slug> --env <env> --source <source> --detail-type <type> --detail ./detail.json  # the person's act
+```
+
+Testing a pattern sends nothing. Sending a test event is the person's act, never an agent's: test it on the bus first and hand them the command. The whole craft and who may do what are `cloud.eventbridge.md`.
 
 ## Checking out real files (charts and deployed stacks)
 
@@ -678,6 +697,49 @@ planton custom-domain delete --yes              # remove it
 Team plan, hosted Planton only; `--org` names the organization. `set` and
 `delete` are mutations: confirm first. The whole loop, every state's fix and
 the DNS change are `organization.custom-domain.md`.
+
+## An organization's agents
+
+```
+planton agent list                              # each agent: standing, last run, sponsor
+planton agent get <agent>                       # its schedule (on/off), next run, events, deliveries, skills, tools, page
+planton agent runs <agent>                      # its runs, newest first: kind, end, cost, key revoked
+planton agent run <agent> --test                # a test: the whole job, delivered nowhere (a run spends)
+planton agent run <agent> --note "<info>"       # a real run now (mutation: its work is delivered)
+planton agent run follow <agent> <number>       # follow one still working, then print what it wrote
+planton agent run cancel <agent> <number>       # stop one (mutation: confirm first)
+planton skill list                              # the skills an agent can be given, by name
+planton whoami                                  # your own account id (ida_...), for a delivery to you
+```
+
+An agent is made and changed with `planton apply -f agent.yaml`; `apply`
+prints only that it applied, so read `planton agent get` after it for the
+standing and the page. Pass `--org` on every command when `planton context
+get` says no context is set. `planton agent` is offered only where agents
+are: when the CLI says it has no such command, use the MCP tools or say
+agents aren't here. The loop, the rules and every refusal are
+`organization.agents.md`.
+
+## An organization's webhooks
+
+```
+planton get Webhook <name>                                # what was saved: events, environments, the secret holding the address
+planton webhook test <webhook>                            # send webhook.test now: the endpoint's status, latency and answer
+planton webhook deliveries <webhook> [--state failed] [--since 6h]   # how it delivers (Never Sent included), then each delivery
+planton webhook deliveries <webhook> <whd_...>            # one delivery: every attempt and the body sent
+planton webhook redeliver <webhook> --failed-since 6h     # send again what failed or was withheld (mutation)
+planton webhook pause <webhook> --yes                     # stop delivering (mutation: confirm first)
+planton webhook resume <webhook> --yes                    # start again; a stopped one sends a test first (mutation)
+planton webhook rotate-secret <webhook> --yes             # a new signing secret; the old one signs 24 hours more (mutation)
+```
+
+A webhook is made with its address in a secret, piped in
+(`printf '%s' "$URL" | planton secret set <webhook>-webhook-url --string`),
+then `planton apply -f webhook.yaml` with a `name` and a `slug`. Pass `--org`
+on every command when `planton context get` says no context is set. The
+signing secret is the person's to reveal (`planton webhook reveal-secret
+<webhook> --reveal` in their own terminal), never an agent's. The loop, the
+rules and every failure are `organization.webhooks.md`.
 
 ## Generic escape hatches
 
